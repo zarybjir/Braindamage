@@ -7,6 +7,8 @@ import { fmtTime } from './util.js';
 import { saveSet } from './store.js';
 import { $, set, show, flash, flashText, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
 import { analyze } from './solver.js';
+import { sfx } from './sfx.js';
+import { onGameEnd } from './events.js';
 
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
 let game = null, sel = null, op = null, timer = 0, req = 0, seq = 0;
@@ -161,8 +163,11 @@ function render() {
 function finish() {
   stopTimer();
   const won = game.status === 'won';
+  sfx(won ? 'win' : 'fail');
   if (mode) { render(); return mode.onEnd({ ok: won, t: game.elapsed(now()), steps: stepsOut(), hints }); }
   render();
+  const c = cfg();
+  onGameEnd({ kind: 'free', game: 'num', level: c.level, size: c.size, ok: won, t: game.elapsed(now()), undos: game.undos, hints });
   showResult({
     text: won ? t('solved', fmtTime(game.elapsed(now()))) : t('timeout'),
     lists: won ? [] : [{ label: t('solution'), items: game.solution.map(stepText) }],
@@ -177,6 +182,7 @@ function tapTile(id) {
   if (sel === null || op === null) {
     sel = sel === id ? null : id;
     op = null;
+    sfx('tap');
   } else if (sel === id) {
     sel = op = null;
   } else {
@@ -185,10 +191,12 @@ function tapTile(id) {
       if (r.reason === 'over') return finish();
       op = null;
       render(); // dlaždice vznikají znovu, třese se až nová
+      sfx('bad');
       shake($('board').querySelector(`[data-id="${id}"]`));
       return flash(r.reason === 'div' ? 'errDiv' : r.reason === 'zero' ? 'errZero' : 'errNeg');
     }
     sel = r.tile.id; // výsledek zůstane vybraný pro další krok
+    if (game.status !== 'won') sfx('merge');
     op = null;
     if (game.status === 'won') { sel = null; render(); return finish(); }
   }

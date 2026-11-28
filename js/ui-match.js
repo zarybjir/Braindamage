@@ -13,6 +13,7 @@ import { t, lang } from './i18n.js';
 import { fmtTime } from './util.js';
 import { saveSet } from './store.js';
 import { $, set, show, flash, showResult, hideResult } from './ui.js';
+import { onGameEnd } from './events.js';
 
 const VER = `${GEN_V}.${DICT_V}`; // oba hráči musí tvořit stejná zadání
 let st = null; // stav zápasu
@@ -220,6 +221,7 @@ function final() {
   const s = st;
   s.over = true;
   const [a, b] = s.match.score();
+  onGameEnd({ kind: 'match', won: a > b });
   showResult({
     text: t(a > b ? 'matchWin' : a < b ? 'matchLose' : 'matchTie', a, b),
     // jeden řádek na kolo: číslo, hra, můj výsledek – soupeřův, značka vítěze kola

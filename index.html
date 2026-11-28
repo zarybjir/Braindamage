@@ -93,6 +93,18 @@
     </div>
     <div id="mMsg" class="msg" aria-live="polite"></div>
   </div>
+  <div class="card">
+    <h2 data-t="settings"></h2>
+    <p class="lab sel-lab" data-t="sound"></p>
+    <div class="choice c3 two" id="setSound">
+      <button data-v="true" data-t="on"></button><button data-v="false" data-t="off"></button>
+    </div>
+    <p class="lab sel-lab" data-t="vibration"></p>
+    <div class="choice c3 two" id="setVib">
+      <button data-v="true" data-t="on"></button><button data-v="false" data-t="off"></button>
+    </div>
+    <button class="btn wide" id="statsBtn" data-t="statsBtn"></button>
+  </div>
   <div class="foot">
     <button class="btn main" id="install" data-t="install" hidden></button>
     <p id="iosHint" class="desc" data-t="iosHint" hidden></p>
@@ -162,6 +174,16 @@
   </footer>
 </section>
 
+<!-- ---------- statistiky a odznaky ---------- -->
+<section id="stats" class="scr">
+  <header class="top">
+    <button class="icon" id="statsBack" data-ta="back">‹</button>
+    <span data-t="statsBtn"></span>
+    <span></span>
+  </header>
+  <div id="statsBody"></div>
+</section>
+
 <!-- ---------- úrovně postupu ---------- -->
 <section id="levels" class="scr">
   <header class="top">
@@ -187,6 +209,8 @@
     <p id="lobbyMsg2" class="msg"></p>
   </div>
 </section>
+
+<div id="toast" class="toast" hidden></div>
 
 <!-- ---------- výsledek (společný pro obě hry) ---------- -->
 <div id="result" class="result" hidden>

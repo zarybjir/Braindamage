@@ -363,6 +363,33 @@ section('zadání dne');
   ok(st.includes('28. 11. 2026') && !st.includes('tajemný') && st.includes('shareWord(7,0:42)'), `sdílený text bez slova (${st})`);
 }
 
+// ---------- statistiky a odznaky ----------
+section('statistiky');
+{
+  const S = await import('../js/stats.js');
+  let st = {};
+  st = S.record(st, { kind: 'free', game: 'num', level: 'hard', ok: true, t: 30000 });
+  st = S.record(st, { kind: 'free', game: 'num', level: 'hard', ok: true, t: 20000 });
+  st = S.record(st, { kind: 'free', game: 'num', level: 'hard', ok: false, t: 180000 });
+  eq(st.num.hard, { played: 3, solved: 2, best: 20000, sum: 50000 }, 'Čísla: odehráno, vyřešeno, nejlepší, součet');
+  st = S.record(st, { kind: 'free', game: 'word', level: 'easy', lang: 'cs', len: 5, w: 'kočka' });
+  st = S.record(st, { kind: 'free', game: 'word', level: 'easy', lang: 'cs', len: 4, w: 'oko' });
+  eq(st.word['cs-easy'], { played: 2, bestLen: 5, bestWord: 'kočka', sumLen: 9 }, 'Slova: nejdelší slovo a průměr');
+  eq(st.hist, { num: [30000, 20000, 0], word: [5, 4] }, 'historie pro graf');
+  for (let k = 0; k < 30; k++) st = S.record(st, { kind: 'free', game: 'word', level: 'easy', lang: 'cs', len: 3, w: 'les' });
+  eq(st.hist.word.length, 20, 'graf drží posledních 20 her');
+  st = S.record(st, { kind: 'match', won: true });
+  eq(st.match, { played: 1, won: 1 }, 'zápasy');
+
+  const ctx = (e, extra = {}) => ({ e, stats: st, stars: {}, streak: 0, ...extra });
+  eq(S.newBadges({}, ctx({ kind: 'free', game: 'num', level: 'expert', ok: true, t: 9000, undos: 0, hints: 0 })), ['first', 'clean', 'speed', 'expert'], 'odznaky za Expert bez zaváhání do 15 s');
+  eq(S.newBadges({ first: 1 }, ctx({ kind: 'free', game: 'num', level: 'hard', ok: true, t: 60000, undos: 1 })), [], 'krok zpět a pomalý čas odznak nedají');
+  eq(S.newBadges({}, ctx({ kind: 'free', game: 'word', len: 9 })), ['word7', 'word9'], 'odznaky za dlouhé slovo');
+  const stars = Object.fromEntries([...Array(60)].map((_, i) => [i, 3]));
+  eq(S.newBadges({}, ctx({ kind: 'level', game: 'word', stars: 3, len: 4 }, { stars, streak: 7 })), ['stars10', 'level50', 'streak7'], 'odznaky za úrovně a sérii');
+  eq(S.newBadges({}, ctx({ kind: 'rapid', game: 'num', score: 10 })), ['rapid10'], 'odznak za rychlou hru');
+}
+
 // ---------- texty ----------
 section('texty');
 eq(Object.keys(T.cs).filter((k) => !(k in T.en)), [], 'angličtině nechybí žádný text');

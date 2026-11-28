@@ -181,3 +181,31 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 span.tile { display: flex; align-items: center; justify-content: center; }
 /* skryté tlačítko v řádku nezabírá místo (nápověda tam, kde není dovolená) */
 .row3.grow { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+
+/* ---------- statistiky, odznaky, oznámení ---------- */
+.choice.two { grid-template-columns: 1fr 1fr; }
+table.stat { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+table.stat th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 4px 6px; }
+table.stat td { padding: 5px 4px; border-top: 1px solid var(--line); }
+table.stat td:first-child, table.stat th:first-child { padding-left: 0; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 60px; margin-top: 6px; }
+.bars i { flex: 1; background: var(--accent); border-radius: 3px 3px 0 0; min-width: 4px; }
+.bars i.none { background: var(--line); }
+.badges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.badge { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; opacity: .45; }
+.badge.on { opacity: 1; border-color: var(--accent); }
+.badge b { display: block; font-size: 15px; }
+.badge small { color: var(--muted); font-size: 12px; }
+#statsBody .card { margin-bottom: 12px; }
+.toast {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translateX(-50%);
+  background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 600;
+  z-index: 10; max-width: 90vw; text-align: center; animation: pop .2s;
+}
+@keyframes pop { from { transform: translateX(-50%) scale(.85); opacity: 0; } }
+.big.pop { animation: popin .2s; }
+@keyframes popin { from { transform: scale(.85); opacity: .3; } }
+.tile.win { animation: popin .2s; }
+table.stat { table-layout: fixed; }
+table.stat th { font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
+table.stat td { overflow-wrap: anywhere; }

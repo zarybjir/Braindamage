@@ -9,6 +9,7 @@ import { t, lang } from './i18n.js';
 import { fmtTime, pragueDate } from './util.js';
 import { loadDaily, saveDaily } from './store.js';
 import { $, show, showResult, hideResult, share } from './ui.js';
+import { onGameEnd } from './events.js';
 
 const store = loadDaily();
 const save = () => saveDaily(store);
@@ -59,6 +60,7 @@ async function play(game) {
 
 function end(date, game, r) {
   setAttempt(date, game, { ...attempt(date, game), done: true, ok: !!r.ok, t: r.t, len: r.len || 0 });
+  onGameEnd({ kind: 'daily', game, ok: !!r.ok, len: r.len || 0, t: r.t });
   result(date, game, r);
 }
 

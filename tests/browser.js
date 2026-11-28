@@ -341,6 +341,17 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await rp.click('#wdone');
   await rp.waitForFunction((a) => [...document.querySelectorAll('#wtiles button.tile')].map((b) => b.textContent).join('') !== a, l1);
   ok(await rp.textContent('#wlvl') === 'Rychlá hra · 0' && await rp.isHidden('#whint'), 'rychlá hra Slov: přeskočení, bez nápovědy');
+  // statistiky a odznaky: rychlá hra Čísel s 1 bodem je v přehledu; nastavení zvuku se pamatuje
+  await rp.click('#wback');
+  await rp.click('#statsBtn');
+  await rp.waitForSelector('#stats.on');
+  const stx = await rp.textContent('#statsBody');
+  ok(stx.includes('Rychlá hra') && stx.includes('Čísla 1') && (await rp.$$('#statsBody .badge')).length === 13, 'statistiky: rychlá hra a 13 odznaků');
+  await rp.screenshot({ path: path.join(outDir, 'stats.png'), fullPage: true });
+  await rp.click('#statsBack');
+  await rp.click('#setSound [data-v="false"]');
+  await rp.reload();
+  ok(await rp.isVisible('#setSound [data-v="false"].on'), 'vypnutý zvuk se pamatuje');
   await rctx.close();
 }
 

@@ -9,6 +9,7 @@ import { t, lang } from './i18n.js';
 import { fmtTime } from './util.js';
 import { loadProgress, saveProgress } from './store.js';
 import { $, show, showResult, hideResult } from './ui.js';
+import { onGameEnd } from './events.js';
 
 const prog = loadProgress();
 const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
@@ -75,6 +76,7 @@ function done(i, r) {
   const s = s0 ? Math.max(1, s0 - (r.hints || 0)) : 0; // každá nápověda ubere hvězdu, splnění dá aspoň 1
   prog.stars = record(prog.stars, i, s);
   saveProgress(prog);
+  onGameEnd({ kind: 'level', game: lv.t, i, stars: s, ok: !!r.ok, len: r.len || 0 });
   const goOn = s > 0 && unlocked(prog.stars, i + 1);
   let sub, lists;
   if (lv.t === 'num') {

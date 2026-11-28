@@ -1,6 +1,8 @@
 // ---------- herní obrazovka Slova ----------
 import { WordGame, best, canPick, pickLetter } from './words.js';
 import { WORD_LEVELS, PICK_MIN } from './data.js';
+import { sfx } from './sfx.js';
+import { onGameEnd } from './events.js';
 import { loadDict } from './dict.js';
 import { t, lang } from './i18n.js';
 import { fmtTime, rng } from './util.js';
@@ -93,6 +95,7 @@ function pick(vowel) {
   const lv = WORD_LEVELS[levelKey];
   if (!picking || !canPick(lv.n, picking, vowel, lang(), PICK_MIN)) return;
   picking.push(pickLetter(lang(), vowel, picking, pickRand));
+  sfx('tap');
   if (picking.length < lv.n) return renderPick();
   game = new WordGame({ letters: picking, limit: lv.limit }, now());
   goal = (best(picking, dict.common, 1)[0] || best(picking, dict.all, 1)[0] || '');
@@ -145,6 +148,8 @@ function finish() {
   const b = game.best();
   render();
   const words = game.found.map((f) => f.w);
+  sfx(b ? 'win' : 'fail');
+  if (!mode) onGameEnd({ kind: 'free', game: 'word', level: levelKey, lang: lang(), len: b ? b.w.length : 0, w: b ? b.w : '', t: b ? b.t : 0 });
   if (mode) return mode.onEnd(b ? { len: b.w.length, t: b.t, w: b.w, words, hints: hintN } : { len: 0, t: 0, w: '', words, hints: hintN });
   showResult({
     text: b ? t('wordBest', b.w.toUpperCase()) : t('noWord'),
@@ -162,7 +167,7 @@ function finish() {
 // ---------- vstup ----------
 const playing = () => game && game.status === 'play';
 
-function addLetter(id) { if (playing() && game.add(id)) render(); }
+function addLetter(id) { if (playing() && game.add(id)) { sfx('tap'); render(); } }
 function removeAt(pos) { if (playing() && game.remove(pos)) render(); }
 
 function send() {
@@ -172,9 +177,12 @@ function send() {
   render();
   if (!r.ok) {
     shake($('wword'));
+    sfx('bad');
     flash(ERR[r.reason]);
   } else if (mode?.target && r.w.length >= mode.target) {
     finish(); // nejdelší možné slovo – lepší výsledek už nejde
+  } else {
+    sfx('word');
   }
 }
 

@@ -49,6 +49,9 @@ export function showResult({ text, sub = '', lists = [], upper = false, col = fa
   $('next').textContent = t(nextLabel);
   $('toMenu').textContent = t(menuLabel);
   $('resText').textContent = text;
+  $('resText').classList.remove('pop');
+  void $('resText').offsetWidth; // restart animace
+  $('resText').classList.add('pop');
   $('resSub').textContent = sub;
   $('resSub').hidden = !sub;
   $('resLists').replaceChildren(...lists.filter((l) => l.items.length).map((l) => {
