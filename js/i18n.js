@@ -3,7 +3,7 @@
 export const T = {
   cs: {
     numbers: 'Čísla', words: 'Slova', soon: 'Připravuje se',
-    numbersDesc: 'Z daných čísel složte cílové číslo. Každé číslo použijte právě jednou.',
+    numbersDesc: 'Z daných čísel složte cílové číslo. Každé číslo lze použít nejvýš jednou, všechna použít není nutné.',
     easy: 'Lehká', medium: 'Střední', hard: 'Těžká', expert: 'Expert',
     back: 'Zpět do menu', undo: 'Zpět', reset: 'Znovu', target: 'Cíl',
     loading: 'Připravuje se zadání', solved: 'Vyřešeno za {0}', timeout: 'Čas vypršel',
@@ -16,7 +16,7 @@ export const T = {
   },
   en: {
     numbers: 'Numbers', words: 'Words', soon: 'Coming soon',
-    numbersDesc: 'Combine the given numbers to reach the target. Use each number exactly once.',
+    numbersDesc: 'Combine the given numbers to reach the target. Each number can be used at most once; not all of them are needed.',
     easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert',
     back: 'Back to menu', undo: 'Undo', reset: 'Reset', target: 'Target',
     loading: 'Preparing puzzle', solved: 'Solved in {0}', timeout: 'Time is up',

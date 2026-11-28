@@ -8,8 +8,8 @@ Adresa: https://zarybjir.github.io/Braindamage/
 - Android (Chrome): tlačítko „Nainstalovat aplikaci“ v menu.
 - iPhone (Safari): Sdílet → Přidat na plochu.
 
-- **Čísla** – z daných čísel složte pomocí + − × ÷ cílové číslo. Každé číslo se použije právě
-  jednou, mezivýsledky jsou kladná celá čísla. Čtyři obtížnosti: Lehká, Střední, Těžká, Expert.
+- **Čísla** – z daných čísel složte pomocí + − × ÷ cílové číslo. Každé číslo lze použít
+  nejvýš jednou, všechna použít není nutné. Mezivýsledky jsou kladná celá čísla. Čtyři obtížnosti: Lehká, Střední, Těžká, Expert.
 - **Slova** – z daných písmen složte co nejdelší slovo (připravuje se).
 
 Ovládání: klepnutí na číslo, na operaci a na druhé číslo. Použitá čísla zmizí z horního řádku,

@@ -18,9 +18,11 @@ a volba jazyka. Obě hry sdílejí vzhled, stopky, výsledkovou obrazovku, stati
 
 ## Čísla – pravidla
 
-1. Zadání tvoří **N čísel** a **cíl**. Hráč čísla spojuje operacemi, dokud nezbude jediné číslo
-   rovné cíli.
-2. **Každé číslo se použije právě jednou** (jde o uspořádání všech čísel, ne o výběr části).
+1. Zadání tvoří **N čísel** a **cíl**. Hráč čísla spojuje operacemi; kolo končí, jakmile
+   **kterýkoli výsledek tahu** je roven cíli.
+2. **Každé číslo lze použít nejvýš jednou, všechna použít není nutné.** Zadané číslo se nikdy
+   nerovná cíli (generátor takové zadání vyřadí). Řešič i `verify` berou cíl za splněný, jakmile
+   se objeví mezi čísly.
 3. Mezivýsledky jsou vždy **kladná celá čísla**: dělit lze jen beze zbytku, odčítat jen větší
    mínus menší. Nepovolený tah se neprovede a dlaždice se krátce zatřese – žádné chybové okno.
 4. **Každé zadání má řešení.** Generátor ho ověřuje řešičem; zadání bez řešení je chyba.
@@ -30,7 +32,7 @@ a volba jazyka. Obě hry sdílejí vzhled, stopky, výsledkovou obrazovku, stati
 ### Zadávání řešení (krok po kroku, bez závorek)
 
 Čísla jsou dlaždice. Hráč klepne na číslo, na operaci a na druhé číslo – obě dlaždice se sloučí
-do jedné s výsledkem. Opakuje, dokud nezbude jedna dlaždice. Tím odpadá psaní výrazu a závorek
+do jedné s výsledkem. Opakuje, dokud výsledek nedá cíl. Tím odpadá psaní výrazu a závorek
 a ovládání vyhovuje palci na telefonu.
 
 - **Dva řádky:** nahoře zadaná čísla na pevných místech – použité číslo zmizí a jeho místo
@@ -39,7 +41,7 @@ a ovládání vyhovuje palci na telefonu.
   nejdřív horní řádek.
 - Pod dlaždicemi je seznam provedených kroků (`7 × 8 = 56`).
 - **Zpět** vrátí poslední krok, **Znovu** vrátí všechny. Čas běží dál.
-- Shoda poslední dlaždice s cílem ukončí kolo okamžitě, bez potvrzování.
+- Výsledek tahu rovný cíli ukončí kolo okamžitě, bez potvrzování – i když zbývají čísla.
 
 ### Obtížnosti (výchozí hodnoty, ladí se v `js/data.js`)
 
@@ -55,7 +57,7 @@ v `solver.js`) u zadání spočítá `paths` – počet různých cest stavy k c
 různé pořadí stejných kroků se počítá zvlášť, proto jsou čísla velká), dále `minDiv` (nejmenší
 nutný počet dělení) a `minMax` (nejmenší možný největší mezivýsledek). Každá obtížnost má povolený
 rozsah `paths`; generátor náhodně odehraje čísla (cíl tak má jistě řešení), zadání ohodnotí
-a zkouší další, dokud jedno nevyhoví. U 6 čísel se všemi operacemi má zhruba 10 % zadání do 100
+a zkouší další, dokud jedno nevyhoví. U 6 čísel se všemi operacemi má zhruba 10 % zadání do 130
 cest – to je Expert. `minDiv` a `minMax` jsou připravené pro další ladění.
 
 Když s omezenými operacemi z nastavení nejde v rozumném počtu pokusů trefit rozsah hodnocení,
