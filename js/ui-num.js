@@ -14,7 +14,9 @@ let mode = null;  // kolo zápasu: { onEnd(result), onQuit() }; null = volná hr
 const calls = new Map(); // id požadavku → resolve (zadání pro zápas)
 
 const now = () => performance.now();
-const stepText = (s) => `${s.a} ${OP_SIGN[s.op]} ${s.b} = ${s.r}`;
+export const stepText = (s) => `${s.a} ${OP_SIGN[s.op]} ${s.b} = ${s.r}`;
+// provedené kroky bez vnitřních údajů (pro zápas: soupeř uvidí moje řešení)
+const stepsOut = () => game.steps.map(({ a, op, b, r }) => ({ a, op, b, r }));
 const fill = (ol, steps) => { ol.replaceChildren(...steps.map((s) => Object.assign(document.createElement('li'), { textContent: stepText(s) }))); };
 
 // aktuální volby z menu (uložené v nastavení)
@@ -76,7 +78,7 @@ export function endNumRound() {
   game.status = 'timeout';
   game.tEnd = now();
   render();
-  mode.onEnd({ ok: false, t: game.elapsed(now()) });
+  mode.onEnd({ ok: false, t: game.elapsed(now()), steps: stepsOut() });
 }
 
 worker.onmessage = ({ data }) => {
@@ -147,7 +149,7 @@ function render() {
 function finish() {
   stopTimer();
   const won = game.status === 'won';
-  if (mode) { render(); return mode.onEnd({ ok: won, t: game.elapsed(now()) }); }
+  if (mode) { render(); return mode.onEnd({ ok: won, t: game.elapsed(now()), steps: stepsOut() }); }
   render();
   showResult({
     text: won ? t('solved', fmtTime(game.elapsed(now()))) : t('timeout'),

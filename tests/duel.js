@@ -63,6 +63,7 @@ await B.click('#mJoin');
 
 // ---------- kola ----------
 const visible = (p, sel) => p.waitForSelector(sel, { state: 'visible', timeout: 20000 });
+let lastWord = '', lastSteps = [];
 for (let i = 0; i < 10; i++) {
   const num = i % 2 === 0;
   const lbl = num ? '#lvl' : '#wlvl';
@@ -75,7 +76,8 @@ for (let i = 0; i < 10; i++) {
     const ops = await A.$$eval('#ops button:not(:disabled)', (bs) => bs.map((b) => b.dataset.op).join(''));
     const bNums = await B.$$eval('#tiles button.tile', (bs) => bs.map((b) => +b.textContent));
     if (i === 0) ok(JSON.stringify(nums) === JSON.stringify(bNums), `oba hráči mají stejná čísla (${nums} → ${target})`);
-    for (const s of solve(nums, target, ops)) {
+    lastSteps = solve(nums, target, ops);
+    for (const s of lastSteps) {
       const vals = await A.$$eval('#board button.tile', (bs) => bs.map((b) => [+b.textContent, b.classList.contains('sel')]));
       const ia = vals.findIndex(([v]) => v === s.a);
       const ib = vals.findIndex(([v], k) => v === s.b && k !== ia);
@@ -87,7 +89,8 @@ for (let i = 0; i < 10; i++) {
     await A.waitForSelector('#wtiles button.tile');
     const ls = await A.$$eval('#wtiles button.tile', (bs) => bs.map((b) => b.textContent));
     if (i === 1) ok(JSON.stringify(ls) === JSON.stringify(await B.$$eval('#wtiles button.tile', (bs) => bs.map((b) => b.textContent))), `oba hráči mají stejná písmena (${ls.join('')})`);
-    for (const ch of best(ls, dict)[0]) {
+    lastWord = best(ls, dict)[0];
+    for (const ch of lastWord) {
       const tiles = await A.$$eval('#wtiles button.tile', (bs) => bs.map((x) => [x.textContent, x.disabled]));
       await A.click(`#wtiles button.tile >> nth=${tiles.findIndex(([c, d]) => c === ch && !d)}`);
     }
@@ -103,6 +106,18 @@ for (let i = 0; i < 10; i++) {
   if (i === 0) {
     ok(await A.textContent('#resText') === 'Výhra v kole' && await B.textContent('#resText') === 'Prohra v kole', 'souhrn kola u obou hráčů');
     await A.screenshot({ path: path.join(outDir, 'duel-round.png') });
+    // soupeř vidí kroky vítěze; kdo nic neudělal, má pomlčku
+    const bLists = await B.$$eval('#resLists li', (ls) => ls.map((l) => l.textContent));
+    const sign = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+    const want = lastSteps.map((s) => `${s.a} ${sign[s.op]} ${s.b} = ${s.r}`);
+    ok(want.every((x) => bLists.includes(x)), `řešení vítěze vidí i soupeř (${want.join(', ')})`);
+    ok(bLists.includes('–'), 'hráč bez kroků má v souhrnu pomlčku');
+  }
+  if (i === 1) {
+    const bLists = await B.$$eval('#resLists li', (ls) => ls.map((l) => l.textContent));
+    ok(bLists.includes(lastWord), `slovo soupeře (${lastWord}) je v souhrnu`);
+    ok((await B.$$('#resLists p.lab')).length === 3, 'souhrn Slov: oba hráči a nejdelší možná slova');
+    await B.screenshot({ path: path.join(outDir, 'duel-words.png') });
   }
   await A.click('#next');
   if (i === 0) {

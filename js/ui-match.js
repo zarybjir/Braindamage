@@ -4,9 +4,10 @@
 // Zprávy: hello {v} → setup {seed, level, lang, v} | bad; ready; res {i, r}; next {i}; bye.
 import { MATCH, GEN_V, DICT_V } from './data.js';
 import { Match, roundType, roundPuzzle } from './match.js';
+import { best } from './words.js';
 import { host, join, newCode, cleanCode, CODE_LEN } from './net.js';
 import { loadDict } from './dict.js';
-import { playNum, endNumRound, matchPuzzles, stopNum } from './ui-num.js';
+import { playNum, endNumRound, matchPuzzles, stopNum, stepText } from './ui-num.js';
 import { playWord, stopWord } from './ui-word.js';
 import { t, lang } from './i18n.js';
 import { fmtTime } from './util.js';
@@ -181,14 +182,33 @@ function short(i, p) {
   return r.len ? r.w.toUpperCase() : '–';
 }
 
+// řešení obou hráčů po konci kola: Čísla – provedené kroky, Slova – všechna uznaná slova;
+// když nikdo nevyřešil Čísla, i jedno možné řešení; u Slov vždy nejdelší možná slova
+function solutions(i) {
+  const s = st;
+  const mine = s.match.res[0][i], theirs = s.match.res[1][i];
+  const items = (r) => (roundType(i) === 'num' ? (r.steps || []).map(stepText) : r.words || []);
+  const lists = [
+    { label: `${t('you')}: ${desc(i, 0)}`, items: items(mine) },
+    { label: `${t('opponent')}: ${desc(i, 1)}`, items: items(theirs) },
+  ];
+  if (roundType(i) === 'num') {
+    if (!mine.ok && !theirs.ok) lists.push({ label: t('solution'), items: s.puzzles[i].solution.map(stepText) });
+  } else {
+    lists.push({ label: t('longest'), items: best(s.puzzles[i].letters, s.dict.all) });
+  }
+  // prázdný seznam se nezobrazí – popisek hráče bez kroků ale vidět má být
+  return lists.map((l) => (l.items.length ? l : { ...l, items: ['–'] }));
+}
+
 function summary(i) {
   const w = st.match.winner(i);
   const last = i + 1 === MATCH.rounds;
   showResult({
     text: t(w === 0 ? 'roundWin' : w === 1 ? 'roundLose' : 'roundTie'),
     sub: `${t('roundN', i + 1, MATCH.rounds)} · ${score()}`,
-    lists: [{ label: '', items: [`${t('you')}: ${desc(i, 0)}`, `${t('opponent')}: ${desc(i, 1)}`] }],
-    col: true,
+    lists: solutions(i),
+    upper: roundType(i) === 'word',
     next: () => { st.myNext = i; st.conn.send({ t: 'next', i }); advance(); },
     nextLabel: last ? 'matchEnd' : 'nextRound',
     menu: leave,

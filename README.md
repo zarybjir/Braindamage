@@ -29,6 +29,7 @@ Smazat, Zamíchat, Odeslat. Na počítači: psaní písmen, Enter odešle, Backs
 **Hra dvou hráčů online** – zápas na 10 kol proti druhému hráči, střídají se Čísla a Slova a oba
 dostanou stejná zadání. Zakladatel zvolí obtížnost a dostane pětimístný kód; soupeř se připojí
 kódem nebo sdíleným odkazem. Výhra v kole = 1 bod (Čísla: rychlejší řešení, Slova: delší slovo).
+Po každém kole se ukáže řešení obou hráčů (kroky u Čísel, slova u Slov).
 Telefony se spojí přímo (WebRTC přes veřejnou službu PeerJS), bez vlastního serveru.
 
 Jazyk: čeština nebo angličtina (přepínač v menu); u Slov určuje i slovník a písmena.

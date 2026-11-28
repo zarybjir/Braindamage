@@ -92,7 +92,8 @@ function finish() {
   game.finish(now());
   const b = game.best();
   render();
-  if (mode) return mode.onEnd(b ? { len: b.w.length, t: b.t, w: b.w } : { len: 0, t: 0, w: '' });
+  const words = game.found.map((f) => f.w);
+  if (mode) return mode.onEnd(b ? { len: b.w.length, t: b.t, w: b.w, words } : { len: 0, t: 0, w: '', words });
   showResult({
     text: b ? t('wordBest', b.w.toUpperCase()) : t('noWord'),
     sub: b ? t('wordLen', b.w.length, fmtTime(b.t)) : '',

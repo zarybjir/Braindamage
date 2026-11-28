@@ -186,7 +186,9 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
   `?join=KÓD` (tlačítko Sdílet odkaz). Druhý soupeř se ke stejné hře nepřipojí.
 - **Zprávy:** `hello {v}` → `setup {seed, level, lang, v}` / `bad`; `ready`; `res {i, r}`;
   `next {i}`; `bye`. `v` = `GEN_V.DICT_V` – při rozdílu zápas nezačne („různé verze aplikace“).
-  Další kolo začne, až oba potvrdí souhrn kola. Odchod soupeře nebo ztráta spojení vrátí do menu
+  **Souhrn kola ukazuje řešení obou hráčů:** u Čísel provedené kroky (výsledek `res` nese
+  `steps`), u Slov všechna uznaná slova (`words`) a nejdelší možná slova; když Čísla nevyřešil
+  nikdo, i jedno možné řešení. Další kolo začne, až oba potvrdí souhrn kola. Odchod soupeře nebo ztráta spojení vrátí do menu
   s hlášením. Zápas se nikam neukládá.
 
 ## Nastavení a jazyk
