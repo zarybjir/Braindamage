@@ -514,7 +514,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await actx.addInitScript(() => {
     window.__calls = [];
     window.Android = {
-      version: () => '0.13',
+      version: () => '0.14',
       updateInstall: (url) => {
         window.__calls.push(url);
         setTimeout(() => window.AndroidCb.onUpdate('progress', '50'), 50);
@@ -537,7 +537,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   ok((await ap.evaluate(() => window.__calls))[0].endsWith('/v1.0/braindamage.apk'), 'stažení přes most aplikace, průběh v liště');
   ok(await ap.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0), 'v aplikaci se service worker neregistruje');
   ok(await ap.isHidden('#install') && await ap.isHidden('#iosHint'), 'v aplikaci se nenabízí instalace z prohlížeče');
-  ok(await ap.textContent('#ver') === 'Verze 0.13', 'verze v O aplikaci');
+  ok(await ap.textContent('#ver') === 'Verze 0.14', 'verze v O aplikaci');
   ok(await ap.evaluate(() => window.onAndroidBack()) === false, 'zpět v menu aplikaci zavře');
   await ap.click('#numPlay');
   await ap.waitForSelector('#board button.tile');

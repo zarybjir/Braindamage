@@ -202,6 +202,32 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
 - Menu: karta Úrovně (součet hvězd, Pokračovat, Všechny úrovně), obrazovka `#levels` s mřížkou
   po kapitolách (`ui-prog.js`). Hraje se na obrazovkách Čísel a Slov přes `playNum`/`playWord`.
 
+## Další režimy a motivace
+
+- **Zadání dne** (`daily.js`, `ui-daily.js`): karta v menu, Číslo dne a Slovo dne (pro jazyk
+  rozhraní). Pokus se založí při otevření (`bd-daily`, start v epoch ms) – po zavření a návratu běží
+  čas dál (`opts.elapsed` v `playNum`/`playWord`), rozehrané Čísla začínají znovu od zadání.
+  Série = dny v řadě s aspoň jedním dokončeným zadáním dne. Sdílení: text bez řešení a bez slova.
+  Tabulka nejlepších zatím není (potřebuje server).
+- **Nápověda** (volná hra a úrovně, ne zadání dne, zápas ani rychlá hra): Čísla – `analyze` z
+  aktuálního stavu, předvybere číslo a operaci; Slova – odkrývá písmena nejdelšího běžného slova.
+  V úrovních každá nápověda ubere hvězdu (splnění dá aspoň 1 ★).
+- **Rychlá hra** (`ui-rapid.js`, `RAPID_*` v `data.js`): 3 minuty, zadání od lehkých po těžší,
+  bod za vyřešení (Slova: slovo délky nejdelšího běžného slova); Čísla přeskočí tlačítko
+  nápovědy přepnuté na „Přeskočit“, Slova tlačítko Hotovo. Nejlepší skóre ve statistikách.
+- **Výzva odkazem** (`challenge.js`, `ui-challenge.js`): po volné hře tlačítko Vyzvat (třetí
+  tlačítko výsledku `extra`) sdílí `?c=<base64url JSON>` se zadáním a výsledkem (bez slova);
+  soupeř hraje kdykoli, výsledek porovná `compare` z `match.js`, odveta s jeho výsledkem.
+  `decode` odkaz kontroluje (rozsahy, znaky abecedy) – neplatný se odmítne.
+- **Statistiky a odznaky** (`stats.js`, `ui-stats.js`): obrazovky her ohlásí konec přes
+  `events.js` (`onGameEnd({ kind, game, … })`), statistiky (`bd-stats`) a odznaky (`bd-badges`,
+  13 kusů v `BADGES`) poslouchají. Nový odznak = položka v `BADGES` + texty `b_<id>`, `bd_<id>`.
+- **Zvuky a vibrace** (`sfx.js`): syntetizované přes WebAudio (žádné soubory), přepínače
+  v kartě Nastavení (`set.sound`, `set.vibrate`).
+- **Úrovně s pravidlem**: každá `RULE_EVERY` (5.) úroveň – Čísla `fast` / `noUndo` / `noAdd`,
+  Slova `letter` (povinné písmeno `ch`, L a `goal` jen ze slov s ním) / `fast`. Pravidla přidává
+  `tools/levels.js` až po vygenerování ostatních úrovní, které se tím nemění.
+
 ## Hra dvou hráčů (online)
 
 - **Zápas na 10 kol**, střídají se Čísla (kola 1, 3, …) a Slova. Oba hráči dostanou stejná
@@ -419,7 +445,7 @@ Tabulka je určena trojicí `date`, `game` (`num` / `word`) a u slov `lang`.
 Klíče `bd-set` (nastavení včetně jazyka), `bd-stats` (statistiky volné hry podle hry a obtížnosti:
 odehráno, vyřešeno, nejlepší a průměrný čas; u slov nejdelší slovo a průměrná délka, zvlášť podle
 jazyka), `bd-daily` (podle data, hry a jazyka: stav pokusu, kroky nebo slova, čas, série dnů),
-`bd-player` (id a přezdívka), `bd-progress` (hvězdy úrovní postupu). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
+`bd-player` (id a přezdívka), `bd-progress` (hvězdy úrovní postupu), `bd-badges` (odznaky). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
 výchozí hodnotou, uložená data nemaž.
 
 ## Spuštění a ověření
@@ -468,6 +494,8 @@ výchozí hodnotou, uložená data nemaž.
 9. Server a tabulky nejlepších pro obě hry.
 10. Hra dvou hráčů online (PeerJS, bez vlastního serveru). **Hotovo.**
 11. Postup 200 úrovní s hvězdami. **Hotovo.**
+12. Zadání dne, statistiky, odznaky, nápověda, rychlá hra, výzvy, úrovně s pravidly, zvuky. **Hotovo.**
+    Tabulka nejlepších čeká na volbu serveru.
 
 ## Vydání verze
 

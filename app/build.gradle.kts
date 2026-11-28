@@ -12,8 +12,8 @@ android {
         minSdk = 26
         targetSdk = 34
         // versionName musí odpovídat APP_V v js/data.js (hlídá tests/run.js)
-        versionCode = 13
-        versionName = "0.13"
+        versionCode = 14
+        versionName = "0.14"
     }
 
     // Podepisování release buildu: hodnoty z proměnných prostředí (GitHub Actions).

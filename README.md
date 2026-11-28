@@ -33,10 +33,24 @@ Backspace vrátí krok, Esc zpět do menu.
 Ovládání Slov: klepnutí na písmeno ho přidá do slova, klepnutí na písmeno ve slově ho vrátí.
 Smazat, Zamíchat, Odeslat. Na počítači: psaní písmen, Enter odešle, Backspace vrátí písmeno.
 
+**Zadání dne** – každý den jedno číslo a jedno slovo, pro všechny stejné, jeden pokus. Série dnů
+v řadě a sdílení výsledku bez řešení.
+
+**Rychlá hra** – za 3 minuty co nejvíc zadání Čísel nebo Slov, od lehkých po těžší.
+
+**Výzva** – po volné hře tlačítko Vyzvat pošle odkaz se zadáním a výsledkem; soupeř zahraje totéž
+zadání a uvidí porovnání.
+
+**Nápověda** – u Čísel další krok řešení, u Slov další písmeno nejdelšího běžného slova
+(v úrovních stojí hvězdu).
+
+**Statistiky a odznaky**, zvuky a vibrace (vypínají se v Nastavení).
+
 **Úrovně** – 200 úrovní, střídají se Čísla a Slova a postupně přitvrzují (víc čísel a větší
 čísla, víc písmen a delší slova, kratší limit). Za úroveň 1 až 3 hvězdy: u Čísel podle času
 (do 30 % limitu 3 ★, do 60 % 2 ★), u Slov podle délky slova vůči nejdelšímu běžnému slovu z písmen (cíl v záhlaví). Další úroveň
-se odemkne za aspoň 1 hvězdu, další kapitola (po 10 úrovních) za 18 hvězd z 30.
+se odemkne za aspoň 1 hvězdu, další kapitola (po 10 úrovních) za 18 hvězd z 30. Každá pátá
+úroveň (⚑) má pravidlo navíc: poloviční čas, bez kroku zpět, bez sčítání nebo slovo s daným písmenem.
 
 **Hra dvou hráčů online** – zápas na 10 kol proti druhému hráči, střídají se Čísla a Slova a oba
 dostanou stejná zadání. Zakladatel zvolí obtížnost a dostane pětimístný kód; soupeř se připojí
