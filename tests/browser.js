@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { solve } from '../js/solver.js';
 import { best } from '../js/words.js';
+import { LEVELS } from '../js/levels.js';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +30,7 @@ const url = `http://127.0.0.1:${server.address().port}/`;
 
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('CHYBA:', m); } else console.log('ok:', m); };
+const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m}: ${JSON.stringify(a)}`);
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ' });
@@ -241,13 +243,60 @@ ok((await page.$$('#resLists li')).length > 0, 'po vypršení se ukáže řešen
 await page.emulateMedia({ colorScheme: 'dark' });
 await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
 
+// ---------- postup: první dvě úrovně, hvězdy, odemčení, uložení ----------
+{
+  const pctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });
+  const pp = await pctx.newPage();
+  pp.on('pageerror', (e) => errors.push(`postup: ${e}`));
+  await pp.goto(url);
+  await pp.waitForFunction(() => document.getElementById('progGo').textContent !== '');
+  ok(await pp.textContent('#progGo') === 'Pokračovat · úroveň 1' && await pp.textContent('#progStars') === '★ 0 / 600', 'karta úrovní v menu');
+  // úroveň 1: Čísla, rychlé řešení = 3 hvězdy
+  await pp.click('#progGo');
+  await pp.waitForSelector('#board button.tile');
+  const l1 = LEVELS[0];
+  for (const [a, op, b] of l1.solution) {
+    const vals = await pp.$$eval('#board button.tile', (bs) => bs.map((x) => [+x.textContent, x.classList.contains('sel')]));
+    const ia = vals.findIndex(([v]) => v === a);
+    const ib = vals.findIndex(([v], k) => v === b && k !== ia);
+    if (!vals[ia][1]) await pp.click(`#board button.tile >> nth=${ia}`);
+    await pp.click(`#ops [data-op="${op}"]`);
+    await pp.click(`#board button.tile >> nth=${ib}`);
+  }
+  await pp.waitForSelector('#result:not([hidden])');
+  ok(await pp.textContent('#resText') === '★★★' && await pp.textContent('#next') === 'Další úroveň', `úroveň 1: tři hvězdy (${await pp.textContent('#resSub')})`);
+  // úroveň 2: Slova, nejdelší možné slovo hned ukončí kolo
+  await pp.click('#next');
+  await pp.waitForSelector('#wtiles button.tile');
+  const w2 = LEVELS[1].cs;
+  ok((await pp.textContent('#wlvl')) === `Úroveň 2 · max. ${w2.L} písm.`, 'záhlaví slov ukazuje nejdelší možnou délku');
+  for (const ch of w2.best[0]) {
+    const tiles = await pp.$$eval('#wtiles button.tile', (bs) => bs.map((x) => [x.textContent, x.disabled]));
+    await pp.click(`#wtiles button.tile >> nth=${tiles.findIndex(([c, d]) => c === ch && !d)}`);
+  }
+  await pp.click('#wsend');
+  await pp.waitForSelector('#result:not([hidden])');
+  ok(await pp.textContent('#resText') === '★★★', 'úroveň 2: nejdelší slovo = tři hvězdy, kolo skončí samo');
+  await pp.screenshot({ path: path.join(outDir, 'level-result.png') });
+  // mřížka úrovní
+  await pp.click('#toMenu');
+  await pp.waitForSelector('#levels.on');
+  const cells = await pp.$$eval('#levelGrid .lvl', (bs) => bs.slice(0, 4).map((b) => [b.querySelector('span').textContent, b.disabled]));
+  eq(cells, [['★★★', false], ['★★★', false], ['☆☆☆', false], ['☆☆☆', true]], 'mřížka: hvězdy a odemčení');
+  await pp.screenshot({ path: path.join(outDir, 'levels.png') });
+  await pp.reload();
+  await pp.waitForFunction(() => document.getElementById('progGo').textContent !== '');
+  ok(await pp.textContent('#progGo') === 'Pokračovat · úroveň 3' && await pp.textContent('#progStars') === '★ 6 / 600', 'postup se pamatuje');
+  await pctx.close();
+}
+
 // ---------- Android aplikace (napodobený most window.Android) ----------
 {
   const actx = await browser.newContext({ ...devices['Pixel 7'], locale: 'cs-CZ' });
   await actx.addInitScript(() => {
     window.__calls = [];
     window.Android = {
-      version: () => '0.10',
+      version: () => '0.11',
       updateInstall: (url) => {
         window.__calls.push(url);
         setTimeout(() => window.AndroidCb.onUpdate('progress', '50'), 50);
@@ -270,7 +319,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   ok((await ap.evaluate(() => window.__calls))[0].endsWith('/v1.0/braindamage.apk'), 'stažení přes most aplikace, průběh v liště');
   ok(await ap.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0), 'v aplikaci se service worker neregistruje');
   ok(await ap.isHidden('#install') && await ap.isHidden('#iosHint'), 'v aplikaci se nenabízí instalace z prohlížeče');
-  ok(await ap.textContent('#ver') === 'Verze 0.10', 'verze v O aplikaci');
+  ok(await ap.textContent('#ver') === 'Verze 0.11', 'verze v O aplikaci');
   ok(await ap.evaluate(() => window.onAndroidBack()) === false, 'zpět v menu aplikaci zavře');
   await ap.click('#numPlay');
   await ap.waitForSelector('#board button.tile');

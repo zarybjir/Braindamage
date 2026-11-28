@@ -18,3 +18,6 @@ function save(key, v) {
 
 export const loadSet = () => load('bd-set', DEF_SET);
 export const saveSet = (s) => save('bd-set', s);
+// postup: { stars: { [index úrovně]: 0–3 } }
+export const loadProgress = () => load('bd-progress', { stars: {} });
+export const saveProgress = (p) => save('bd-progress', p);

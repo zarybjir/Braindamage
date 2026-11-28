@@ -7,13 +7,15 @@ import { initWord, startWord } from './ui-word.js';
 import { initPwa } from './pwa.js';
 import { initMatch } from './ui-match.js';
 import { checkUpdate, inApp } from './update.js';
+import { initProg, renderCard } from './ui-prog.js';
 
 const inMenu = () => $('menu').classList.contains('on');
-initLang(() => { $('ver').textContent = t('version', APP_V); });
+initLang(() => { $('ver').textContent = t('version', APP_V); renderCard(); });
 $('ver').textContent = t('version', APP_V);
 initNum();
 initWord();
 initMatch();
+initProg();
 initPwa(() => !inMenu());
 
 for (const b of document.querySelectorAll('[data-wlevel]')) b.onclick = () => startWord(b.dataset.wlevel);
@@ -23,7 +25,7 @@ for (const b of document.querySelectorAll('[data-wlevel]')) b.onclick = () => st
 globalThis.onAndroidBack = () => {
   if (inMenu()) return false;
   if (resultOpen()) { $('toMenu').click(); return true; }
-  const back = { play: 'back', wplay: 'wback', lobby: 'lobbyBack' }[document.querySelector('.scr.on')?.id];
+  const back = { play: 'back', wplay: 'wback', lobby: 'lobbyBack', levels: 'levelsBack' }[document.querySelector('.scr.on')?.id];
   if (back) $(back).click();
   return true;
 };

@@ -1,6 +1,6 @@
 // ---------- verze ----------
 export const APP_NAME = 'Braindamage';
-export const APP_V = '0.10'; // = versionName v app/build.gradle.kts
+export const APP_V = '0.11'; // = versionName v app/build.gradle.kts
 export const WEB_URL = 'https://zarybjir.github.io/Braindamage/'; // webová verze (odkaz pro soupeře z aplikace)
 export const GEN_V = 4;  // změna generátoru nebo řešiče čísel → zvýšit (mění číslo dne)
 export const DICT_V = 1; // změna seznamů slov nebo generátoru písmen → zvýšit
@@ -42,6 +42,33 @@ export const WORD_LEVELS = {
   hard:   { n: 10, carrier: [8, 9], limit: 60, vowels: [35, 50] },
 };
 export const WORD_DAILY = 'hard';
+
+// ---------- Postup (200 úrovní) ----------
+// Úrovně jsou pevná data v js/levels.js, která vyrábí tools/levels.js podle této tabulky.
+// Změna tabulky se projeví až novým vygenerováním úrovní (a tím se změní hrané úrovně).
+// Liché úrovně Čísla, sudé Slova. 10 etap po 20 úrovních.
+// num: [čísel, velikost, operace, rank (0 nejlehčí … 100), limit s]
+// word: [písmen, nosné slovo min–max, z kolika nejčastějších slov, rank (0 = víc slov maximální
+//        délky … 100 = jediné), limit s, vzácná písmena ano/ne]
+export const PROG = [
+  { num: [3, 'small', '+-', 0, 60],     word: [6, [4, 5], 1500, 0, 120, false] },
+  { num: [4, 'small', '+-', 0, 60],     word: [6, [5, 5], 2500, 10, 110, false] },
+  { num: [4, 'small', '+-*', 20, 90],   word: [7, [5, 6], 3500, 20, 100, false] },
+  { num: [4, 'medium', '+-*', 40, 90],  word: [7, [6, 6], 5000, 30, 95, true] },
+  { num: [5, 'medium', '+-*', 30, 120], word: [8, [6, 7], 6500, 40, 90, true] },
+  { num: [5, 'medium', '+-*/', 50, 120], word: [8, [7, 7], 8000, 50, 85, true] },
+  { num: [5, 'large', '+-*/', 50, 150], word: [9, [7, 8], 10000, 60, 80, true] },
+  { num: [6, 'large', '+-*/', 50, 180], word: [9, [8, 8], 12000, 70, 75, true] },
+  { num: [6, 'large', '+-*/', 80, 210], word: [10, [8, 9], 14000, 85, 70, true] },
+  { num: [6, 'large', '+-*/', 100, 240], word: [10, [9, 9], 20000, 100, 60, true] },
+];
+export const PROG_STAGE = 20;   // úrovní v etapě
+export const CHAPTER = 10;      // úrovní v kapitole
+export const CHAPTER_NEED = 18; // hvězd z 30 v kapitole potřeba k odemčení další kapitoly
+// hvězdy u Čísel: 3 ★ do limitu × 30 %, 2 ★ do limitu × 60 %, 1 ★ vyřešeno
+export const NUM_STARS = [30, 60];
+// vzácná písmena, která se v prvních etapách nedávají do výplně ani do nosných slov
+export const RARE = { cs: 'ďňóťúůéqwxgf', en: 'jqxzkv' };
 
 // ---------- Zápas dvou hráčů ----------
 // kola se střídají: sudá Čísla, lichá Slova; obtížnost zápasu se volí při založení

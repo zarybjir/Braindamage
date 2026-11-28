@@ -21,9 +21,10 @@ export function canBuild(word, letters) {
 }
 
 // vážený výběr písmene podle četnosti; only: jen samohlásky (true) / souhlásky (false)
-function letter(lang, r, only) {
+// skip: písmena, která se nevybírají (vzácná písmena v lehkých úrovních postupu)
+function letter(lang, r, only, skip = '') {
   const v = VOWELS[lang];
-  const opts = Object.entries(LETTER_FREQ[lang]).filter(([c]) => v.includes(c) === only);
+  const opts = Object.entries(LETTER_FREQ[lang]).filter(([c]) => v.includes(c) === only && !skip.includes(c));
   let x = r() % opts.reduce((s, [, f]) => s + f, 0);
   for (const [c, f] of opts) { if (x < f) return c; x -= f; }
   return opts[0][0];
@@ -43,7 +44,7 @@ export function letters(lv, lang, common, r) {
     const pct = (nv * 100) / (out.length + 1);
     // drží podíl samohlásek v rozsahu; uvnitř rozsahu podle běžné četnosti (zhruba 2 : 3)
     const vowel = pct < lv.vowels[0] ? true : (nv + 1) * 100 / (out.length + 1) > lv.vowels[1] ? false : r() % 5 < 2;
-    out.push(letter(lang, r, vowel));
+    out.push(letter(lang, r, vowel, lv.skip));
   }
   return { letters: shuffle(r, out), carrier, limit: lv.limit };
 }

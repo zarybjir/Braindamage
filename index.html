@@ -29,6 +29,13 @@
     <button class="btn" id="updateBtn" data-t="reload"></button>
   </div>
   <div class="card">
+    <h2 data-t="levels"></h2>
+    <p class="desc" data-t="levelsDesc"></p>
+    <p id="progStars" class="stars"></p>
+    <button class="btn main wide" id="progGo"></button>
+    <button class="btn wide" id="progAll" data-t="progAll"></button>
+  </div>
+  <div class="card">
     <h2 data-t="numbers"></h2>
     <p class="desc" data-t="numbersDesc"></p>
     <p class="lab sel-lab" data-t="difficulty"></p>
@@ -134,6 +141,16 @@
     </div>
     <button class="btn" id="wdone" data-t="done"></button>
   </footer>
+</section>
+
+<!-- ---------- úrovně postupu ---------- -->
+<section id="levels" class="scr">
+  <header class="top">
+    <button class="icon" id="levelsBack" data-ta="back">‹</button>
+    <span data-t="levels"></span>
+    <span id="progTotal" class="time"></span>
+  </header>
+  <div id="levelGrid"></div>
 </section>
 
 <!-- ---------- čekárna hry dvou hráčů ---------- -->

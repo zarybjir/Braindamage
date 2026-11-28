@@ -279,6 +279,59 @@ section('zápas');
   ok(!mt.done(), 'zápas ještě neskončil');
 }
 
+// ---------- postup (200 úrovní) ----------
+section('postup');
+{
+  const { LEVELS } = await import('../js/levels.js');
+  const P = await import('../js/progress.js');
+  const { PROG, PROG_STAGE, CHAPTER, CHAPTER_NEED } = await import('../js/data.js');
+  eq(LEVELS.length, PROG.length * PROG_STAGE, 'počet úrovní');
+  ok(LEVELS.every((l, i) => l.t === (i % 2 === 0 ? 'num' : 'word')), 'střídají se Čísla a Slova');
+  // Čísla: uložené řešení platí, čísla odpovídají etapě
+  const badNum = LEVELS.map((l, i) => [l, i]).filter(([l, i]) => l.t === 'num' && (
+    !verify(l.nums, l.target, l.ops, l.solution.map(([a, op, b]) => [a, op, b]))
+    || l.nums.length !== PROG[Math.floor(i / PROG_STAGE)].num[0]));
+  eq(badNum.map(([, i]) => i + 1), [], 'Čísla: každá úroveň má platné řešení a správný počet čísel');
+  // Slova: nejlepší slova jdou složit, jsou ve slovníku, L odpovídá slovníku (hlídá změnu slovníku)
+  for (const lang of ['cs', 'en']) {
+    const bad = [];
+    LEVELS.forEach((l, i) => {
+      if (l.t !== 'word') return;
+      const w = l[lang], ls = [...w.letters];
+      const again = best(ls, DICT[lang].all, 1);
+      if (ls.length !== PROG[Math.floor(i / PROG_STAGE)].word[0] || w.best.some((x) => !DICT[lang].all.has(x) || !canBuild(x, ls))
+        || w.best[0].length !== w.L || again[0].length !== w.L) bad.push(i + 1);
+    });
+    eq(bad, [], `Slova ${lang}: písmena, nejlepší slova a nejdelší délka sedí se slovníkem`);
+  }
+  // obtížnost roste: průměrná délka nejdelšího slova a počet čísel po etapách neklesá
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const byStage = (f) => PROG.map((_, s) => avg(LEVELS.slice(s * PROG_STAGE, (s + 1) * PROG_STAGE).filter(f.t).map(f.v)));
+  const Ls = byStage({ t: (l) => l.t === 'word', v: (l) => l.cs.L });
+  const ns = byStage({ t: (l) => l.t === 'num', v: (l) => l.nums.length });
+  ok(Ls.every((x, i) => !i || x >= Ls[i - 1]) && ns.every((x, i) => !i || x >= ns[i - 1]), `obtížnost po etapách roste (L ${Ls.map((x) => x.toFixed(1))})`);
+
+  // hvězdy
+  eq([P.numStars({ ok: true, t: 17000 }, 60), P.numStars({ ok: true, t: 30000 }, 60), P.numStars({ ok: true, t: 59000 }, 60), P.numStars({ ok: false, t: 0 }, 60)],
+    [3, 2, 1, 0], 'Čísla: hvězdy podle času');
+  eq([7, 6, 5, 4].map((n) => P.wordStars(n, 7)), [3, 2, 1, 0], 'Slova: hvězdy podle délky vůči nejdelšímu');
+  eq(P.wordStars(2, 4), 0, 'Slova: slovo kratší než 3 písmena nedá hvězdu');
+  // odemykání
+  let st = {};
+  ok(P.unlocked(st, 0) && !P.unlocked(st, 1), 'na začátku je odemčená jen první úroveň');
+  eq(P.nextLevel(st), 0, 'pokračuje se první úrovní');
+  st = P.record(st, 0, 2);
+  st = P.record(st, 0, 1);
+  eq(st[0], 2, 'ukládá se lepší výsledek');
+  ok(P.unlocked(st, 1) && !P.unlocked(st, 2), 'hvězda odemkne další úroveň');
+  for (let i = 0; i < CHAPTER; i++) st = P.record(st, i, 1); // 10 ★ < CHAPTER_NEED
+  ok(!P.unlocked(st, CHAPTER) && P.lockReason(st, CHAPTER) === 'chapter', 'kapitola bez dost hvězd zůstane zamčená');
+  for (let i = 0; i < CHAPTER; i++) st = P.record(st, i, 2);
+  ok(P.chapterStars(st, 0) >= CHAPTER_NEED && P.unlocked(st, CHAPTER), 'dost hvězd odemkne další kapitolu');
+  eq(P.nextLevel(st), CHAPTER, 'pokračuje se první nehranou úrovní');
+  eq(P.total(st), 2 * CHAPTER, 'součet hvězd');
+}
+
 // ---------- texty ----------
 section('texty');
 eq(Object.keys(T.cs).filter((k) => !(k in T.en)), [], 'angličtině nechybí žádný text');

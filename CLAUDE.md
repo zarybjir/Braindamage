@@ -170,6 +170,26 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
 - Výsledek jde sdílet (Web Share API, jinak kopie do schránky) jako krátký text bez prozrazení
   řešení.
 
+## Postup: 200 úrovní
+
+- **200 pevných úrovní**, liché Čísla, sudé Slova (každá úroveň Slov má zadání pro cs i en,
+  hraje se v jazyce rozhraní). 10 etap po 20 úrovních; parametry etap jsou v `PROG` v `data.js`:
+  Čísla – počet čísel (3→6), velikost, operace, `rank`, limit; Slova – počet písmen (6→10), délka
+  nosného slova, z kolika nejčastějších slov se vybírá (1 500 → vše), `rank` podle počtu slov
+  maximální délky (víc = lehčí), limit, vzácná písmena (`RARE`) až od 4. etapy.
+- **Úrovně jsou data**, ne generování za běhu: `node tools/levels.js <četnost-cs> <četnost-en>`
+  vyrobí `js/levels.js` (četnosti jako pro `tools/dict.js`, viz `dict/README.md`). Pro všechny
+  hráče stejné a nemění se s úpravou generátoru nebo slovníku. Nové vygenerování změní už hrané
+  úrovně – jen se zadáním uživatele. `tests/run.js` hlídá, že uložená řešení platí a že délka
+  nejdelšího slova sedí se slovníkem (po změně slovníku úrovně přegeneruj).
+- **Hvězdy** (`progress.js`): Čísla 3 ★ do 30 % limitu, 2 ★ do 60 %, 1 ★ vyřešeno (`NUM_STARS`);
+  Slova podle nejdelšího uznaného slova vůči nejdelšímu možnému L: L = 3 ★, L − 1 = 2 ★,
+  L − 2 = 1 ★. Slovo délky L kolo hned ukončí. Ukládá se nejlepší výsledek (`bd-progress`).
+- **Odemykání:** další úroveň za aspoň 1 ★; první úroveň další kapitoly (po 10 úrovních) navíc
+  za `CHAPTER_NEED` (18) hvězd z 30 v kapitole. Hvězdy patří k číslu úrovně bez ohledu na jazyk.
+- Menu: karta Úrovně (součet hvězd, Pokračovat, Všechny úrovně), obrazovka `#levels` s mřížkou
+  po kapitolách (`ui-prog.js`). Hraje se na obrazovkách Čísel a Slov přes `playNum`/`playWord`.
+
 ## Hra dvou hráčů (online)
 
 - **Zápas na 10 kol**, střídají se Čísla (kola 1, 3, …) a Slova. Oba hráči dostanou stejná
@@ -262,6 +282,9 @@ závislosti ani skripty do něj nepřidávej.
   a průběh zápasu. `lib/` – přibalené knihovny.
 - `dict/` – seznamy slov. `tools/` – skripty pro jejich vytvoření (nejsou součástí aplikace).
 - `js/update.js` – kontrola a instalace nové verze v Android aplikaci.
+- `js/levels.js` – vygenerovaná data 200 úrovní (ručně neupravovat, nečíst celé);
+  `js/progress.js` – hvězdy a odemykání (bez DOM); `js/ui-prog.js` – menu a mřížka úrovní.
+  `tools/levels.js` – generátor úrovní.
 - `app/` – Android obal (Kotlin), `gradle/`, `gradlew`, `*.gradle.kts` – sestavení APK,
   `.github/workflows/build.yml` – sestavení na GitHubu.
 - `server/` – backend tabulky (viz Tabulka nejlepších). `tests/` – testy.
@@ -384,7 +407,7 @@ Tabulka je určena trojicí `date`, `game` (`num` / `word`) a u slov `lang`.
 Klíče `bd-set` (nastavení včetně jazyka), `bd-stats` (statistiky volné hry podle hry a obtížnosti:
 odehráno, vyřešeno, nejlepší a průměrný čas; u slov nejdelší slovo a průměrná délka, zvlášť podle
 jazyka), `bd-daily` (podle data, hry a jazyka: stav pokusu, kroky nebo slova, čas, série dnů),
-`bd-player` (id a přezdívka). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
+`bd-player` (id a přezdívka), `bd-progress` (hvězdy úrovní postupu). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
 výchozí hodnotou, uložená data nemaž.
 
 ## Spuštění a ověření
@@ -403,7 +426,9 @@ výchozí hodnotou, uložená data nemaž.
     dvakrát totéž a odpovídá hodnotě uložené v testu (hlídá `DICT_V`); `WordGame` počítá nejdelší
     uznané slovo a neuznává slovo kratší než 3 písmena,
   - seznamy slov: seřazené, bez duplicit, jen povolené znaky a délky, žádné slovo z blocklistu,
-  - `i18n`: oba jazyky mají stejnou sadu klíčů.
+  - `i18n`: oba jazyky mají stejnou sadu klíčů,
+  - postup: 200 úrovní střídavě, platná řešení Čísel, slova Slov ve slovníku a L sedí, obtížnost
+    po etapách roste, hvězdy a odemykání.
   Testy slov pracují se skutečnými seznamy v `dict/`.
 - Po změně rozhraní, manifestu nebo service workeru spusť `node tests/browser.js` (Playwright
   s Chromiem, zobrazení iPhonu, vlastní statický server): odehraje kolo (zadání přečte a vyřeší
@@ -430,6 +455,7 @@ výchozí hodnotou, uložená data nemaž.
 8. Seznamy slov a `tools/dict.js` (**hotovo**), slovo dne v zařízení.
 9. Server a tabulky nejlepších pro obě hry.
 10. Hra dvou hráčů online (PeerJS, bez vlastního serveru). **Hotovo.**
+11. Postup 200 úrovní s hvězdami. **Hotovo.**
 
 ## Vydání verze
 

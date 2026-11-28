@@ -31,6 +31,11 @@ Backspace vrátí krok, Esc zpět do menu.
 Ovládání Slov: klepnutí na písmeno ho přidá do slova, klepnutí na písmeno ve slově ho vrátí.
 Smazat, Zamíchat, Odeslat. Na počítači: psaní písmen, Enter odešle, Backspace vrátí písmeno.
 
+**Úrovně** – 200 úrovní, střídají se Čísla a Slova a postupně přitvrzují (víc čísel a větší
+čísla, víc písmen a delší slova, kratší limit). Za úroveň 1 až 3 hvězdy: u Čísel podle času
+(do 30 % limitu 3 ★, do 60 % 2 ★), u Slov podle délky slova vůči nejdelšímu možnému. Další úroveň
+se odemkne za aspoň 1 hvězdu, další kapitola (po 10 úrovních) za 18 hvězd z 30.
+
 **Hra dvou hráčů online** – zápas na 10 kol proti druhému hráči, střídají se Čísla a Slova a oba
 dostanou stejná zadání. Zakladatel zvolí obtížnost a dostane pětimístný kód; soupeř se připojí
 kódem nebo sdíleným odkazem. Výhra v kole = 1 bod (Čísla: rychlejší řešení, Slova: delší slovo).

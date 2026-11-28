@@ -12,7 +12,8 @@ const rnd = () => rng(crypto.getRandomValues(new Uint32Array(1))[0]);
 const ERR = { short: 'errShort', dict: 'errDict', dup: 'errDup' };
 
 // ---------- start kola ----------
-// kolo zápasu s daným zadáním a slovníkem ({ all, common } z loadDict); výsledek { len, t, w } dostane opts.onEnd
+// kolo s daným zadáním a slovníkem ({ all, common } z loadDict) – zápas a úrovně postupu;
+// výsledek { len, t, w, words } dostane opts.onEnd; opts.target: délka, při které kolo hned skončí
 export function playWord(puzzle, wordDict, label, opts) {
   mode = opts;
   req++;
@@ -121,6 +122,8 @@ function send() {
   if (!r.ok) {
     shake($('wword'));
     flash(ERR[r.reason]);
+  } else if (mode?.target && r.w.length >= mode.target) {
+    finish(); // nejdelší možné slovo – lepší výsledek už nejde
   }
 }
 
