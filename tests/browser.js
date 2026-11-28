@@ -40,7 +40,11 @@ page.on('console', (m) => { if (m.type() === 'error' && !(offline && m.text().st
 
 await page.goto(url);
 // snímek během instalace service workeru v headless Chromiu zamrzne – počkat na ni
+await page.evaluate(() => { window.__bdMark = 1; });
 await page.evaluate(() => navigator.serviceWorker.ready);
+await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+await page.waitForTimeout(500);
+ok(await page.evaluate(() => window.__bdMark === 1), 'první instalace service workeru stránku znovu nenačte');
 await page.waitForFunction(() => document.querySelector('#numLevel [data-v="easy"]').textContent !== '', null, { timeout: 10000 });
 const easyText = await page.textContent('#numLevel [data-v="easy"]');
 ok(easyText === 'Lehká', `menu česky podle jazyka prohlížeče (${easyText})`);

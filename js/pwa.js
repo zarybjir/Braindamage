@@ -7,6 +7,7 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent)
 
 // busy(): true, když běží kolo – nová verze se pak nenačítá, jen se nabídne
 export function initPwa(busy) {
+  let wantReload = false;
   // instalace: Android/Chrome tlačítkem, iOS návodem
   let prompt = null;
   if (!standalone()) {
@@ -34,6 +35,7 @@ export function initPwa(busy) {
       $('update').hidden = false;
       $('updateBtn').onclick = () => {
         if (busy()) return;
+        wantReload = true;
         w.postMessage('skipWaiting');
       };
     };
@@ -45,10 +47,11 @@ export function initPwa(busy) {
     // při návratu do aplikace zkusit novou verzi
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
   }).catch(() => {});
-  let reloaded = false;
+  // znovu načíst jen po klepnutí na „Načíst“ – při první instalaci se worker ujme stránky
+  // (clients.claim) také, a to stránku přerušit nesmí
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloaded) return;
-    reloaded = true;
+    if (!wantReload) return;
+    wantReload = false;
     location.reload();
   });
 }

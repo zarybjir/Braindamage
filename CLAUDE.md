@@ -281,6 +281,9 @@ berou hru jako parametr (`'num'` / `'word'`); nekopíruj je pro druhou hru.
 - Nová verze se nenačítá uprostřed kola: nový worker čeká, v menu se ukáže lišta
   „K dispozici je nová verze“ a teprve klepnutí pošle `skipWaiting` a stránku načte znovu
   (`js/pwa.js`). Kontrola nové verze proběhne při startu a při návratu do aplikace.
+  **Znovu načíst jen po klepnutí na lištu** – `controllerchange` nastane i při první instalaci
+  (`clients.claim`) a automatické načtení by přerušilo rozehranou hru nebo čekárnu zápasu
+  (hlídá `tests/browser.js`).
 - Instalace: Android/Chrome – tlačítko „Nainstalovat“ napojené na `beforeinstallprompt`.
   iOS/Safari tuto událost nemá – místo tlačítka krátký návod (Sdílet → Přidat na plochu).
   V režimu `standalone` se nic z toho nezobrazuje.
