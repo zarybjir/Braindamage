@@ -2,7 +2,7 @@
 // Nový text = oba jazyky najednou. {0}, {1} se nahradí argumenty.
 export const T = {
   cs: {
-    numbers: 'Čísla', words: 'Slova', soon: 'Připravuje se',
+    numbers: 'Čísla', words: 'Slova',
     numbersDesc: 'Z daných čísel složte cílové číslo. Každé číslo lze použít nejvýš jednou, všechna použít není nutné.',
     easy: 'Lehká', medium: 'Střední', hard: 'Těžká', expert: 'Expert',
     back: 'Zpět do menu', undo: 'Zpět', reset: 'Znovu', target: 'Cíl',
@@ -13,9 +13,18 @@ export const T = {
     lang: 'Jazyk',
     update: 'K dispozici je nová verze', reload: 'Načíst', install: 'Nainstalovat aplikaci',
     iosHint: 'Instalace na iPhonu: Sdílet → Přidat na plochu.',
+    wordsDesc: 'Z daných písmen složte co nejdelší slovo. Uznávají se základní tvary slov.',
+    clear: 'Smazat', shuffle: 'Zamíchat', send: 'Odeslat', done: 'Hotovo',
+    errShort: 'Slovo musí mít aspoň 3 písmena', errDict: 'Slovo není ve slovníku', errDup: 'Slovo již bylo odesláno',
+    dictLoading: 'Načítá se slovník',
+    dictOffline: 'Slovník není stažen. Při prvním spuštění hry Slova je potřeba připojení k internetu.',
+    wordBest: 'Nejdelší slovo: {0}', wordLen: 'Délka {0}, odesláno v čase {1}', noWord: 'Žádné uznané slovo',
+    longest: 'Nejdelší možná slova', yourWords: 'Odeslaná slova',
+    about: 'O aplikaci',
+    aboutText: 'Slovníky: čeština – slovník pro kontrolu pravopisu z projektu LibreOffice (GPL-2), angličtina – SCOWL, © Kevin Atkinson. Výběr běžných slov podle projektu wordfreq (CC BY-SA 4.0). Uznávají se jen základní tvary slov (1. pád jednotného čísla, infinitiv), bez vlastních jmen.',
   },
   en: {
-    numbers: 'Numbers', words: 'Words', soon: 'Coming soon',
+    numbers: 'Numbers', words: 'Words',
     numbersDesc: 'Combine the given numbers to reach the target. Each number can be used at most once; not all of them are needed.',
     easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert',
     back: 'Back to menu', undo: 'Undo', reset: 'Reset', target: 'Target',
@@ -26,6 +35,15 @@ export const T = {
     lang: 'Language',
     update: 'A new version is available', reload: 'Load', install: 'Install app',
     iosHint: 'To install on iPhone: Share → Add to Home Screen.',
+    wordsDesc: 'Make the longest word from the given letters. Base forms of words are accepted.',
+    clear: 'Clear', shuffle: 'Shuffle', send: 'Submit', done: 'Done',
+    errShort: 'A word must have at least 3 letters', errDict: 'The word is not in the dictionary', errDup: 'The word was already submitted',
+    dictLoading: 'Loading dictionary',
+    dictOffline: 'The dictionary is not downloaded. The first Words game needs an internet connection.',
+    wordBest: 'Longest word: {0}', wordLen: 'Length {0}, submitted at {1}', noWord: 'No accepted word',
+    longest: 'Longest possible words', yourWords: 'Submitted words',
+    about: 'About',
+    aboutText: 'Dictionaries: Czech – LibreOffice spell-checking dictionary (GPL-2), English – SCOWL, © Kevin Atkinson. Common words selected using the wordfreq project (CC BY-SA 4.0). Only base forms are accepted (singular nouns, infinitives), no proper names.',
   },
 };
 

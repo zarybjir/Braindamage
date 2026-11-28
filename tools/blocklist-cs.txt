@@ -1,0 +1,21 @@
+# Slova, která hra neuznává a nevybírá jako nosná (vulgarismy, urážky). Jedno na řádek.
+buzerant
+buzna
+čurák
+debil
+hajzl
+hovno
+chcát
+idiot
+jebat
+kokot
+kretén
+kunda
+kurva
+mrdat
+negr
+píča
+prdel
+šukat
+srát
+zmrd

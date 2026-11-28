@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { solve } from '../js/solver.js';
+import { best } from '../js/words.js';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,7 +35,8 @@ const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ' 
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+let offline = false; // offline se neúspěšná stažení očekávají
+page.on('console', (m) => { if (m.type() === 'error' && !(offline && m.text().startsWith('Failed to load resource'))) errors.push(m.text()); });
 
 await page.goto(url);
 // snímek během instalace service workeru v headless Chromiu zamrzne – počkat na ni
@@ -101,6 +103,36 @@ await page.screenshot({ path: path.join(outDir, 'play.png') });
 }
 
 await page.click('#back');
+
+// ---------- Slova ----------
+{
+  const all = fs.readFileSync(path.join(root, 'dict', 'cs.txt'), 'utf8').split('\n').filter(Boolean);
+  await page.click('[data-wlevel="easy"]');
+  await page.waitForSelector('#wtiles button.tile', { timeout: 10000 });
+  const ls = await page.$$eval('#wtiles button.tile', (bs) => bs.map((b) => b.textContent));
+  ok(ls.length === 7, `slova: 7 písmen (${ls.join('')})`);
+  await page.click('#wtiles button.tile >> nth=0');
+  await page.click('#wsend');
+  ok(await page.textContent('#wmsg') === 'Slovo musí mít aspoň 3 písmena', 'krátké slovo se odmítne');
+  await page.click('#wclear');
+  const b = best(ls, all)[0];
+  for (const ch of b) {
+    const tiles = await page.$$eval('#wtiles button.tile', (bs) => bs.map((x) => [x.textContent, x.disabled]));
+    await page.click(`#wtiles button.tile >> nth=${tiles.findIndex(([c, d]) => c === ch && !d)}`);
+  }
+  ok(await page.$$eval('#wword .tile', (bs) => bs.map((x) => x.textContent).join('')) === b, `složené slovo ${b}`);
+  await page.click('#wsend');
+  ok((await page.$$('#wfound li')).length === 1, 'uznané slovo je v seznamu');
+  await page.screenshot({ path: path.join(outDir, 'words.png') });
+  await page.click('#wdone');
+  await page.waitForSelector('#result:not([hidden])');
+  const rt = await page.textContent('#resText');
+  ok(rt === `Nejdelší slovo: ${b.toUpperCase()}`, `výsledek slov: ${rt}`);
+  await page.screenshot({ path: path.join(outDir, 'words-result.png') });
+  await page.click('#toMenu');
+  ok(await page.isHidden('#result') && await page.isVisible('#menu'), 'zpět do menu');
+}
+
 await page.click('[data-lang="en"]');
 ok(await page.textContent('[data-level="easy"]') === 'Easy', 'přepnutí na angličtinu');
 await page.reload();
@@ -124,13 +156,26 @@ await page.screenshot({ path: path.join(outDir, 'expert-en.png') });
   ok(await page.evaluate(() => !!navigator.serviceWorker.controller), 'stránku řídí service worker');
   ok(await page.isHidden('#update'), 'bez nové verze se lišta nezobrazí');
   await ctx.setOffline(true);
+  offline = true;
   await page.reload();
   ok(await page.textContent('[data-level="easy"]') === 'Easy', 'menu se načte offline');
   await page.click('[data-level="easy"]');
   await page.waitForSelector('#board button.tile', { timeout: 5000 });
   ok(true, 'zadání vznikne offline (worker z cache)');
   await page.click('#back');
+  // anglický slovník ještě stažený není, český ano (hrálo se česky)
+  await page.click('[data-wlevel="easy"]');
+  await page.waitForFunction(() => document.getElementById('wmsg').textContent.startsWith('The dictionary is not'));
+  ok(true, 'offline bez staženého slovníku se ukáže hlášení');
+  await page.click('#wback');
+  await page.click('[data-lang="cs"]');
+  await page.click('[data-wlevel="easy"]');
+  await page.waitForSelector('#wtiles button.tile', { timeout: 5000 });
+  ok(true, 'stažený slovník funguje offline');
+  await page.click('#wback');
+  await page.click('[data-lang="en"]');
   await ctx.setOffline(false);
+  offline = false;
 
   // nová verze: lišta se nabídne, po klepnutí se aplikace načte znovu pod novým workerem
   swBump = true;
@@ -150,7 +195,7 @@ await page.waitForSelector('#board button.tile');
 await page.clock.runFor(61000);
 await page.waitForSelector('#result:not([hidden])');
 ok(await page.textContent('#resText') === 'Time is up', 'vypršení času');
-ok((await page.$$('#resSol li')).length > 0, 'po vypršení se ukáže řešení');
+ok((await page.$$('#resLists li')).length > 0, 'po vypršení se ukáže řešení');
 await page.emulateMedia({ colorScheme: 'dark' });
 await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
 

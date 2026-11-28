@@ -3,7 +3,7 @@ import { Game } from './game.js';
 import { NUM_LEVELS, OP_SIGN } from './data.js';
 import { t } from './i18n.js';
 import { fmtTime } from './util.js';
-import { $, show, flash, shake } from './ui.js';
+import { $, show, flash, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
 
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
 let game = null, levelKey = null, ops = '', sel = null, op = null, timer = 0, req = 0;
@@ -19,7 +19,7 @@ export function startNum(key, useOps = NUM_LEVELS[key].ops) {
   game = null;
   stopTimer();
   show('play');
-  $('result').hidden = true;
+  hideResult();
   $('play').classList.add('loading');
   $('lvl').textContent = t(key);
   $('target').textContent = '…';
@@ -50,10 +50,7 @@ function stopTimer() { clearInterval(timer); timer = 0; }
 function tick() {
   if (!game) return;
   if (game.tick(now())) finish();
-  const ms = game.limit ? game.left(now()) : game.elapsed(now());
-  const el = $('time');
-  el.textContent = fmtTime(game.limit ? ms + 999 : ms);
-  el.classList.toggle('low', !!game.limit && ms < 10000 && game.status === 'play');
+  showTime($('time'), game, now());
 }
 
 // ---------- vykreslení ----------
@@ -94,12 +91,13 @@ function render() {
 function finish() {
   stopTimer();
   const won = game.status === 'won';
-  $('resText').textContent = won ? t('solved', fmtTime(game.elapsed(now()))) : t('timeout');
-  $('resSolLab').hidden = $('resSol').hidden = won;
-  if (!won) fill($('resSol'), game.solution);
-  $('result').hidden = false;
   render();
-  $('next').focus();
+  showResult({
+    text: won ? t('solved', fmtTime(game.elapsed(now()))) : t('timeout'),
+    lists: won ? [] : [{ label: t('solution'), items: game.solution.map(stepText) }],
+    next: () => startNum(levelKey, ops),
+    menu: leaveNum,
+  });
 }
 
 // ---------- vstup ----------
@@ -136,7 +134,7 @@ function tapOp(o) {
 function undo() { if (game?.undo()) { sel = op = null; render(); } }
 function reset() { if (game?.reset()) { sel = op = null; render(); } }
 
-export function leaveNum() { stopTimer(); game = null; req++; show('menu'); }
+export function leaveNum() { stopTimer(); game = null; req++; hideResult(); show('menu'); }
 
 export function initNum() {
   $('board').addEventListener('click', (e) => {
@@ -147,13 +145,11 @@ export function initNum() {
   $('undo').onclick = undo;
   $('reset').onclick = reset;
   $('back').onclick = leaveNum;
-  $('toMenu').onclick = leaveNum;
-  $('next').onclick = () => startNum(levelKey, ops);
   document.addEventListener('keydown', (e) => {
     if (!$('play').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') return leaveNum();
     if (!game) return;
-    if (!$('result').hidden) { if (e.key === 'Enter') startNum(levelKey, ops); return; }
+    if (resultOpen()) { if (e.key === 'Enter') startNum(levelKey, ops); return; }
     const k = { x: '*', X: '*', ':': '/' }[e.key] ?? e.key;
     if (/^[1-9]$/.test(k)) {
       const tl = visible()[+k - 1];

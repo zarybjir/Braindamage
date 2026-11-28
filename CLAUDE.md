@@ -118,12 +118,13 @@ funguje offline, je okamžité a stejný seznam použije server při kontrole v�
 - `dict/cs.txt`, `dict/en.txt` – jedno slovo na řádek, malá písmena, seřazeno, jen slova délky
   3 až 10 písmen. Načítají se až při prvním otevření karty Slova v daném jazyce a ukládají se
   do cache service workeru. V paměti jako `Set`.
-- **Zdroj musí být uznávaný slovník s licencí, která přibalení dovoluje.** Volně použitelné
-  oficiální slovníky s veřejným API pro češtinu nejsou; oficiální turnajové seznamy (česká
-  i anglická scrabble) jsou chráněné. Výchozí návrh: čeština ze slovníku pro kontrolu pravopisu
-  (hunspell `cs_CZ`), angličtina z volného seznamu (např. ENABLE). **Před přibalením ověř licenci
-  a zdroj i licenci uveď v `dict/README.md` a na obrazovce „O aplikaci“. Volbu zdroje potvrď
-  s uživatelem.**
+- **Zdroje:** čeština – hunspell `cs_CZ` z LibreOffice (GPL-2), angličtina – hunspell `en_US`
+  ze SCOWL (volná licence s upozorněním na autora), výběr běžných slov podle četnosti z wordfreq
+  (CC BY-SA 4.0). Podrobnosti, licence a postup vytvoření jsou v `dict/README.md`, stručně i na
+  obrazovce „O aplikaci“ (text `aboutText`). Oficiální turnajové seznamy (scrabble) jsou chráněné
+  a nepoužívají se. **Jiný zdroj nebo jinou licenci před přibalením ověř a potvrď s uživatelem.**
+- Velikost: `cs.txt` asi 105 000 slov (1,1 MB, při přenosu komprimovaně asi 320 kB), `en.txt`
+  asi 48 000 slov; běžných slov je v každém jazyce kolem 12–14 tisíc.
 - **Které tvary platí:** v první verzi jen **základní tvary** (1. pád jednotného čísla,
   infinitiv, 1. stupeň), bez vlastních jmen a zkratek. Je to jednoduché pravidlo a malý soubor.
   Rozšíření na všechny tvary je možné později (seznam se vygeneruje znovu, soubor bude výrazně
@@ -211,7 +212,9 @@ závislosti ani skripty do něj nepřidávej.
   nenačítá – stejně jako `Game` nezná DOM ani čas.
 - `js/dict.js` – načtení seznamu slov pro jazyk (fetch, rozdělení na řádky, `Set`), jednou za běh.
 - `js/store.js` – localStorage. `js/api.js` – volání serveru tabulky.
-- `js/ui.js` – společné části rozhraní (menu, stopky, výsledek, tabulka, nastavení, statistiky);
+- `js/ui.js` – společné části rozhraní (menu, stopky `showTime`, výsledek `showResult`, hlášení
+  `flash` na aktivní obrazovce, později tabulka, nastavení, statistiky); výsledek je jeden prvek
+  `#result` mimo obrazovky her;
   `js/ui-num.js` a `js/ui-word.js` – herní obrazovka každé hry. `js/app.js` – start, registrace
   service workeru.
 - `dict/` – seznamy slov. `tools/` – skripty pro jejich vytvoření (nejsou součástí aplikace).
@@ -322,12 +325,13 @@ výchozí hodnotou, uložená data nemaž.
     uznané slovo a neuznává slovo kratší než 3 písmena,
   - seznamy slov: seřazené, bez duplicit, jen povolené znaky a délky, žádné slovo z blocklistu,
   - `i18n`: oba jazyky mají stejnou sadu klíčů.
-  Dokud skutečné seznamy slov nejsou přibalené, testy používají malý `tests/dict-<jazyk>.txt`.
+  Testy slov pracují se skutečnými seznamy v `dict/`.
 - Po změně rozhraní, manifestu nebo service workeru spusť `node tests/browser.js` (Playwright
   s Chromiem, zobrazení iPhonu, vlastní statický server): odehraje kolo (zadání přečte a vyřeší
   řešičem), zkusí nepovolený tah, přepne jazyk, nechá vypršet čas (`page.clock`), hlídá chyby
   v konzoli a uloží snímky do `tests/out/` (v gitu ignorováno), i v tmavém režimu. Na snímky se
-  podívej. S dalšími kroky přibude hra Slova, manifest, service worker a načtení offline.
+  podívej. Dále: kolo Slov (krátké slovo, nejdelší slovo, výsledek), manifest, service worker,
+  hra offline (čísla, stažený i nestažený slovník) a nabídka nové verze.
 - **Když opravíš chybu nebo přidáš funkci, přidej k tomu test.**
 
 ## Pořadí prací
@@ -338,8 +342,8 @@ výchozí hodnotou, uložená data nemaž.
 4. PWA: manifest, ikony, service worker, instalace, offline.
 5. Číslo dne v zařízení (jeden pokus, uložení, sdílení výsledku).
 6. Jazyk rozhraní (`i18n`) – zavést hned při stavbě rozhraní v kroku 2, zde jen doplnit angličtinu.
-7. Slova: `words.js` s testy na malém slovníku, herní obrazovka, volná hra.
-8. Seznamy slov (po potvrzení zdroje a licence), `tools/dict.js`, slovo dne v zařízení.
+7. Slova: `words.js`, herní obrazovka, volná hra. **Hotovo.**
+8. Seznamy slov a `tools/dict.js` (**hotovo**), slovo dne v zařízení.
 9. Server a tabulky nejlepších pro obě hry.
 
 ## Vydání verze

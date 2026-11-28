@@ -101,6 +101,23 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .ops button.sel { background: var(--sel); border-color: var(--sel); color: var(--sel-fg); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+/* ---------- Slova ---------- */
+.letters { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.letters .tile { height: 60px; font-size: 26px; padding: 0; }
+.word {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  min-height: 72px; padding: 10px; border-radius: var(--r); border: 2px dashed var(--line);
+}
+.word .tile { width: 40px; height: 48px; font-size: 22px; padding: 0; background: var(--new); }
+.letters .tile, .word .tile, .found, .up { text-transform: uppercase; }
+.found { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px;
+  justify-content: center; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 24px; }
+.found .best { color: var(--fg); font-weight: 700; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.about { color: var(--muted); font-size: 14px; text-align: left; }
+.about summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.center { text-align: center; }
+
 /* ---------- výsledek ---------- */
 .result { position: fixed; inset: 0; background: rgb(0 0 0 / .45); display: flex; align-items: flex-end; justify-content: center; }
 .result .box {
@@ -109,7 +126,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 }
 .big { font-size: 24px; font-weight: 700; margin: 0; text-align: center; }
 
-.loading .board, .loading .pad { opacity: .4; pointer-events: none; }
+.loading .board, .loading .letters, .loading .pad { opacity: .4; pointer-events: none; }
 
 /* ---------- animace ---------- */
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }

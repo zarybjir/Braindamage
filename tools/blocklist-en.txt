@@ -1,0 +1,24 @@
+# Words the game does not accept or use as a base word (vulgarities, slurs). One per line.
+asshole
+bastard
+bitch
+chink
+cock
+cunt
+dick
+dyke
+fag
+faggot
+fuck
+gook
+kike
+nigger
+piss
+pussy
+retard
+shit
+slut
+spic
+twat
+wank
+whore

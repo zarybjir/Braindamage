@@ -38,13 +38,22 @@
       <button class="btn" data-level="expert" data-t="expert"></button>
     </div>
   </div>
-  <div class="card off">
+  <div class="card">
     <h2 data-t="words"></h2>
-    <p class="desc" data-t="soon"></p>
+    <p class="desc" data-t="wordsDesc"></p>
+    <div class="levels">
+      <button class="btn" data-wlevel="easy" data-t="easy"></button>
+      <button class="btn" data-wlevel="medium" data-t="medium"></button>
+      <button class="btn" data-wlevel="hard" data-t="hard"></button>
+    </div>
   </div>
   <div class="foot">
     <button class="btn main" id="install" data-t="install" hidden></button>
     <p id="iosHint" class="desc" data-t="iosHint" hidden></p>
+    <details class="about">
+      <summary data-t="about"></summary>
+      <p class="desc" data-t="aboutText"></p>
+    </details>
   </div>
 </section>
 
@@ -75,18 +84,41 @@
       <button class="btn" id="reset" data-t="reset"></button>
     </div>
   </footer>
-  <div id="result" class="result" hidden>
-    <div class="box">
-      <p id="resText" class="big"></p>
-      <p id="resSolLab" class="lab" data-t="solution"></p>
-      <ol id="resSol" class="steps"></ol>
-      <div class="row">
-        <button class="btn" id="toMenu" data-t="menu"></button>
-        <button class="btn main" id="next" data-t="next"></button>
-      </div>
+</section>
+
+<!-- ---------- hra Slova ---------- -->
+<section id="wplay" class="scr">
+  <header class="top">
+    <button class="icon" id="wback" data-ta="back">‹</button>
+    <span id="wlvl"></span>
+    <span id="wtime" class="time">0:00</span>
+  </header>
+  <div id="wword" class="word"></div>
+  <div id="wmsg" class="msg" aria-live="polite"></div>
+  <div id="wtiles" class="tiles letters"></div>
+  <ol id="wfound" class="found"></ol>
+  <footer class="pad">
+    <div class="row3">
+      <button class="btn" id="wclear" data-t="clear"></button>
+      <button class="btn" id="wshuf" data-t="shuffle"></button>
+      <button class="btn main" id="wsend" data-t="send"></button>
+    </div>
+    <button class="btn" id="wdone" data-t="done"></button>
+  </footer>
+</section>
+
+<!-- ---------- výsledek (společný pro obě hry) ---------- -->
+<div id="result" class="result" hidden>
+  <div class="box">
+    <p id="resText" class="big"></p>
+    <p id="resSub" class="lab center"></p>
+    <div id="resLists"></div>
+    <div class="row">
+      <button class="btn" id="toMenu" data-t="menu"></button>
+      <button class="btn main" id="next" data-t="next"></button>
     </div>
   </div>
-</section>
+</div>
 
 <script type="module" src="./js/app.js"></script>
 </body>

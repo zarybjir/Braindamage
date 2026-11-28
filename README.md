@@ -10,14 +10,22 @@ Adresa: https://zarybjir.github.io/Braindamage/
 
 - **Čísla** – z daných čísel složte pomocí + − × ÷ cílové číslo. Každé číslo lze použít
   nejvýš jednou, všechna použít není nutné. Mezivýsledky jsou kladná celá čísla. Čtyři obtížnosti: Lehká, Střední, Těžká, Expert.
-- **Slova** – z daných písmen složte co nejdelší slovo (připravuje se).
+- **Slova** – z daných písmen složte co nejdelší slovo. Kolo trvá do vypršení limitu nebo do
+  tlačítka Hotovo, odeslat lze libovolně mnoho slov, počítá se nejdelší. Uznávají se základní
+  tvary slov (1. pád jednotného čísla, infinitiv), bez vlastních jmen. Tři obtížnosti:
+  7, 8 a 10 písmen.
 
-Ovládání: klepnutí na číslo, na operaci a na druhé číslo. Použitá čísla zmizí z horního řádku,
-výsledek se objeví v řádku pod nimi a zůstane vybraný pro další
-krok. Zpět vrátí poslední krok, Znovu všechny. Na počítači: klávesy 1–9 vybírají čísla podle
-pořadí, `+ - * /` operace, Backspace vrátí krok, Esc zpět do menu.
+Ovládání Čísel: klepnutí na číslo, na operaci a na druhé číslo. Použitá čísla zmizí z horního
+řádku, výsledek se objeví v řádku pod nimi a zůstane vybraný pro další krok. Zpět vrátí poslední
+krok, Znovu všechny. Na počítači: klávesy 1–9 vybírají čísla podle pořadí, `+ - * /` operace,
+Backspace vrátí krok, Esc zpět do menu.
 
-Jazyk rozhraní: čeština nebo angličtina (přepínač v menu).
+Ovládání Slov: klepnutí na písmeno ho přidá do slova, klepnutí na písmeno ve slově ho vrátí.
+Smazat, Zamíchat, Odeslat. Na počítači: psaní písmen, Enter odešle, Backspace vrátí písmeno.
+
+Jazyk: čeština nebo angličtina (přepínač v menu); u Slov určuje i slovník a písmena.
+Slovníky pro offline hru se stáhnou při prvním spuštění Slov v daném jazyce. Zdroje
+a licence slovníků jsou v `dict/README.md`.
 
 ## Spuštění
 
@@ -30,6 +38,6 @@ a otevřít `http://127.0.0.1:8080/`.
 ## Testy
 
 ```
-node tests/run.js       # logika: řešič, generátor, kolo
+node tests/run.js       # logika: řešič, generátor, kola obou her, slovníky
 node tests/browser.js   # rozhraní v prohlížeči (Playwright s Chromiem)
 ```

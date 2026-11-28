@@ -4,6 +4,12 @@ import { analyze, solve, calc } from '../js/solver.js';
 import { generate, daily, opsValid } from '../js/gen.js';
 import { Game, verify } from '../js/game.js';
 import { rng, hashStr, fmtTime, pragueDate } from '../js/util.js';
+import { WORD_LEVELS, ALPHABET, WORD_LEN, VOWELS } from '../js/data.js';
+import { canBuild, letters, dailyLetters, best, WordGame } from '../js/words.js';
+import { T } from '../js/i18n.js';
+import fs from 'node:fs';
+
+const readList = (f) => fs.readFileSync(new URL(`../dict/${f}.txt`, import.meta.url), 'utf8').split('\n').filter(Boolean);
 
 let fails = 0, count = 0;
 const ok = (cond, msg) => { count++; if (!cond) { fails++; console.log('CHYBA:', msg); } };
@@ -136,6 +142,93 @@ section('kolo');
   ok(verify([3, 4, 10], 7, '+', [[3, '+', 4]]), 'ověření řešení s nepoužitým číslem');
   ok(!verify([3, 4, 10], 7, '+', []), 'prázdný záznam neprojde');
 }
+
+// ---------- slovníky ----------
+section('slovníky');
+const DICT = {};
+for (const lang of ['cs', 'en']) {
+  const all = readList(lang), common = readList(`${lang}-common`);
+  const set = new Set(all);
+  DICT[lang] = { all: set, common };
+  const abc = new Set(ALPHABET[lang]);
+  const block = fs.readFileSync(new URL(`../tools/blocklist-${lang}.txt`, import.meta.url), 'utf8')
+    .split('\n').map((w) => w.trim()).filter((w) => w && !w.startsWith('#'));
+  const sortedOk = (a) => a.every((w, i) => i === 0 || a[i - 1] < w); // seřazené a bez duplicit
+  ok(sortedOk(all) && sortedOk(common), `${lang}: seznamy seřazené, bez duplicit`);
+  eq(all.filter((w) => w.length < WORD_LEN[0] || w.length > WORD_LEN[1] || ![...w].every((c) => abc.has(c)) || w !== w.normalize('NFC')).slice(0, 5), [],
+    `${lang}: jen povolené znaky a délky`);
+  eq(block.filter((w) => set.has(w)), [], `${lang}: žádné slovo z blocklistu`);
+  eq(common.filter((w) => !set.has(w)).slice(0, 5), [], `${lang}: běžná slova jsou ve slovníku`);
+  ok(all.length > 30000 && common.length > 5000, `${lang}: rozumná velikost (${all.length} / ${common.length})`);
+}
+ok(DICT.cs.all.has('kočka') && !DICT.cs.all.has('kočky') && !DICT.cs.all.has('praha'), 'cs: základní tvary, bez vlastních jmen');
+ok(DICT.en.all.has('house') && !DICT.en.all.has('london'), 'en: bez vlastních jmen');
+
+// ---------- Slova ----------
+section('slova');
+{
+  ok(canBuild('kočka', [...'akčoka']), 'slovo z písmen');
+  ok(!canBuild('kočka', [...'akčoxy']), 'chybí druhé k');
+  ok(!canBuild('kočka', [...'akcoka']), 'c není č (diakritika)');
+  ok(canBuild('chata', [...'tahacx']), 'ch ze dvou dlaždic');
+
+  for (const lang of ['cs', 'en']) {
+    const { all, common } = DICT[lang];
+    for (const [key, lv] of Object.entries(WORD_LEVELS)) {
+      const r = rng(hashStr(lang + key));
+      let bad = 0;
+      for (let i = 0; i < 200; i++) {
+        const g = letters(lv, lang, common, r);
+        const nv = g.letters.filter((c) => VOWELS[lang].includes(c)).length;
+        const good = g.letters.length === lv.n && g.carrier.length >= lv.carrier[0] && g.carrier.length <= lv.carrier[1]
+          && canBuild(g.carrier, g.letters) && all.has(g.carrier) && nv > 0 && nv < lv.n
+          && g.letters.every((c) => ALPHABET[lang].includes(c));
+        if (!good) bad++;
+      }
+      eq(bad, 0, `${lang} ${key}: 200 zadání obsahuje nosné slovo požadované délky`);
+    }
+    const g = letters('hard', lang, common, rng(7));
+    const b = best(g.letters, all);
+    ok(b.length && b[0].length >= g.carrier.length && b.every((w) => canBuild(w, g.letters)), `${lang}: best najde nosné nebo delší slovo`);
+    const d1 = dailyLetters('2026-01-01', lang, common), d2 = dailyLetters('2026-01-01', lang, common);
+    eq(d1, d2, `${lang}: slovo dne je opakovatelné`);
+  }
+  // Když se tyto hodnoty změní, změnilo se slovo dne – zvyš DICT_V a hodnoty uprav.
+  eq(dailyLetters('2026-01-01', 'cs', DICT.cs.common).letters.join(''), 'dcíenieamt', 'slovo dne cs 2026-01-01 (hlídá DICT_V)');
+  eq(dailyLetters('2026-01-01', 'en', DICT.en.common).letters.join(''), 'eatsciecol', 'slovo dne en 2026-01-01 (hlídá DICT_V)');
+
+  const dict = new Set(['kočka', 'oko', 'kok']);
+  const w = new WordGame({ letters: [...'kočkax'], limit: 60 }, 1000);
+  for (const id of [0, 1]) w.add(id);
+  eq(w.submit(dict, 1100).reason, 'short', 'kratší než 3 písmena se neuzná');
+  ok(!w.add(0), 'dlaždici nejde použít dvakrát');
+  w.add(3);                          // k o k
+  eq(w.submit(dict, 1200), { ok: true, w: 'kok' }, 'uznané slovo');
+  for (const id of [1, 3]) w.add(id); // o k
+  w.add(1);
+  eq(w.text(), 'ok', 'použitá dlaždice se znovu nepřidá');
+  w.remove(0);
+  eq(w.text(), 'k', 'odebrání písmene ze slova');
+  w.clear();
+  for (const id of [5, 1, 0]) w.add(id);
+  eq(w.submit(dict, 1300).reason, 'dict', 'slovo mimo slovník');
+  w.clear();
+  for (const id of [0, 1, 2, 3, 4]) w.add(id);
+  w.submit(dict, 5000);
+  for (const id of [0, 1, 3]) w.add(id);
+  eq(w.submit(dict, 6000).reason, 'dup', 'stejné slovo podruhé');
+  eq(w.best(), { w: 'kočka', t: 4000 }, 'nejlepší je nejdelší slovo s časem odeslání');
+  w.tick(70000);
+  eq(w.status, 'timeout', 'vypršení času');
+  ok(!w.add(0) && w.submit(dict, 70000).reason === 'over', 'po vypršení nic nejde');
+  const w2 = new WordGame({ letters: [...'abc'] }, 0);
+  ok(w2.finish(500) && w2.status === 'done' && w2.elapsed(9999) === 500, 'ukončení tlačítkem Hotovo');
+}
+
+// ---------- texty ----------
+section('texty');
+eq(Object.keys(T.cs).filter((k) => !(k in T.en)), [], 'angličtině nechybí žádný text');
+eq(Object.keys(T.en).filter((k) => !(k in T.cs)), [], 'češtině nechybí žádný text');
 
 // ---------- PWA ----------
 section('PWA');
