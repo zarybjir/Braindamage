@@ -42,7 +42,7 @@ function child(s, i, j, r) {
 }
 
 // ---------- rozbor zadání ----------
-// Cíl je splněn, jakmile se kterékoli číslo rovná cíli (nemusí se použít všechna). Vrací null, nebo:
+// Použít je nutné všechna čísla – cíl musí být poslední zbylé číslo. Vrací null, nebo:
 //   steps  – jedno řešení jako seznam kroků {a, op, b, r}
 //   paths  – počet různých cest stavy k cíli (míra počtu řešení, max 1e9)
 //   minDiv – nejmenší nutný počet dělení
@@ -51,8 +51,7 @@ export function analyze(nums, target, ops) {
   ops = [...ops];
   const memo = new Map();
   const sub = (s) => {
-    if (s.includes(target)) return { paths: 1, minDiv: 0, minMax: 0, next: null };
-    if (s.length === 1) return null;
+    if (s.length === 1) return s[0] === target ? { paths: 1, minDiv: 0, minMax: 0, next: null } : null;
     const key = s.join(',');
     if (memo.has(key)) return memo.get(key);
     let res = null;

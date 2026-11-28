@@ -44,7 +44,7 @@ export class Game {
     this.tiles = prev.filter((_, k) => k !== ia && k !== ib);
     this.tiles.splice(Math.min(ia, ib), 0, tile); // výsledek na místo levější dlaždice
     this.steps.push({ a, op, b, r, id: tile.id, prev });
-    if (r === this.target) { // nemusí se použít všechna čísla
+    if (this.tiles.length === 1 && r === this.target) { // použita všechna čísla
       this.status = 'won';
       this.tEnd = now;
     }
@@ -86,5 +86,5 @@ export function verify(nums, target, ops, log) {
     if (!r) return false;
     pool.push(r);
   }
-  return log.length > 0 && pool[pool.length - 1] === target;
+  return pool.length === 1 && pool[0] === target;
 }

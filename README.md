@@ -13,8 +13,8 @@ Adresa webové verze: https://zarybjir.github.io/Braindamage/
 
 Webová verze i aplikace jsou stejná hra; hrát spolu ve hře dvou hráčů můžou obě.
 
-- **Čísla** – z daných čísel složte pomocí + − × ÷ cílové číslo. Každé číslo lze použít
-  nejvýš jednou, všechna použít není nutné. Mezivýsledky jsou kladná celá čísla. V menu se volí
+- **Čísla** – z daných čísel složte pomocí + − × ÷ cílové číslo. Každé číslo se použije
+  právě jednou. Mezivýsledky jsou kladná celá čísla. V menu se volí
   obtížnost (Lehká, Střední, Těžká, Expert – počet čísel, složitost řešení a limit), velikost čísel
   (malá 1–10, střední do 25, velká do 80) a povolené operace (aspoň + nebo × zapnuté). Volby
   se pamatují.

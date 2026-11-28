@@ -20,11 +20,11 @@ a volba jazyka. Obě hry sdílejí vzhled, stopky, výsledkovou obrazovku, stati
 
 ## Čísla – pravidla
 
-1. Zadání tvoří **N čísel** a **cíl**. Hráč čísla spojuje operacemi; kolo končí, jakmile
-   **kterýkoli výsledek tahu** je roven cíli.
-2. **Každé číslo lze použít nejvýš jednou, všechna použít není nutné.** Zadané číslo se nikdy
-   nerovná cíli (generátor takové zadání vyřadí). Řešič i `verify` berou cíl za splněný, jakmile
-   se objeví mezi čísly.
+1. Zadání tvoří **N čísel** a **cíl**. Hráč čísla spojuje operacemi, dokud nezbude jediné číslo
+   rovné cíli.
+2. **Každé číslo se použije právě jednou** (uspořádání všech čísel, ne výběr části). Pravidlo
+   bylo krátce volnější (stačila část čísel) a zadavatel ho vrátil – nevolni ho bez zadání.
+   Zadané číslo se nikdy nerovná cíli (generátor takové zadání vyřadí).
 3. Mezivýsledky jsou vždy **kladná celá čísla**: dělit lze jen beze zbytku, odčítat jen větší
    mínus menší. Nepovolený tah se neprovede a dlaždice se krátce zatřese – žádné chybové okno.
 4. **Každé zadání má řešení.** Generátor ho ověřuje řešičem; zadání bez řešení je chyba.
@@ -34,7 +34,7 @@ a volba jazyka. Obě hry sdílejí vzhled, stopky, výsledkovou obrazovku, stati
 ### Zadávání řešení (krok po kroku, bez závorek)
 
 Čísla jsou dlaždice. Hráč klepne na číslo, na operaci a na druhé číslo – obě dlaždice se sloučí
-do jedné s výsledkem. Opakuje, dokud výsledek nedá cíl. Tím odpadá psaní výrazu a závorek
+do jedné s výsledkem. Opakuje, dokud nezbude jedna dlaždice. Tím odpadá psaní výrazu a závorek
 a ovládání vyhovuje palci na telefonu.
 
 - **Dva řádky:** nahoře zadaná čísla na pevných místech – použité číslo zmizí a jeho místo
@@ -43,7 +43,7 @@ a ovládání vyhovuje palci na telefonu.
   nejdřív horní řádek.
 - Pod dlaždicemi je seznam provedených kroků (`7 × 8 = 56`).
 - **Zpět** vrátí poslední krok, **Znovu** vrátí všechny. Čas běží dál.
-- Výsledek tahu rovný cíli ukončí kolo okamžitě, bez potvrzování – i když zbývají čísla.
+- Poslední dlaždice rovná cíli ukončí kolo okamžitě, bez potvrzování.
 
 ### Volba zadání: obtížnost, velikost čísel, operace (hodnoty v `js/data.js`)
 
@@ -69,9 +69,10 @@ Obtížnost se neměří pevnými hranicemi (ty by pro každou kombinaci velikos
 jinak), ale **pořadím**: generátor (`generate(numConfig(level, size, ops), rand)`) posbírá
 `NUM_CANDIDATES` (8) řešitelných zadání s cílem v rozsahu, seřadí je podle `paths` z řešiče
 (`analyze` – počet různých cest stavy k cíli; méně cest = těžší) a vezme to na pozici `rank`.
-Cíl je výsledek posledního tahu náhodného odehrání čísel; když s omezenými operacemi nevychází
-v rozsahu (např. velká čísla a jen ×), vezme se mezivýsledek, a nakonec i cíl mimo rozsah
-(do 9999). Zadání tak vznikne vždy. `minDiv` a `minMax` z řešiče jsou připravené pro ladění.
+Cíl je výsledek posledního tahu náhodného odehrání, které spojilo všechna čísla; když
+s omezenými operacemi v rozsahu nevychází, vezme se i cíl mimo rozsah (do 999 999). Zadání tak
+vznikne vždy. Prakticky se to stane jen u velkých čísel se zapnutým jen ×: součin všech čísel
+je pak vždy statisícový. `minDiv` a `minMax` z řešiče jsou připravené pro ladění.
 Rozsahy čísel nekopírují žádný televizní formát – výčet velkých čísel záměrně není 25/50/75/100.
 
 ### Číslo dne

@@ -39,8 +39,9 @@ const TRIES = 400;
 
 // Zadání podle nastavení c (z numConfig). Náhoda jen přes r.
 // Posbírá NUM_CANDIDATES řešitelných zadání s cílem v rozsahu, seřadí je podle počtu cest
-// k řešení a vybere podle c.rank. Cílem je výsledek posledního tahu náhodného odehrání; když
-// s omezenými operacemi v rozsahu nevychází, vezme se mezivýsledek a pak i cíl mimo rozsah.
+// k řešení a vybere podle c.rank. Cílem je výsledek posledního tahu náhodného odehrání, které
+// spojilo všechna čísla; když s omezenými operacemi v rozsahu nevychází, vezme se i cíl mimo
+// rozsah (do 999 999 – hranice mezivýsledků řešiče).
 export function generate(c, r) {
   if (!opsValid(c.ops)) throw new Error('ops');
   const cands = [];
@@ -50,9 +51,9 @@ export function generate(c, r) {
     if (k % TRIES === 0 && k && cands.length) break; // něco už je, víc pokusů nestojí za čas
     const nums = pickNums(c, r);
     const res = walk(nums, c.ops, r);
-    const ok = (t) => !nums.includes(t) && (k < TRIES * 2 ? fits(t, tLo, tHi) : fits(t, 2, 9999));
-    const t = k < TRIES ? (ok(res.at(-1)) ? res.at(-1) : 0) : (res.filter(ok).pop() ?? 0);
-    if (!t) continue;
+    if (res.length !== c.n - 1) continue; // odehrání se zaseklo – nepoužilo všechna čísla
+    const t = res.at(-1);
+    if (t < 2 || nums.includes(t) || (k < TRIES * 2 ? !fits(t, tLo, tHi) : t > 999999)) continue;
     const a = analyze(nums, t, c.ops);
     if (a) cands.push({ nums, target: t, solution: a.steps, paths: a.paths });
   }

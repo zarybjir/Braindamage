@@ -48,7 +48,7 @@ section('řešič');
     ok(s && checkSteps(n, t, ops, s), `řešení ${n} → ${t}`);
   }
   eq(solve([1, 1], 3, '+-*/'), null, 'neřešitelné zadání');
-  eq(solve([2, 3, 4], 7, '+')?.length, 1, 'stačí část čísel (3 + 4)');
+  eq(solve([2, 3, 4], 7, '+'), null, 'musí se použít všechna čísla (3 + 4 nestačí)');
   eq(solve([2, 3, 4], 10, '+'), null, 'neřešitelné ani se všemi čísly');
   eq(solve([6, 2], 3, '+-*'), null, 'bez dělení');
   ok(solve([6, 2], 3, '/') !== null, 's dělením');
@@ -114,7 +114,7 @@ section('generátor');
   const d1 = daily('2026-01-01'), d2 = daily('2026-01-01');
   eq(d1, d2, 'číslo dne je opakovatelné');
   // Když se tato hodnota změní, změnilo se číslo dne – zvyš GEN_V a hodnotu uprav.
-  eq([d1.nums, d1.target], [[8, 9, 20, 7, 20, 3], 743], 'číslo dne 2026-01-01 (hlídá GEN_V)');
+  eq([d1.nums, d1.target], [[10, 3, 15, 3, 4, 40], 783], 'číslo dne 2026-01-01 (hlídá GEN_V)');
   ok(JSON.stringify(daily('2026-01-02')) !== JSON.stringify(d1), 'jiný den, jiné číslo');
 }
 
@@ -155,8 +155,8 @@ section('kolo');
   ok(h3.reset() && h3.tiles.length === 3, 'znovu vrátí všechna čísla');
   const h4 = new Game({ nums: [3, 4, 10], target: 7, ops: '+' }, 0);
   h4.move(0, '+', 1, 2000);
-  eq([h4.status, h4.tiles.length], ['won', 2], 'výhra i s nepoužitým číslem');
-  ok(verify([3, 4, 10], 7, '+', [[3, '+', 4]]), 'ověření řešení s nepoužitým číslem');
+  eq([h4.status, h4.tiles.length], ['play', 2], 'cíl s nepoužitým číslem není výhra');
+  ok(!verify([3, 4, 10], 7, '+', [[3, '+', 4]]), 'ověření odmítne řešení s nepoužitým číslem');
   ok(!verify([3, 4, 10], 7, '+', []), 'prázdný záznam neprojde');
 }
 
