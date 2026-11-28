@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROG, PROG_STAGE, NUM_SIZES, RARE } from '../js/data.js';
 import { generate, opsValid } from '../js/gen.js';
-import { letters, best, canBuild } from '../js/words.js';
+import { letters, best } from '../js/words.js';
 import { rng, hashStr } from '../js/util.js';
 
 const [fcs, fen] = process.argv.slice(2);
@@ -48,25 +48,26 @@ for (let i = 0; i < PROG.length * PROG_STAGE; i++) {
     levels.push({ t: 'num', nums: g.nums, target: g.target, ops, limit, solution: g.solution.map((s) => [s.a, s.op, s.b, s.r]) });
   } else {
     // ---------- Slova (pro každý jazyk zvlášť) ----------
-    const [n, carrier, top, rank, limit, rare] = st.word;
+    const [n, goal, top, rank, limit, rare] = st.word;
     const lv = { t: 'word', limit };
     for (const lang of ['cs', 'en']) {
       const { all, ranked } = LANG[lang];
       const skip = rare ? '' : RARE[lang];
-      const pool = ranked.slice(0, top)
-        .filter((w) => w.length >= carrier[0] && w.length <= carrier[1] && ![...w].some((ch) => skip.includes(ch)) && !used[lang].has(w));
+      // běžná slova této etapy: nejčastější, bez vzácných písmen v lehkých etapách
+      const pool = ranked.slice(0, top).filter((w) => ![...w].some((ch) => skip.includes(ch)));
       const cands = [];
       for (let k = 0; k < CANDS; k++) {
-        const g = letters({ n, carrier, limit, vowels: [35, 55], skip }, lang, pool, r);
-        const max = best(g.letters, all, 1000);
-        cands.push({ letters: g.letters.join(''), carrier: g.carrier, L: max[0].length, count: max.length, best: max.slice(0, 5) });
+        const g = letters({ n, goal, limit, vowels: [35, 55], skip, tries: 3000 }, lang, pool, r);
+        const key = [...g.letters].sort().join('');
+        if (used[lang].has(key)) continue;
+        cands.push({ letters: g.letters.join(''), key, L: g.L, goal: g.goal, best: best(g.letters, all, 5) });
       }
-      // víc slov maximální délky = lehčí; rank vybírá mezi nimi
-      cands.sort((a, b) => b.count - a.count || a.L - b.L);
-      const pickd = cands[Math.floor((rank * (cands.length - 1) + 50) / 100)];
-      used[lang].add(pickd.carrier);
-      if (!canBuild(pickd.best[0], [...pickd.letters])) throw new Error('best');
-      lv[lang] = { letters: pickd.letters, L: pickd.L, best: pickd.best };
+      // víc běžných slov maximální délky = lehčí; rank vybírá mezi nimi
+      cands.sort((a, b) => b.goal.length - a.goal.length || a.L - b.L);
+      const p = cands[Math.floor((rank * (cands.length - 1) + 50) / 100)];
+      used[lang].add(p.key);
+      if (p.L < goal[0]) console.log(`úroveň ${i + 1} ${lang}: nejdelší běžné slovo jen ${p.L}`);
+      lv[lang] = { letters: p.letters, L: p.L, goal: p.goal.slice(0, 5), best: p.best };
     }
     levels.push(lv);
   }

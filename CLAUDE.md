@@ -91,7 +91,9 @@ viz Zadání dne.
    nejdelší uznané. Hráč může kolo ukončit dřív tlačítkem „Hotovo“.
 4. Výsledek kola: délka nejlepšího slova a čas, kdy bylo odesláno. Po skončení se ukáže nejdelší
    možné slovo (nebo několik stejně dlouhých) a seznam odeslaných slov.
-5. **Každé zadání obsahuje aspoň jedno dlouhé slovo** – generátor ho do písmen vkládá (viz níže).
+5. **Písmena jsou náhodná** (zadavatel nechtěl stavět zadání kolem jednoho slova); aplikace
+   sama najde, co z nich jde složit nejdelšího. Aby zadání nevyšlo chudé, losuje se znovu, dokud
+   z písmen nejde složit běžné slovo požadované délky (viz níže).
 
 ### Zadávání
 
@@ -109,18 +111,19 @@ konec slova, klepnutí na písmeno ve slově ho vrátí. Tlačítka: **Smazat** 
   `ch` se skládá ze dvou dlaždic `c` + `h`. Slovo se porovnává přesně včetně diakritiky.
 - **Angličtina:** 26 písmen bez diakritiky.
 - Vše malými písmeny v kódu a datech; velká písmena jsou jen věc zobrazení (CSS).
-- Generátor: vybere ze slovníku náhodné „nosné“ slovo požadované délky, doplní zbylá písmena
-  podle četnosti písmen v jazyce (tabulka v `data.js`) s hlídáním podílu samohlásek, a zamíchá.
-  Nosná slova se berou jen z podmnožiny **běžných slov** (`dict/<jazyk>-common.txt`), aby řešení
-  nebylo slovo, které nikdo nezná.
+- Generátor (`letters` ve `words.js`): losuje písmena podle četnosti v jazyce (tabulka v
+  `data.js`) s hlídáním podílu samohlásek a nejvýš 2 stejnými písmeny. Pak najde nejdelší
+  **běžná** slova (`dict/<jazyk>-common.txt`), která z nich jdou složit; když jejich délka L není
+  v rozsahu `goal` obtížnosti, losuje znovu (běžně jednotky pokusů, do 0,1 s). Vrací písmena,
+  L a tato běžná slova (`goal`). Ze slovníku může jít složit i delší, méně běžné slovo – uzná se.
 
 ### Obtížnosti (výchozí hodnoty)
 
-| Obtížnost | Písmen | Nosné slovo | Limit |
+| Obtížnost | Písmen | Nejdelší běžné slovo | Limit |
 |---|---|---|---|
-| Lehká | 7 | 5–6 písmen | 90 s |
-| Střední | 8 | 6–7 písmen | 75 s |
-| Těžká | 10 | 8–9 písmen | 60 s |
+| Lehká | 7 | 5–7 písmen | 90 s |
+| Střední | 8 | 6–8 písmen | 75 s |
+| Těžká | 10 | 7–10 písmen | 60 s |
 
 ### Slovník
 
@@ -145,7 +148,8 @@ funguje offline, je okamžité a stejný seznam použije server při kontrole v�
   souborů, které v repu nejsou; skript filtruje délku, znaky, vlastní jména a vulgarismy
   (`tools/blocklist-<jazyk>.txt` – tato slova se neuznávají ani nevybírají jako nosná).
 - Soubory v `dict/` nikdy nečti celé – jen `grep` na konkrétní slovo.
-- **Změna seznamu mění slovo dne** – po ní zvyš `DICT_V` (obdoba `GEN_V`).
+- **Změna seznamu mění slovo dne** – po ní zvyš `DICT_V` (obdoba `GEN_V`). Změna seznamů
+  slov nebo generátoru písmen vyžaduje i nové vygenerování úrovní (`tools/levels.js`).
 
 ### Slovo dne
 
@@ -174,17 +178,20 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
 
 - **200 pevných úrovní**, liché Čísla, sudé Slova (každá úroveň Slov má zadání pro cs i en,
   hraje se v jazyce rozhraní). 10 etap po 20 úrovních; parametry etap jsou v `PROG` v `data.js`:
-  Čísla – počet čísel (3→6), velikost, operace, `rank`, limit; Slova – počet písmen (6→10), délka
-  nosného slova, z kolika nejčastějších slov se vybírá (1 500 → vše), `rank` podle počtu slov
-  maximální délky (víc = lehčí), limit, vzácná písmena (`RARE`) až od 4. etapy.
+  Čísla – počet čísel (3→6), velikost, operace, `rank`, limit; Slova – počet písmen (6→10),
+  požadovaná délka nejdelšího běžného slova, z kolika nejčastějších slov se „běžná“ berou
+  (1 500 → vše), `rank` podle počtu běžných slov maximální délky (víc = lehčí), limit, vzácná
+  písmena (`RARE`) až od 4. etapy. Písmena jsou náhodná jako ve volné hře.
 - **Úrovně jsou data**, ne generování za běhu: `node tools/levels.js <četnost-cs> <četnost-en>`
   vyrobí `js/levels.js` (četnosti jako pro `tools/dict.js`, viz `dict/README.md`). Pro všechny
   hráče stejné a nemění se s úpravou generátoru nebo slovníku. Nové vygenerování změní už hrané
   úrovně – jen se zadáním uživatele. `tests/run.js` hlídá, že uložená řešení platí a že délka
   nejdelšího slova sedí se slovníkem (po změně slovníku úrovně přegeneruj).
 - **Hvězdy** (`progress.js`): Čísla 3 ★ do 30 % limitu, 2 ★ do 60 %, 1 ★ vyřešeno (`NUM_STARS`);
-  Slova podle nejdelšího uznaného slova vůči nejdelšímu možnému L: L = 3 ★, L − 1 = 2 ★,
-  L − 2 = 1 ★. Slovo délky L kolo hned ukončí. Ukládá se nejlepší výsledek (`bd-progress`).
+  Slova podle nejdelšího uznaného slova vůči L = délce nejdelšího **běžného** slova úrovně
+  (ne nejdelšího slova ze slovníku, to bývá neznámé): L a víc = 3 ★, L − 1 = 2 ★, L − 2 = 1 ★.
+  Záhlaví ukazuje „cíl L písm.“; slovo délky aspoň L kolo hned ukončí. Data úrovně Slov:
+  `letters`, `L`, `goal` (běžná slova délky L), `best` (nejdelší slova ze slovníku). Ukládá se nejlepší výsledek (`bd-progress`).
 - **Odemykání:** další úroveň za aspoň 1 ★; první úroveň další kapitoly (po 10 úrovních) navíc
   za `CHAPTER_NEED` (18) hvězd z 30 v kapitole. Hvězdy patří k číslu úrovně bez ohledu na jazyk.
 - Menu: karta Úrovně (součet hvězd, Pokračovat, Všechny úrovně), obrazovka `#levels` s mřížkou
@@ -422,7 +429,7 @@ výchozí hodnotou, uložená data nemaž.
   - `daily('2026-01-01')` dá dvakrát totéž a odpovídá hodnotě uložené v testu (hlídá `GEN_V`),
   - `Game` odmítne nepovolené tahy, zpět vrací stav přesně, výhra se pozná,
   - slova: `canBuild` hlídá počet stejných písmen a diakritiku; 200 zadání na obtížnost a jazyk
-    obsahuje nosné slovo požadované délky a `best` ho (nebo delší) najde; `dailyLetters` dá
+    má běžné slovo požadované délky (nejvýš 2 stejná písmena) a `best` najde aspoň stejně dlouhé; `dailyLetters` dá
     dvakrát totéž a odpovídá hodnotě uložené v testu (hlídá `DICT_V`); `WordGame` počítá nejdelší
     uznané slovo a neuznává slovo kratší než 3 písmena,
   - seznamy slov: seřazené, bez duplicit, jen povolené znaky a délky, žádné slovo z blocklistu,

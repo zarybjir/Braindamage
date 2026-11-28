@@ -197,22 +197,23 @@ section('slova');
       for (let i = 0; i < 200; i++) {
         const g = letters(lv, lang, common, r);
         const nv = g.letters.filter((c) => VOWELS[lang].includes(c)).length;
-        const good = g.letters.length === lv.n && g.carrier.length >= lv.carrier[0] && g.carrier.length <= lv.carrier[1]
-          && canBuild(g.carrier, g.letters) && all.has(g.carrier) && nv > 0 && nv < lv.n
+        const most = Math.max(...g.letters.map((c) => g.letters.filter((x) => x === c).length));
+        const good = g.letters.length === lv.n && g.L >= lv.goal[0] && g.L <= lv.goal[1] && most <= 2
+          && g.goal.every((w) => w.length === g.L && canBuild(w, g.letters) && all.has(w)) && nv > 0 && nv < lv.n
           && g.letters.every((c) => ALPHABET[lang].includes(c));
         if (!good) bad++;
       }
-      eq(bad, 0, `${lang} ${key}: 200 zadání obsahuje nosné slovo požadované délky`);
+      eq(bad, 0, `${lang} ${key}: 200 náhodných zadání s běžným slovem požadované délky, nejvýš 2 stejná písmena`);
     }
     const g = letters('hard', lang, common, rng(7));
     const b = best(g.letters, all);
-    ok(b.length && b[0].length >= g.carrier.length && b.every((w) => canBuild(w, g.letters)), `${lang}: best najde nosné nebo delší slovo`);
+    ok(b.length && b[0].length >= g.L && b.every((w) => canBuild(w, g.letters)), `${lang}: best najde nejdelší běžné nebo delší slovo`);
     const d1 = dailyLetters('2026-01-01', lang, common), d2 = dailyLetters('2026-01-01', lang, common);
     eq(d1, d2, `${lang}: slovo dne je opakovatelné`);
   }
   // Když se tyto hodnoty změní, změnilo se slovo dne – zvyš DICT_V a hodnoty uprav.
-  eq(dailyLetters('2026-01-01', 'cs', DICT.cs.common).letters.join(''), 'dcíenieamt', 'slovo dne cs 2026-01-01 (hlídá DICT_V)');
-  eq(dailyLetters('2026-01-01', 'en', DICT.en.common).letters.join(''), 'eatsciecol', 'slovo dne en 2026-01-01 (hlídá DICT_V)');
+  eq(dailyLetters('2026-01-01', 'cs', DICT.cs.common).letters.join(''), 'rttrensiao', 'slovo dne cs 2026-01-01 (hlídá DICT_V)');
+  eq(dailyLetters('2026-01-01', 'en', DICT.en.common).letters.join(''), 'toarcrescu', 'slovo dne en 2026-01-01 (hlídá DICT_V)');
 
   const dict = new Set(['kočka', 'oko', 'kok']);
   const w = new WordGame({ letters: [...'kočkax'], limit: 60 }, 1000);
@@ -292,15 +293,17 @@ section('postup');
     !verify(l.nums, l.target, l.ops, l.solution.map(([a, op, b]) => [a, op, b]))
     || l.nums.length !== PROG[Math.floor(i / PROG_STAGE)].num[0]));
   eq(badNum.map(([, i]) => i + 1), [], 'Čísla: každá úroveň má platné řešení a správný počet čísel');
-  // Slova: nejlepší slova jdou složit, jsou ve slovníku, L odpovídá slovníku (hlídá změnu slovníku)
+  // Slova: cílová (běžná) slova mají délku L, nejlepší slova ze slovníku jsou aspoň tak dlouhá
+  // a jejich délka sedí se slovníkem (hlídá změnu slovníku)
   for (const lang of ['cs', 'en']) {
     const bad = [];
     LEVELS.forEach((l, i) => {
       if (l.t !== 'word') return;
       const w = l[lang], ls = [...w.letters];
       const again = best(ls, DICT[lang].all, 1);
-      if (ls.length !== PROG[Math.floor(i / PROG_STAGE)].word[0] || w.best.some((x) => !DICT[lang].all.has(x) || !canBuild(x, ls))
-        || w.best[0].length !== w.L || again[0].length !== w.L) bad.push(i + 1);
+      const st = PROG[Math.floor(i / PROG_STAGE)].word;
+      if (ls.length !== st[0] || w.L < st[1][0] || [...w.best, ...w.goal].some((x) => !DICT[lang].all.has(x) || !canBuild(x, ls))
+        || w.goal.some((x) => x.length !== w.L) || w.best[0].length < w.L || again[0].length !== w.best[0].length) bad.push(i + 1);
     });
     eq(bad, [], `Slova ${lang}: písmena, nejlepší slova a nejdelší délka sedí se slovníkem`);
   }

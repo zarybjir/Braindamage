@@ -1,9 +1,9 @@
 // ---------- verze ----------
 export const APP_NAME = 'Braindamage';
-export const APP_V = '0.11'; // = versionName v app/build.gradle.kts
+export const APP_V = '0.12'; // = versionName v app/build.gradle.kts
 export const WEB_URL = 'https://zarybjir.github.io/Braindamage/'; // webová verze (odkaz pro soupeře z aplikace)
 export const GEN_V = 4;  // změna generátoru nebo řešiče čísel → zvýšit (mění číslo dne)
-export const DICT_V = 1; // změna seznamů slov nebo generátoru písmen → zvýšit
+export const DICT_V = 2; // změna seznamů slov nebo generátoru písmen → zvýšit
 
 // ---------- Čísla ----------
 export const OPS = ['+', '-', '*', '/'];
@@ -35,11 +35,12 @@ export const ALPHABET = {
 };
 export const VOWELS = { cs: 'aáeéěiíoóuúůyý', en: 'aeiou' };
 export const WORD_LEN = [3, 10]; // délka uznávaných slov
-// n: počet písmen, carrier: délka nosného slova, vowels: podíl samohlásek v % (min, max)
+// n: počet písmen, goal: požadovaná délka nejdelšího běžného slova, které z náhodných písmen jde
+// složit (jinak se losuje znovu), vowels: podíl samohlásek v % (min, max)
 export const WORD_LEVELS = {
-  easy:   { n: 7,  carrier: [5, 6], limit: 90, vowels: [35, 55] },
-  medium: { n: 8,  carrier: [6, 7], limit: 75, vowels: [35, 55] },
-  hard:   { n: 10, carrier: [8, 9], limit: 60, vowels: [35, 50] },
+  easy:   { n: 7,  goal: [5, 7], limit: 90, vowels: [35, 55] },
+  medium: { n: 8,  goal: [6, 8], limit: 75, vowels: [35, 55] },
+  hard:   { n: 10, goal: [7, 10], limit: 60, vowels: [35, 50] },
 };
 export const WORD_DAILY = 'hard';
 
@@ -48,19 +49,19 @@ export const WORD_DAILY = 'hard';
 // Změna tabulky se projeví až novým vygenerováním úrovní (a tím se změní hrané úrovně).
 // Liché úrovně Čísla, sudé Slova. 10 etap po 20 úrovních.
 // num: [čísel, velikost, operace, rank (0 nejlehčí … 100), limit s]
-// word: [písmen, nosné slovo min–max, z kolika nejčastějších slov, rank (0 = víc slov maximální
-//        délky … 100 = jediné), limit s, vzácná písmena ano/ne]
+// word: [písmen, délka nejdelšího běžného slova min–max, z kolika nejčastějších slov se běžná
+//        slova berou, rank (0 = víc slov maximální délky … 100 = jediné), limit s, vzácná písmena]
 export const PROG = [
   { num: [3, 'small', '+-', 0, 60],     word: [6, [4, 5], 1500, 0, 120, false] },
   { num: [4, 'small', '+-', 0, 60],     word: [6, [5, 5], 2500, 10, 110, false] },
   { num: [4, 'small', '+-*', 20, 90],   word: [7, [5, 6], 3500, 20, 100, false] },
-  { num: [4, 'medium', '+-*', 40, 90],  word: [7, [6, 6], 5000, 30, 95, true] },
+  { num: [4, 'medium', '+-*', 40, 90],  word: [7, [5, 6], 5000, 30, 95, true] },
   { num: [5, 'medium', '+-*', 30, 120], word: [8, [6, 7], 6500, 40, 90, true] },
-  { num: [5, 'medium', '+-*/', 50, 120], word: [8, [7, 7], 8000, 50, 85, true] },
+  { num: [5, 'medium', '+-*/', 50, 120], word: [8, [6, 7], 8000, 50, 85, true] },
   { num: [5, 'large', '+-*/', 50, 150], word: [9, [7, 8], 10000, 60, 80, true] },
-  { num: [6, 'large', '+-*/', 50, 180], word: [9, [8, 8], 12000, 70, 75, true] },
-  { num: [6, 'large', '+-*/', 80, 210], word: [10, [8, 9], 14000, 85, 70, true] },
-  { num: [6, 'large', '+-*/', 100, 240], word: [10, [9, 9], 20000, 100, 60, true] },
+  { num: [6, 'large', '+-*/', 50, 180], word: [9, [7, 8], 12000, 70, 75, true] },
+  { num: [6, 'large', '+-*/', 80, 210], word: [10, [7, 9], 14000, 85, 70, true] },
+  { num: [6, 'large', '+-*/', 100, 240], word: [10, [8, 10], 20000, 100, 60, true] },
 ];
 export const PROG_STAGE = 20;   // úrovní v etapě
 export const CHAPTER = 10;      // úrovní v kapitole

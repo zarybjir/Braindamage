@@ -30,23 +30,38 @@ function letter(lang, r, only, skip = '') {
   return opts[0][0];
 }
 
-// Zadání: nosné slovo z běžných slov + doplněná písmena, zamíchané.
-// common: pole běžných slov (dict/<jazyk>-common.txt). Náhoda jen přes r.
-export function letters(lv, lang, common, r) {
-  if (typeof lv === 'string') lv = WORD_LEVELS[lv];
-  const [lo, hi] = lv.carrier;
-  const pool = common.filter((w) => w.length >= lo && w.length <= hi);
-  const carrier = pick(r, pool);
-  const out = [...carrier];
+// náhodná písmena podle četnosti v jazyce; drží podíl samohlásek v rozsahu lv.vowels
+// a nejvýš 2 stejná písmena
+function draw(lv, lang, r) {
+  const out = [];
   const v = VOWELS[lang];
   while (out.length < lv.n) {
     const nv = out.filter((c) => v.includes(c)).length;
     const pct = (nv * 100) / (out.length + 1);
-    // drží podíl samohlásek v rozsahu; uvnitř rozsahu podle běžné četnosti (zhruba 2 : 3)
+    // uvnitř rozsahu podle běžné četnosti (zhruba 2 : 3)
     const vowel = pct < lv.vowels[0] ? true : (nv + 1) * 100 / (out.length + 1) > lv.vowels[1] ? false : r() % 5 < 2;
-    out.push(letter(lang, r, vowel, lv.skip));
+    const c = letter(lang, r, vowel, lv.skip);
+    if (out.filter((x) => x === c).length < 2) out.push(c);
   }
-  return { letters: shuffle(r, out), carrier, limit: lv.limit };
+  return shuffle(r, out);
+}
+
+// Zadání: náhodná písmena; losuje se znovu, dokud z nich nejde složit běžné slovo délky
+// lv.goal[0]–lv.goal[1] (common = pole běžných slov). Vrací i nejdelší běžná slova (goal)
+// a jejich délku L – podle ní se v úrovních počítají hvězdy. Náhoda jen přes r.
+export function letters(lv, lang, common, r) {
+  if (typeof lv === 'string') lv = WORD_LEVELS[lv];
+  const [lo, hi] = lv.goal;
+  const pool = common.filter((w) => w.length <= lv.n);
+  let g = null;
+  for (let k = 0; k < (lv.tries || 400); k++) {
+    const ls = draw(lv, lang, r);
+    const goal = best(ls, pool, 1000);
+    const L = goal.length ? goal[0].length : 0;
+    if (L >= lo && L <= hi) return { letters: ls, goal, L, limit: lv.limit };
+    if (!g || L > g.L) g = { letters: ls, goal, L, limit: lv.limit }; // nejlepší pokus pro případ nouze
+  }
+  return g;
 }
 
 export const dailySeed = (date, lang) => hashStr(`word|${lang}|${date}|${DICT_V}`);

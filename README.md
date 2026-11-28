@@ -18,7 +18,7 @@ Webová verze i aplikace jsou stejná hra; hrát spolu ve hře dvou hráčů mů
   obtížnost (Lehká, Střední, Těžká, Expert – počet čísel, složitost řešení a limit), velikost čísel
   (malá 1–10, střední do 25, velká do 80) a povolené operace (aspoň + nebo × zapnuté). Volby
   se pamatují.
-- **Slova** – z daných písmen složte co nejdelší slovo. Kolo trvá do vypršení limitu nebo do
+- **Slova** – z náhodných písmen složte co nejdelší slovo; aplikace zná nejdelší možná slova. Kolo trvá do vypršení limitu nebo do
   tlačítka Hotovo, odeslat lze libovolně mnoho slov, počítá se nejdelší. Uznávají se základní
   tvary slov (1. pád jednotného čísla, infinitiv), bez vlastních jmen. Tři obtížnosti:
   7, 8 a 10 písmen.
@@ -33,7 +33,7 @@ Smazat, Zamíchat, Odeslat. Na počítači: psaní písmen, Enter odešle, Backs
 
 **Úrovně** – 200 úrovní, střídají se Čísla a Slova a postupně přitvrzují (víc čísel a větší
 čísla, víc písmen a delší slova, kratší limit). Za úroveň 1 až 3 hvězdy: u Čísel podle času
-(do 30 % limitu 3 ★, do 60 % 2 ★), u Slov podle délky slova vůči nejdelšímu možnému. Další úroveň
+(do 30 % limitu 3 ★, do 60 % 2 ★), u Slov podle délky slova vůči nejdelšímu běžnému slovu z písmen (cíl v záhlaví). Další úroveň
 se odemkne za aspoň 1 hvězdu, další kapitola (po 10 úrovních) za 18 hvězd z 30.
 
 **Hra dvou hráčů online** – zápas na 10 kol proti druhému hráči, střídají se Čísla a Slova a oba

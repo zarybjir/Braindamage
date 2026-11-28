@@ -269,7 +269,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await pp.click('#next');
   await pp.waitForSelector('#wtiles button.tile');
   const w2 = LEVELS[1].cs;
-  ok((await pp.textContent('#wlvl')) === `Úroveň 2 · max. ${w2.L} písm.`, 'záhlaví slov ukazuje nejdelší možnou délku');
+  ok((await pp.textContent('#wlvl')) === `Úroveň 2 · cíl ${w2.L} písm.`, 'záhlaví slov ukazuje nejdelší možnou délku');
   for (const ch of w2.best[0]) {
     const tiles = await pp.$$eval('#wtiles button.tile', (bs) => bs.map((x) => [x.textContent, x.disabled]));
     await pp.click(`#wtiles button.tile >> nth=${tiles.findIndex(([c, d]) => c === ch && !d)}`);
@@ -296,7 +296,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await actx.addInitScript(() => {
     window.__calls = [];
     window.Android = {
-      version: () => '0.11',
+      version: () => '0.12',
       updateInstall: (url) => {
         window.__calls.push(url);
         setTimeout(() => window.AndroidCb.onUpdate('progress', '50'), 50);
@@ -319,7 +319,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   ok((await ap.evaluate(() => window.__calls))[0].endsWith('/v1.0/braindamage.apk'), 'stažení přes most aplikace, průběh v liště');
   ok(await ap.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0), 'v aplikaci se service worker neregistruje');
   ok(await ap.isHidden('#install') && await ap.isHidden('#iosHint'), 'v aplikaci se nenabízí instalace z prohlížeče');
-  ok(await ap.textContent('#ver') === 'Verze 0.11', 'verze v O aplikaci');
+  ok(await ap.textContent('#ver') === 'Verze 0.12', 'verze v O aplikaci');
   ok(await ap.evaluate(() => window.onAndroidBack()) === false, 'zpět v menu aplikaci zavře');
   await ap.click('#numPlay');
   await ap.waitForSelector('#board button.tile');
