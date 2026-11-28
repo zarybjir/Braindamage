@@ -1,12 +1,14 @@
 // ---------- herní obrazovka Slova ----------
-import { WordGame, letters, best } from './words.js';
+import { WordGame, best, canPick, pickLetter } from './words.js';
+import { WORD_LEVELS, PICK_MIN } from './data.js';
 import { loadDict } from './dict.js';
 import { t, lang } from './i18n.js';
 import { fmtTime, rng } from './util.js';
 import { $, show, flash, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
 
 let game = null, dict = null, levelKey = null, timer = 0, req = 0;
-let mode = null; // kolo zápasu: { onEnd(result), onQuit() }; null = volná hra
+let mode = null;
+let picking = null, pickRand = null; // vybraná písmena během výběru (volná hra) // kolo zápasu: { onEnd(result), onQuit() }; null = volná hra
 const now = () => performance.now();
 const rnd = () => rng(crypto.getRandomValues(new Uint32Array(1))[0]);
 const ERR = { short: 'errShort', dict: 'errDict', dup: 'errDup' };
@@ -18,6 +20,8 @@ export function playWord(puzzle, wordDict, label, opts) {
   mode = opts;
   req++;
   dict = wordDict;
+  picking = null;
+  setPicking(false);
   stopTimer();
   hideResult();
   show('wplay');
@@ -49,9 +53,46 @@ export async function startWord(key) {
     return;
   }
   if (id !== req) return; // mezitím odchod nebo nové kolo
-  game = new WordGame(letters(key, lang(), dict.common, rnd()), now());
+  // volná hra: hráč nejdřív volí souhlásky a samohlásky, čas běží až od posledního písmene
   $('wplay').classList.remove('loading');
+  picking = [];
+  pickRand = rnd();
+  renderPick();
+}
+
+// ---------- výběr písmen ----------
+function setPicking(on) {
+  if (!on) $('wmsg').classList.remove('hint');
+  $('wpick').hidden = !on;
+  $('wbtns').hidden = on;
+  $('wdone').hidden = on;
+}
+
+function renderPick() {
+  const lv = WORD_LEVELS[levelKey];
+  setPicking(true);
+  $('wword').replaceChildren();
+  $('wfound').replaceChildren();
+  $('wmsg').textContent = t('pickHint', lv.n, PICK_MIN);
+  $('wmsg').classList.add('hint');
+  // během výběru jen zobrazení (ne tlačítka), aby vybraná písmena nevypadala neaktivně
+  $('wtiles').replaceChildren(...Array.from({ length: lv.n }, (_, k) =>
+    Object.assign(document.createElement('span'), { className: 'tile' + (k < picking.length ? '' : ' gap'), textContent: picking[k] || '' })));
+  $('wcons').disabled = !canPick(lv.n, picking, false, lang(), PICK_MIN);
+  $('wvow').disabled = !canPick(lv.n, picking, true, lang(), PICK_MIN);
+  $('wtime').textContent = fmtTime(lv.limit * 1000);
+}
+
+function pick(vowel) {
+  const lv = WORD_LEVELS[levelKey];
+  if (!picking || !canPick(lv.n, picking, vowel, lang(), PICK_MIN)) return;
+  picking.push(pickLetter(lang(), vowel, picking, pickRand));
+  if (picking.length < lv.n) return renderPick();
+  game = new WordGame({ letters: picking, limit: lv.limit }, now());
+  picking = null;
+  setPicking(false);
   $('wmsg').textContent = '';
+  $('wmsg').classList.remove('hint');
   render();
   timer = setInterval(tick, 200);
 }
@@ -128,6 +169,7 @@ function send() {
 }
 
 export function leaveWord() {
+  picking = null;
   stopTimer();
   game = null;
   req++;
@@ -143,6 +185,8 @@ export function initWord() {
   $('wshuf').onclick = () => { if (playing()) { game.shuffle(rnd()); render(); } };
   $('wsend').onclick = send;
   $('wdone').onclick = () => { if (playing()) finish(); };
+  $('wcons').onclick = () => pick(false);
+  $('wvow').onclick = () => pick(true);
   $('wback').onclick = leaveWord;
   document.addEventListener('keydown', (e) => {
     if (!$('wplay').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey) return;

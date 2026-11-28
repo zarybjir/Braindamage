@@ -5,7 +5,7 @@ import { generate, daily, opsValid, numConfig } from '../js/gen.js';
 import { Game, verify } from '../js/game.js';
 import { rng, hashStr, fmtTime, pragueDate } from '../js/util.js';
 import { WORD_LEVELS, ALPHABET, WORD_LEN, VOWELS } from '../js/data.js';
-import { canBuild, letters, dailyLetters, best, WordGame } from '../js/words.js';
+import { canBuild, letters, dailyLetters, best, WordGame, canPick, pickLetter } from '../js/words.js';
 import { T } from '../js/i18n.js';
 import fs from 'node:fs';
 
@@ -239,6 +239,17 @@ section('slova');
   w.tick(70000);
   eq(w.status, 'timeout', 'vypršení času');
   ok(!w.add(0) && w.submit(dict, 70000).reason === 'over', 'po vypršení nic nejde');
+  // výběr písmen hráčem: aspoň 2 souhlásky a 2 samohlásky
+  ok(canPick(7, [...'krt'], false, 'cs', 2) && canPick(7, [...'krtp'], false, 'cs', 2) && !canPick(7, [...'krtpl'], false, 'cs', 2),
+    'výběr: souhlásek nejvýš tolik, aby zbyla místa na 2 samohlásky');
+  ok(canPick(7, [...'krtpl'], true, 'cs', 2) && !canPick(7, [...'krtplaa'], true, 'cs', 2), 'výběr: samohláska jde, plný výběr ne');
+  ok(!canPick(4, [...'ae'], true, 'cs', 2) && canPick(4, [...'ae'], false, 'cs', 2), 'výběr: u 4 písmen po 2 samohláskách jen souhlásky');
+  {
+    const r = rng(9), picked = [];
+    for (let k = 0; k < 40; k++) picked.push(pickLetter('cs', k % 2 === 0, picked, r));
+    ok(picked.every((c, k) => (k % 2 === 0) === 'aáeéěiíoóuúůyý'.includes(c)), 'náhodné písmeno je zvoleného druhu');
+    ok(Math.max(...picked.map((c) => picked.filter((x) => x === c).length)) <= 2, 'nejvýš 2 stejná písmena');
+  }
   const w2 = new WordGame({ letters: [...'abc'] }, 0);
   ok(w2.finish(500) && w2.status === 'done' && w2.elapsed(9999) === 500, 'ukončení tlačítkem Hotovo');
 }

@@ -1,6 +1,6 @@
 // ---------- verze ----------
 export const APP_NAME = 'Braindamage';
-export const APP_V = '0.12'; // = versionName v app/build.gradle.kts
+export const APP_V = '0.13'; // = versionName v app/build.gradle.kts
 export const WEB_URL = 'https://zarybjir.github.io/Braindamage/'; // webová verze (odkaz pro soupeře z aplikace)
 export const GEN_V = 4;  // změna generátoru nebo řešiče čísel → zvýšit (mění číslo dne)
 export const DICT_V = 2; // změna seznamů slov nebo generátoru písmen → zvýšit
@@ -43,6 +43,8 @@ export const WORD_LEVELS = {
   hard:   { n: 10, goal: [7, 10], limit: 60, vowels: [35, 50] },
 };
 export const WORD_DAILY = 'hard';
+// volná hra Slova: hráč volí souhlásky a samohlásky, nejméně PICK_MIN od každého druhu
+export const PICK_MIN = 2;
 
 // ---------- Postup (200 úrovní) ----------
 // Úrovně jsou pevná data v js/levels.js, která vyrábí tools/levels.js podle této tabulky.

@@ -150,9 +150,17 @@ await page.click('#back');
 {
   const all = fs.readFileSync(path.join(root, 'dict', 'cs.txt'), 'utf8').split('\n').filter(Boolean);
   await page.click('[data-wlevel="easy"]');
-  await page.waitForSelector('#wtiles button.tile', { timeout: 10000 });
+  // výběr písmen: souhlásky, dokud jdou (7 písmen, aspoň 2 samohlásky → nejvýš 5), pak samohlásky
+  await page.waitForSelector('#wpick:not([hidden])', { timeout: 10000 });
+  ok(await page.isHidden('#wbtns') && (await page.textContent('#wtime')) === '1:30', 'výběr písmen, čas ještě neběží');
+  let cons = 0;
+  while (await page.isEnabled('#wcons')) { await page.click('#wcons'); cons++; }
+  ok(cons === 5, `souhlásek nejvýš 5 ze 7 (${cons})`);
+  while (await page.isVisible('#wpick') && await page.isEnabled('#wvow')) await page.click('#wvow');
+  await page.waitForSelector('#wbtns:not([hidden])');
   const ls = await page.$$eval('#wtiles button.tile', (bs) => bs.map((b) => b.textContent));
-  ok(ls.length === 7, `slova: 7 písmen (${ls.join('')})`);
+  const vow = 'aáeéěiíoóuúůyý';
+  ok(ls.length === 7 && ls.filter((c) => vow.includes(c)).length === 2, `slova: 7 písmen, 2 samohlásky (${ls.join('')})`);
   await page.click('#wtiles button.tile >> nth=0');
   await page.click('#wsend');
   ok(await page.textContent('#wmsg') === 'Slovo musí mít aspoň 3 písmena', 'krátké slovo se odmítne');
@@ -213,7 +221,7 @@ await page.screenshot({ path: path.join(outDir, 'expert-en.png') });
   await page.click('#wback');
   await page.click('[data-lang="cs"]');
   await page.click('[data-wlevel="easy"]');
-  await page.waitForSelector('#wtiles button.tile', { timeout: 5000 });
+  await page.waitForSelector('#wpick:not([hidden])', { timeout: 5000 });
   ok(true, 'stažený slovník funguje offline');
   await page.click('#wback');
   await page.click('[data-lang="en"]');
@@ -296,7 +304,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await actx.addInitScript(() => {
     window.__calls = [];
     window.Android = {
-      version: () => '0.12',
+      version: () => '0.13',
       updateInstall: (url) => {
         window.__calls.push(url);
         setTimeout(() => window.AndroidCb.onUpdate('progress', '50'), 50);
@@ -319,7 +327,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   ok((await ap.evaluate(() => window.__calls))[0].endsWith('/v1.0/braindamage.apk'), 'stažení přes most aplikace, průběh v liště');
   ok(await ap.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0), 'v aplikaci se service worker neregistruje');
   ok(await ap.isHidden('#install') && await ap.isHidden('#iosHint'), 'v aplikaci se nenabízí instalace z prohlížeče');
-  ok(await ap.textContent('#ver') === 'Verze 0.12', 'verze v O aplikaci');
+  ok(await ap.textContent('#ver') === 'Verze 0.13', 'verze v O aplikaci');
   ok(await ap.evaluate(() => window.onAndroidBack()) === false, 'zpět v menu aplikaci zavře');
   await ap.click('#numPlay');
   await ap.waitForSelector('#board button.tile');

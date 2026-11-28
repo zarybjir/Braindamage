@@ -95,6 +95,17 @@ viz Zadání dne.
    sama najde, co z nich jde složit nejdelšího. Aby zadání nevyšlo chudé, losuje se znovu, dokud
    z písmen nejde složit běžné slovo požadované délky (viz níže).
 
+### Volná hra: výběr písmen hráčem
+
+Ve volné hře si hráč písmena volí sám: tlačítka **Souhláska** a **Samohláska**, každé klepnutí
+přidá náhodné písmeno daného druhu (podle četnosti, nejvýš 2 stejná – `pickLetter`). Nejméně
+`PICK_MIN` (2) souhlásky a 2 samohlásky – tlačítko druhu, který by minimum znemožnil, se vypne
+(`canPick`). Čas začne běžet až po posledním písmeni. Obtížnost určuje počet písmen (7 / 8 / 10).
+Výběr písmen připomíná televizní formát, ze kterého zadání vychází; zadavatel ho výslovně chtěl
+– počty (minimum 2 a 2, 7/8/10 písmen) jsou vlastní, neměň je na formát pořadu.
+Slovo dne, úrovně a zápas dvou hráčů mají písmena losovaná generátorem (`letters`), protože
+všichni musí mít stejná písmena.
+
 ### Zadávání
 
 Písmena jsou dlaždice dole, nad nimi řádek skládaného slova. Klepnutí na dlaždici ji přidá na

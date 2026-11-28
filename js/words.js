@@ -141,3 +141,25 @@ export class WordGame {
     return this.found.reduce((b, f) => (!b || f.w.length > b.w.length ? f : b), null);
   }
 }
+
+// ---------- výběr písmen hráčem (volná hra) ----------
+// Hráč volí souhlásku nebo samohlásku, písmeno daného druhu je náhodné podle četnosti.
+export const isVowel = (lang, c) => VOWELS[lang].includes(c);
+
+// smí se teď vybrat samohláska (vowel = true) / souhláska? Zbylá místa musí stačit na to, aby
+// od každého druhu bylo aspoň min písmen.
+export function canPick(n, picked, vowel, lang, min) {
+  const left = n - picked.length - 1;
+  if (left < 0) return false;
+  const nv = picked.filter((c) => isVowel(lang, c)).length + (vowel ? 1 : 0);
+  const nc = picked.length + 1 - nv;
+  return Math.max(0, min - nv) + Math.max(0, min - nc) <= left;
+}
+
+// náhodné písmeno daného druhu; nejvýš 2 stejná ve výběru
+export function pickLetter(lang, vowel, picked, r) {
+  for (;;) {
+    const c = letter(lang, r, vowel);
+    if (picked.filter((x) => x === c).length < 2) return c;
+  }
+}

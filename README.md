@@ -18,7 +18,9 @@ Webová verze i aplikace jsou stejná hra; hrát spolu ve hře dvou hráčů mů
   obtížnost (Lehká, Střední, Těžká, Expert – počet čísel, složitost řešení a limit), velikost čísel
   (malá 1–10, střední do 25, velká do 80) a povolené operace (aspoň + nebo × zapnuté). Volby
   se pamatují.
-- **Slova** – z náhodných písmen složte co nejdelší slovo; aplikace zná nejdelší možná slova. Kolo trvá do vypršení limitu nebo do
+- **Slova** – z náhodných písmen složte co nejdelší slovo; aplikace zná nejdelší možná slova.
+  Ve volné hře se písmena volí tlačítky Souhláska / Samohláska (písmeno je náhodné, aspoň
+  2 souhlásky a 2 samohlásky), obtížnost určuje počet písmen. Kolo trvá do vypršení limitu nebo do
   tlačítka Hotovo, odeslat lze libovolně mnoho slov, počítá se nejdelší. Uznávají se základní
   tvary slov (1. pád jednotného čísla, infinitiv), bez vlastních jmen. Tři obtížnosti:
   7, 8 a 10 písmen.
