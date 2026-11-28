@@ -7,9 +7,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROG, PROG_STAGE, NUM_SIZES, RARE } from '../js/data.js';
+import { PROG, PROG_STAGE, NUM_SIZES, RARE, LETTER_FREQ, RULE_EVERY } from '../js/data.js';
 import { generate, opsValid } from '../js/gen.js';
-import { letters, best } from '../js/words.js';
+import { letters, best, canBuild } from '../js/words.js';
 import { rng, hashStr } from '../js/util.js';
 
 const [fcs, fen] = process.argv.slice(2);
@@ -72,6 +72,55 @@ for (let i = 0; i < PROG.length * PROG_STAGE; i++) {
     levels.push(lv);
   }
   if (i % 20 === 19) console.log(`úrovně ${i - 18}–${i + 1} hotovo`);
+}
+
+// ---------- úrovně s pravidlem (každá RULE_EVERY-tá) ----------
+// Přidávají se až po vygenerování všech úrovní, takže ostatní úrovně zůstanou stejné.
+// Čísla: fast (poloviční limit), noUndo (bez Zpět/Znovu), noAdd (bez sčítání – nové zadání).
+// Slova: letter (slovo musí obsahovat písmeno ch; L a goal jen ze slov s ním), fast.
+const NUM_RULES = ['fast', 'noUndo', 'noAdd'], WORD_RULES = ['letter', 'fast', 'letter'];
+for (let i = RULE_EVERY - 1, q = 0; i < levels.length; i += RULE_EVERY, q++) {
+  const st = PROG[Math.floor(i / PROG_STAGE)];
+  const lv = levels[i];
+  if (lv.t === 'num') {
+    let rule = NUM_RULES[Math.floor(q / 2) % NUM_RULES.length];
+    if (rule === 'noAdd' && !st.num[2].includes('*')) rule = 'noUndo'; // bez násobení by bez + nešlo
+    lv.rule = rule;
+    if (rule === 'fast') lv.limit = Math.round(lv.limit / 2);
+    if (rule === 'noAdd') {
+      const [n, size, ops, rank, limit] = st.num;
+      const sz = NUM_SIZES[size];
+      const o = ops.replace('+', '');
+      const g = generate({ n, rank, limit, target: sz.target, small: sz.small, big: sz.big, bigN: Math.min(sz.bigN, n - 2), ops: o }, rng(hashStr(`rule|${i}`)));
+      Object.assign(lv, { nums: g.nums, target: g.target, ops: o, solution: g.solution.map((s) => [s.a, s.op, s.b, s.r]) });
+    }
+  } else {
+    const rule = WORD_RULES[Math.floor(q / 2) % WORD_RULES.length];
+    lv.rule = rule;
+    if (rule === 'fast') lv.limit = Math.round(lv.limit / 2);
+    if (rule === 'letter') {
+      const [, goal, top, , , rare] = st.word;
+      for (const lang of ['cs', 'en']) {
+        const { all, ranked } = LANG[lang];
+        const skip = rare ? '' : RARE[lang];
+        const pool = ranked.slice(0, top).filter((w) => ![...w].some((ch) => skip.includes(ch)));
+        const ls = [...lv[lang].letters];
+        // vzácnější písmena napřed; vezme se první, se kterým jde složit dost dlouhé běžné slovo
+        const chars = [...new Set(ls)].sort((a, b) => LETTER_FREQ[lang][a] - LETTER_FREQ[lang][b]);
+        let pickd = null;
+        for (const ch of chars) {
+          const g = pool.filter((w) => w.includes(ch) && canBuild(w, ls));
+          const L = Math.max(0, ...g.map((w) => w.length));
+          const c = { ch, L, goal: g.filter((w) => w.length === L).slice(0, 5) };
+          if (!pickd || L > pickd.L) pickd = c;
+          if (L >= Math.max(4, goal[0] - 1)) { pickd = c; break; }
+        }
+        const full = [...all].filter((w) => w.includes(pickd.ch) && w.length >= pickd.L && canBuild(w, ls));
+        const bl = Math.max(...full.map((w) => w.length));
+        lv[lang] = { ...lv[lang], ch: pickd.ch, L: pickd.L, goal: pickd.goal, best: full.filter((w) => w.length === bl).slice(0, 5) };
+      }
+    }
+  }
 }
 
 const out = `// Vygenerováno nástrojem tools/levels.js – ručně neupravovat.\n`

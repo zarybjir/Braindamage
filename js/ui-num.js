@@ -154,7 +154,8 @@ function render() {
     b.disabled = !game.ops.includes(b.dataset.op);
     b.classList.toggle('sel', b.dataset.op === op);
   }
-  $('undo').disabled = $('reset').disabled = !game.steps.length || game.status !== 'play';
+  // pravidlo úrovně „bez kroku zpět“: Zpět a Znovu nejdou
+  $('undo').disabled = $('reset').disabled = !game.steps.length || game.status !== 'play' || !!mode?.noUndo;
   $('hint').hidden = !hintsOn() && !mode?.skip;
   $('hint').textContent = t(mode?.skip ? 'skip' : 'hint');
   $('hint').disabled = game.status !== 'play';
@@ -213,7 +214,7 @@ function tapOp(o) {
   render();
 }
 
-function undo() { if (game?.undo()) { sel = op = null; render(); } }
+function undo() { if (!mode?.noUndo && game?.undo()) { sel = op = null; render(); } }
 
 // nápověda: další krok řešení z aktuálního stavu; první číslo a operace se rovnou vyberou
 function hint() {
@@ -228,7 +229,7 @@ function hint() {
   render();
   flashText(t('hintStep', stepText(s)), $('msg'), 6000);
 }
-function reset() { if (game?.reset()) { sel = op = null; render(); } }
+function reset() { if (!mode?.noUndo && game?.reset()) { sel = op = null; render(); } }
 
 export function leaveNum() {
   stopTimer();

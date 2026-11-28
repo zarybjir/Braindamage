@@ -175,6 +175,12 @@ function removeAt(pos) { if (playing() && game.remove(pos)) render(); }
 
 function send() {
   if (!playing()) return;
+  // pravidlo úrovně: slovo musí obsahovat písmeno mode.must
+  if (mode?.must && game.word.length && !game.text().includes(mode.must)) {
+    shake($('wword'));
+    sfx('bad');
+    return flashText(t('errMust', mode.must.toUpperCase()), $('wmsg'));
+  }
   const r = game.submit(dict.all, now());
   if (r.reason === 'over') return finish();
   render();

@@ -311,9 +311,11 @@ section('postup');
     LEVELS.forEach((l, i) => {
       if (l.t !== 'word') return;
       const w = l[lang], ls = [...w.letters];
-      const again = best(ls, DICT[lang].all, 1);
+      // u pravidla „s písmenem“ se počítají jen slova s písmenem ch
+      const dictL = w.ch ? new Set([...DICT[lang].all].filter((x) => x.includes(w.ch))) : DICT[lang].all;
+      const again = best(ls, dictL, 1);
       const st = PROG[Math.floor(i / PROG_STAGE)].word;
-      if (ls.length !== st[0] || w.L < st[1][0] || [...w.best, ...w.goal].some((x) => !DICT[lang].all.has(x) || !canBuild(x, ls))
+      if (ls.length !== st[0] || w.L < st[1][0] - (w.ch ? 1 : 0) || [...w.best, ...w.goal].some((x) => !dictL.has(x) || !canBuild(x, ls))
         || w.goal.some((x) => x.length !== w.L) || w.best[0].length < w.L || again[0].length !== w.best[0].length) bad.push(i + 1);
     });
     eq(bad, [], `Slova ${lang}: písmena, nejlepší slova a nejdelší délka sedí se slovníkem`);
@@ -321,9 +323,22 @@ section('postup');
   // obtížnost roste: průměrná délka nejdelšího slova a počet čísel po etapách neklesá
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   const byStage = (f) => PROG.map((_, s) => avg(LEVELS.slice(s * PROG_STAGE, (s + 1) * PROG_STAGE).filter(f.t).map(f.v)));
-  const Ls = byStage({ t: (l) => l.t === 'word', v: (l) => l.cs.L });
+  const Ls = byStage({ t: (l) => l.t === 'word' && !l.rule, v: (l) => l.cs.L }); // bez úrovní s pravidlem
   const ns = byStage({ t: (l) => l.t === 'num', v: (l) => l.nums.length });
   ok(Ls.every((x, i) => !i || x >= Ls[i - 1]) && ns.every((x, i) => !i || x >= ns[i - 1]), `obtížnost po etapách roste (L ${Ls.map((x) => x.toFixed(1))})`);
+
+  // pravidla: každá RULE_EVERY-tá úroveň, ostatní bez pravidla
+  const { RULE_EVERY } = await import('../js/data.js');
+  eq(LEVELS.map((l, i) => !!l.rule === ((i + 1) % RULE_EVERY === 0)).every(Boolean), true, 'pravidlo má každá 5. úroveň a jen ta');
+  const ruleBad = LEVELS.map((l, i) => [l, i]).filter(([l, i]) => {
+    const st = PROG[Math.floor(i / PROG_STAGE)];
+    if (l.rule === 'fast') return l.limit !== Math.round((l.t === 'num' ? st.num[4] : st.word[4]) / 2);
+    if (l.rule === 'noAdd') return l.ops.includes('+') || l.solution.some(([, op]) => op === '+');
+    if (l.rule === 'letter') return ['cs', 'en'].some((g) => !l[g].ch || !l[g].goal.every((x) => x.includes(l[g].ch)));
+    return !['noUndo', undefined].includes(l.rule);
+  }).map(([, i]) => i + 1);
+  eq(ruleBad, [], 'pravidla: poloviční limit, bez sčítání v zadání i řešení, slova s povinným písmenem');
+  eq([...new Set(LEVELS.map((l) => l.rule).filter(Boolean))].sort(), ['fast', 'letter', 'noAdd', 'noUndo'], 'všechny druhy pravidel jsou v úrovních');
 
   // hvězdy
   eq([P.numStars({ ok: true, t: 17000 }, 60), P.numStars({ ok: true, t: 30000 }, 60), P.numStars({ ok: true, t: 59000 }, 60), P.numStars({ ok: false, t: 0 }, 60)],

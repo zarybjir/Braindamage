@@ -67,6 +67,7 @@ export const PROG = [
 ];
 export const PROG_STAGE = 20;   // úrovní v etapě
 export const CHAPTER = 10;      // úrovní v kapitole
+export const RULE_EVERY = 5;    // každá 5. úroveň má pravidlo navíc (viz tools/levels.js)
 export const CHAPTER_NEED = 18; // hvězd z 30 v kapitole potřeba k odemčení další kapitoly
 // hvězdy u Čísel: 3 ★ do limitu × 30 %, 2 ★ do limitu × 60 %, 1 ★ vyřešeno
 export const NUM_STARS = [30, 60];

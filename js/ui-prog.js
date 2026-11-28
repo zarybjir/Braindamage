@@ -40,7 +40,7 @@ function renderGrid() {
       b.disabled = !open;
       b.dataset.i = i;
       b.setAttribute('aria-label', t('level', i + 1));
-      b.innerHTML = `<b>${i + 1}</b><small>${LEVELS[i].t === 'num' ? '123' : 'ABC'}</small><span>${starText(prog.stars[i] || 0)}</span>`;
+      b.innerHTML = `<b>${i + 1}</b><small>${LEVELS[i].t === 'num' ? '123' : 'ABC'}${LEVELS[i].rule ? ' ⚑' : ''}</small><span>${starText(prog.stars[i] || 0)}</span>`;
       grid.append(b);
     }
     box.append(head, grid);
@@ -55,6 +55,9 @@ export function showLevels() {
   document.querySelector(`#levelGrid [data-i="${nextLevel(prog.stars)}"]`)?.scrollIntoView({ block: 'center' });
 }
 
+// popisek pravidla úrovně do záhlaví („ · bez sčítání“)
+const ruleText = (lv, w) => (lv.rule ? ` · ${t('rule_' + lv.rule, (w?.ch || '').toUpperCase())}` : '');
+
 // ---------- hraní úrovně ----------
 export async function playLevel(i) {
   const lv = LEVELS[i];
@@ -62,12 +65,13 @@ export async function playLevel(i) {
   if (lv.t === 'num') {
     const puzzle = { nums: lv.nums, target: lv.target, ops: lv.ops, limit: lv.limit,
       solution: lv.solution.map(([a, op, b, r]) => ({ a, op, b, r })) };
-    return playNum(puzzle, t('level', i + 1), opts);
+    return playNum(puzzle, t('level', i + 1) + ruleText(lv), { ...opts, noUndo: lv.rule === 'noUndo' });
   }
   const w = lv[lang()];
   let dict;
   try { dict = await loadDict(lang()); } catch { return showLevels(); }
-  playWord({ letters: [...w.letters], limit: lv.limit }, dict, `${t('level', i + 1)} · ${t('maxLen', w.L)}`, { ...opts, target: w.L, goal: w.goal[0] });
+  playWord({ letters: [...w.letters], limit: lv.limit }, dict, `${t('level', i + 1)} · ${t('maxLen', w.L)}${ruleText(lv, w)}`,
+    { ...opts, target: w.L, goal: w.goal[0], must: lv.rule === 'letter' ? w.ch : '' });
 }
 
 function done(i, r) {

@@ -397,6 +397,49 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await cctx.close();
 }
 
+// ---------- úrovně s pravidlem: povinné písmeno (10), bez kroku zpět (15) ----------
+{
+  const uctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });
+  // odemčeno do úrovně 15
+  await uctx.addInitScript(() => localStorage.setItem('bd-progress', JSON.stringify({ stars: Object.fromEntries([...Array(14)].map((_, i) => [i, 3])) })));
+  const up = await uctx.newPage();
+  up.on('pageerror', (e) => errors.push(`pravidla: ${e}`));
+  await up.goto(url);
+  await up.click('#progAll');
+  const lv10 = LEVELS[9].cs;
+  ok(LEVELS[9].rule === 'letter' && (await up.textContent('#levelGrid [data-i="9"] small')).includes('⚑'), 'úroveň 10 má pravidlo a značku v mřížce');
+  await up.click('#levelGrid [data-i="9"]');
+  await up.waitForSelector('#wtiles button.tile');
+  ok((await up.textContent('#wlvl')).endsWith(`s písmenem ${lv10.ch.toUpperCase()}`), `záhlaví s pravidlem (${await up.textContent('#wlvl')})`);
+  const all = fs.readFileSync(path.join(root, 'dict', 'cs.txt'), 'utf8').split('\n').filter(Boolean);
+  const without = best([...lv10.letters], new Set(all.filter((w) => !w.includes(lv10.ch))))[0];
+  const typeWord = async (word) => {
+    for (const ch of word) {
+      const tiles = await up.$$eval('#wtiles button.tile', (bs) => bs.map((x) => [x.textContent, x.disabled]));
+      await up.click(`#wtiles button.tile >> nth=${tiles.findIndex(([c, d]) => c === ch && !d)}`);
+    }
+    await up.click('#wsend');
+  };
+  if (without) {
+    await typeWord(without);
+    ok(await up.textContent('#wmsg') === `Slovo musí obsahovat písmeno ${lv10.ch.toUpperCase()}`, `slovo bez povinného písmene se odmítne (${without})`);
+    await up.click('#wclear');
+  }
+  await typeWord(lv10.goal[0]);
+  await up.waitForSelector('#result:not([hidden])');
+  ok(await up.textContent('#resText') === '★★★', 'slovo s písmenem a délkou cíle = 3 hvězdy');
+  await up.click('#toMenu');
+  // úroveň 15: bez kroku zpět
+  ok(LEVELS[14].rule === 'noUndo', 'úroveň 15 je bez kroku zpět');
+  await up.click('#levelGrid [data-i="14"]');
+  await up.waitForSelector('#board button.tile');
+  await up.click('#tiles button.tile >> nth=0');
+  await up.click('#ops [data-op="+"]');
+  await up.click('#tiles button.tile >> nth=1');
+  ok(await up.isDisabled('#undo') && await up.isDisabled('#reset'), 'Zpět a Znovu jsou vypnuté');
+  await uctx.close();
+}
+
 // ---------- postup: první dvě úrovně, hvězdy, odemčení, uložení ----------
 {
   const pctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });
