@@ -24,3 +24,6 @@ export const saveProgress = (p) => save('bd-progress', p);
 // zadání dne: { days: { 'RRRR-MM-DD': { num | word-cs | word-en: pokus } } } (viz daily.js)
 export const loadDaily = () => load('bd-daily', { days: {} });
 export const saveDaily = (d) => save('bd-daily', d);
+// statistiky: { num: {…}, word: {…}, rapid: { num, word } } (viz stats.js)
+export const loadStats = () => load('bd-stats', { num: {}, word: {}, rapid: { num: 0, word: 0 } });
+export const saveStats = (s) => save('bd-stats', s);

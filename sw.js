@@ -8,6 +8,7 @@ const FILES = [
   './js/solver.js', './js/store.js', './js/ui.js', './js/ui-num.js', './js/ui-word.js', './js/util.js',
   './js/worker.js', './js/words.js', './js/dict.js', './js/match.js', './js/net.js', './js/ui-match.js',
   './js/update.js', './js/levels.js', './js/progress.js', './js/ui-prog.js', './js/daily.js', './js/ui-daily.js',
+  './js/ui-rapid.js', './js/events.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
 ];
 

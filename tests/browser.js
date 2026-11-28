@@ -301,6 +301,49 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await dctx.close();
 }
 
+// ---------- rychlá hra: vyřešit, přeskočit, konec po 3 minutách ----------
+{
+  const rctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });
+  const rp = await rctx.newPage();
+  rp.on('pageerror', (e) => errors.push(`rychlá: ${e}`));
+  await rp.clock.install();
+  await rp.goto(url);
+  const solveNow = async () => {
+    await rp.waitForSelector('#board button.tile');
+    const target = +(await rp.textContent('#target'));
+    const nums = await rp.$$eval('#tiles button.tile', (bs) => bs.map((b) => +b.textContent));
+    for (const st of solve(nums, target, '+-*/')) {
+      const vals = await rp.$$eval('#board button.tile', (bs) => bs.map((x) => [+x.textContent, x.classList.contains('sel')]));
+      const ia = vals.findIndex(([v]) => v === st.a);
+      const ib = vals.findIndex(([v], k) => v === st.b && k !== ia);
+      if (!vals[ia][1]) await rp.click(`#board button.tile >> nth=${ia}`);
+      await rp.click(`#ops [data-op="${st.op}"]`);
+      await rp.click(`#board button.tile >> nth=${ib}`);
+    }
+  };
+  await rp.click('#numRapid');
+  await solveNow();
+  await rp.waitForFunction(() => document.getElementById('lvl').textContent === 'Rychlá hra · 1');
+  ok(await rp.textContent('#hint') === 'Přeskočit', 'rychlá hra: vyřešeno 1, tlačítko Přeskočit');
+  await rp.waitForSelector('#board button.tile');
+  const before = await rp.textContent('#target');
+  await rp.click('#hint');
+  await rp.waitForFunction((b) => document.getElementById('target').textContent !== b && document.getElementById('target').textContent !== '…', before);
+  ok(await rp.textContent('#lvl') === 'Rychlá hra · 1', 'přeskočení bod nedá, jde se na další zadání');
+  await rp.clock.runFor(181000);
+  await rp.waitForSelector('#result:not([hidden])');
+  ok(await rp.textContent('#resText') === 'Vyřešeno: 1' && (await rp.textContent('#resSub')).includes('nejlepší: 1'), 'konec po 3 minutách, skóre a nejlepší');
+  // Slova: Hotovo přeskočí na další písmena
+  await rp.click('#toMenu');
+  await rp.click('#wRapid');
+  await rp.waitForSelector('#wtiles button.tile', { timeout: 10000 });
+  const l1 = await rp.$$eval('#wtiles button.tile', (bs) => bs.map((b) => b.textContent).join(''));
+  await rp.click('#wdone');
+  await rp.waitForFunction((a) => [...document.querySelectorAll('#wtiles button.tile')].map((b) => b.textContent).join('') !== a, l1);
+  ok(await rp.textContent('#wlvl') === 'Rychlá hra · 0' && await rp.isHidden('#whint'), 'rychlá hra Slov: přeskočení, bez nápovědy');
+  await rctx.close();
+}
+
 // ---------- postup: první dvě úrovně, hvězdy, odemčení, uložení ----------
 {
   const pctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });

@@ -73,6 +73,15 @@ export const NUM_STARS = [30, 60];
 // vzácná písmena, která se v prvních etapách nedávají do výplně ani do nosných slov
 export const RARE = { cs: 'ďňóťúůéqwxgf', en: 'jqxzkv' };
 
+// ---------- Rychlá hra ----------
+// za RAPID_S sekund co nejvíc zadání; k-té zadání (od 0) podle tabulky, poslední řádek se opakuje
+export const RAPID_S = 180;
+export const RAPID_NUM = [ // [obtížnost, velikost]
+  ['easy', 'small'], ['easy', 'small'], ['medium', 'small'], ['medium', 'medium'], ['medium', 'medium'],
+  ['hard', 'medium'], ['hard', 'large'], ['expert', 'large'],
+];
+export const RAPID_WORD = ['easy', 'easy', 'easy', 'medium', 'medium', 'medium', 'hard'];
+
 // ---------- Zápas dvou hráčů ----------
 // kola se střídají: sudá Čísla, lichá Slova; obtížnost zápasu se volí při založení
 export const MATCH = {

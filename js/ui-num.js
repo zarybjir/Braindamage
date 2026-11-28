@@ -152,7 +152,8 @@ function render() {
     b.classList.toggle('sel', b.dataset.op === op);
   }
   $('undo').disabled = $('reset').disabled = !game.steps.length || game.status !== 'play';
-  $('hint').hidden = !hintsOn();
+  $('hint').hidden = !hintsOn() && !mode?.skip;
+  $('hint').textContent = t(mode?.skip ? 'skip' : 'hint');
   $('hint').disabled = game.status !== 'play';
   tick();
 }
@@ -205,6 +206,7 @@ function undo() { if (game?.undo()) { sel = op = null; render(); } }
 
 // nápověda: další krok řešení z aktuálního stavu; první číslo a operace se rovnou vyberou
 function hint() {
+  if (mode?.skip && game?.status === 'play') return endNumRound(); // rychlá hra: přeskočit
   if (!game || game.status !== 'play' || !hintsOn()) return;
   const a = analyze(game.tiles.map((x) => x.v), game.target, game.ops);
   if (!a) return flashText(t('hintNone'), $('msg'), 4000);
