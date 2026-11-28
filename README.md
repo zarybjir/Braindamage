@@ -12,7 +12,8 @@ Adresa: https://zarybjir.github.io/Braindamage/
   jednou, mezivýsledky jsou kladná celá čísla. Čtyři obtížnosti: Lehká, Střední, Těžká, Expert.
 - **Slova** – z daných písmen složte co nejdelší slovo (připravuje se).
 
-Ovládání: klepnutí na číslo, na operaci a na druhé číslo. Výsledek zůstane vybraný pro další
+Ovládání: klepnutí na číslo, na operaci a na druhé číslo. Použitá čísla zmizí z horního řádku,
+výsledek se objeví v řádku pod nimi a zůstane vybraný pro další
 krok. Zpět vrátí poslední krok, Znovu všechny. Na počítači: klávesy 1–9 vybírají čísla podle
 pořadí, `+ - * /` operace, Backspace vrátí krok, Esc zpět do menu.
 

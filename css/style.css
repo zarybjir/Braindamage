@@ -73,7 +73,9 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .goal { display: flex; flex-direction: column; align-items: center; }
 #target { font-size: 56px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 
+.board { display: flex; flex-direction: column; gap: 10px; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.res { min-height: 82px; padding-top: 10px; border-top: 1px dashed var(--line); }
 .tile {
   height: 72px; border-radius: var(--r); border: 2px solid var(--line);
   background: var(--tile); color: var(--tile-fg);
@@ -83,6 +85,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .tile.new { background: var(--new); }
 .tile.sel { background: var(--sel); border-color: var(--sel); color: var(--sel-fg); transform: scale(1.04); }
 .tile.win { border-color: var(--good); }
+.tile.gap { border-style: dashed; background: none; opacity: .5; }
 
 .steps { list-style: none; margin: 0; padding: 0; color: var(--muted); font-variant-numeric: tabular-nums;
   display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; min-height: 24px; }
@@ -106,7 +109,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 }
 .big { font-size: 24px; font-weight: 700; margin: 0; text-align: center; }
 
-.loading #tiles, .loading .pad { opacity: .4; pointer-events: none; }
+.loading .board, .loading .pad { opacity: .4; pointer-events: none; }
 
 /* ---------- animace ---------- */
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }

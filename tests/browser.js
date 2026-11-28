@@ -45,19 +45,19 @@ await page.screenshot({ path: path.join(outDir, 'menu.png') });
 // odehraje kolo: přečte zadání, vyřeší ho řešičem a naklikne kroky
 async function play(level) {
   await page.click(`[data-level="${level}"]`);
-  await page.waitForSelector('#tiles .tile');
+  await page.waitForSelector('#board button.tile');
   const target = +(await page.textContent('#target'));
-  const nums = (await page.$$eval('#tiles .tile', (bs) => bs.map((b) => +b.textContent)));
+  const nums = (await page.$$eval('#board button.tile', (bs) => bs.map((b) => +b.textContent)));
   const ops = await page.$$eval('#ops button:not(:disabled)', (bs) => bs.map((b) => b.dataset.op).join(''));
   const steps = solve(nums, target, ops);
   ok(steps, `${level}: zadání ${nums} → ${target} má řešení`);
   for (const s of steps) {
-    const vals = await page.$$eval('#tiles .tile', (bs) => bs.map((b) => [+b.textContent, b.classList.contains('sel')]));
+    const vals = await page.$$eval('#board button.tile', (bs) => bs.map((b) => [+b.textContent, b.classList.contains('sel')]));
     const ia = vals.findIndex(([v]) => v === s.a);
     const ib = vals.findIndex(([v], i) => v === s.b && i !== ia);
-    if (!vals[ia][1]) await page.click(`#tiles .tile >> nth=${ia}`);
+    if (!vals[ia][1]) await page.click(`#board button.tile >> nth=${ia}`);
     await page.click(`#ops [data-op="${s.op}"]`);
-    await page.click(`#tiles .tile >> nth=${ib}`);
+    await page.click(`#board button.tile >> nth=${ib}`);
   }
   await page.waitForSelector('#result:not([hidden])');
   return page.textContent('#resText');
@@ -67,20 +67,37 @@ const res = await play('easy');
 ok(/^Vyřešeno za \d:\d\d$/.test(res), `výsledek kola: ${res}`);
 await page.screenshot({ path: path.join(outDir, 'result.png') });
 await page.click('#next');
-await page.waitForSelector('#tiles .tile');
+await page.waitForSelector('#board button.tile');
 await page.screenshot({ path: path.join(outDir, 'play.png') });
 
 // nepovolený tah: menší − větší
 {
-  const vals = await page.$$eval('#tiles .tile', (bs) => bs.map((b) => +b.textContent));
+  const vals = await page.$$eval('#board button.tile', (bs) => bs.map((b) => +b.textContent));
   const lo = vals.indexOf(Math.min(...vals)), hi = vals.indexOf(Math.max(...vals));
   if (vals[lo] !== vals[hi]) {
-    await page.click(`#tiles .tile >> nth=${lo}`);
+    await page.click(`#board button.tile >> nth=${lo}`);
     await page.click('#ops [data-op="-"]');
-    await page.click(`#tiles .tile >> nth=${hi}`);
+    await page.click(`#board button.tile >> nth=${hi}`);
     ok(await page.textContent('#msg') === 'Výsledek musí být kladný', 'záporný výsledek se odmítne s hlášením');
-    ok((await page.$$('#tiles .tile')).length === vals.length, 'po odmítnutí zůstanou všechna čísla');
+    ok((await page.$$('#board button.tile')).length === vals.length, 'po odmítnutí zůstanou všechna čísla');
   }
+}
+
+// rozložení: použitá čísla zmizí z horního řádku, výsledek je ve spodním řádku
+{
+  const n = (await page.$$('#tiles button.tile')).length;
+  const [a, b] = await page.$$eval('#tiles button.tile', (bs) => bs.slice(0, 2).map((x) => +x.textContent));
+  await page.click('#tiles button.tile >> nth=0');
+  await page.click('#ops [data-op="+"]');
+  await page.click('#tiles button.tile >> nth=1');
+  ok((await page.$$('#tiles button.tile')).length === n - 2 && (await page.$$('#tiles .gap')).length === 2,
+    'použitá čísla zmizí, jejich místa zůstanou prázdná');
+  const res = await page.$$eval('#res button.tile', (bs) => bs.map((x) => [+x.textContent, x.classList.contains('sel')]));
+  ok(res.length === 1 && res[0][0] === a + b && res[0][1], 'výsledek je ve spodním řádku a je vybraný');
+  await page.screenshot({ path: path.join(outDir, 'step.png') });
+  await page.click('#undo');
+  ok((await page.$$('#tiles button.tile')).length === n && (await page.$$('#res button.tile')).length === 0,
+    'zpět vrátí čísla do horního řádku');
 }
 
 await page.click('#back');
@@ -110,7 +127,7 @@ await page.screenshot({ path: path.join(outDir, 'expert-en.png') });
   await page.reload();
   ok(await page.textContent('[data-level="easy"]') === 'Easy', 'menu se načte offline');
   await page.click('[data-level="easy"]');
-  await page.waitForSelector('#tiles .tile', { timeout: 5000 });
+  await page.waitForSelector('#board button.tile', { timeout: 5000 });
   ok(true, 'zadání vznikne offline (worker z cache)');
   await page.click('#back');
   await ctx.setOffline(false);
@@ -129,7 +146,7 @@ await page.screenshot({ path: path.join(outDir, 'expert-en.png') });
 // vypršení času: zrychlené hodiny, ukáže se řešení
 await page.clock.install();
 await page.click('[data-level="easy"]');
-await page.waitForSelector('#tiles .tile');
+await page.waitForSelector('#board button.tile');
 await page.clock.runFor(61000);
 await page.waitForSelector('#result:not([hidden])');
 ok(await page.textContent('#resText') === 'Time is up', 'vypršení času');

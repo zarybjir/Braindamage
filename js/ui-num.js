@@ -6,7 +6,7 @@ import { fmtTime } from './util.js';
 import { $, show, flash, shake } from './ui.js';
 
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-let game = null, levelKey = null, ops = '', sel = null, op = null, last = null, timer = 0, req = 0;
+let game = null, levelKey = null, ops = '', sel = null, op = null, timer = 0, req = 0;
 
 const now = () => performance.now();
 const stepText = (s) => `${s.a} ${OP_SIGN[s.op]} ${s.b} = ${s.r}`;
@@ -25,6 +25,7 @@ export function startNum(key, useOps = NUM_LEVELS[key].ops) {
   $('target').textContent = '…';
   $('time').textContent = '';
   $('tiles').replaceChildren();
+  $('res').replaceChildren();
   $('steps').replaceChildren();
   $('msg').textContent = t('loading');
   const seed = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -36,7 +37,7 @@ worker.onmessage = ({ data }) => {
   if (data.err) { $('msg').textContent = data.err; return; }
   game = new Game(data.g, now());
   game.solution = data.g.solution;
-  sel = op = last = null;
+  sel = op = null;
   $('play').classList.remove('loading');
   $('msg').textContent = '';
   $('target').textContent = game.target;
@@ -56,16 +57,31 @@ function tick() {
 }
 
 // ---------- vykreslení ----------
+// Horní řádek: zadaná čísla na pevných místech, místo použitého zůstane prázdné.
+// Spodní řádek: mezivýsledky v pořadí vzniku.
+const isStart = (tl) => tl.id < game.start0.length;
+const results = () => game.tiles.filter((tl) => !isStart(tl)).sort((a, b) => a.id - b.id);
+// pořadí, v jakém jsou dlaždice vidět (pro klávesy 1–9)
+const visible = () => [...game.start0.filter((s) => game.tiles.some((tl) => tl.id === s.id)), ...results()];
+
+function tileBtn(tl) {
+  const b = document.createElement('button');
+  b.className = 'tile' + (isStart(tl) ? '' : ' new') + (tl.id === sel ? ' sel' : '')
+    + (game.status === 'won' ? ' win' : '');
+  b.dataset.id = tl.id;
+  b.textContent = tl.v;
+  return b;
+}
+
 function render() {
-  const box = $('tiles');
-  box.replaceChildren(...game.tiles.map((tl) => {
-    const b = document.createElement('button');
-    b.className = 'tile' + (tl.id === sel ? ' sel' : '') + (tl.id === last ? ' new' : '')
-      + (game.status === 'won' ? ' win' : '');
-    b.dataset.id = tl.id;
-    b.textContent = tl.v;
-    return b;
+  const has = new Set(game.tiles.map((tl) => tl.id));
+  $('tiles').replaceChildren(...game.start0.map((s) => {
+    if (has.has(s.id)) return tileBtn(s);
+    const gap = document.createElement('span');
+    gap.className = 'tile gap';
+    return gap;
   }));
+  $('res').replaceChildren(...results().map(tileBtn));
   fill($('steps'), game.steps);
   for (const b of $('ops').children) {
     b.disabled = !ops.includes(b.dataset.op);
@@ -100,10 +116,10 @@ function tapTile(id) {
       if (r.reason === 'over') return finish();
       op = null;
       render(); // dlaždice vznikají znovu, třese se až nová
-      shake($('tiles').querySelector(`[data-id="${id}"]`));
+      shake($('board').querySelector(`[data-id="${id}"]`));
       return flash(r.reason === 'div' ? 'errDiv' : r.reason === 'zero' ? 'errZero' : 'errNeg');
     }
-    sel = last = r.tile.id; // výsledek zůstane vybraný pro další krok
+    sel = r.tile.id; // výsledek zůstane vybraný pro další krok
     op = null;
     if (game.status === 'won') { sel = null; render(); return finish(); }
   }
@@ -117,14 +133,14 @@ function tapOp(o) {
   render();
 }
 
-function undo() { if (game?.undo()) { sel = op = last = null; render(); } }
-function reset() { if (game?.reset()) { sel = op = last = null; render(); } }
+function undo() { if (game?.undo()) { sel = op = null; render(); } }
+function reset() { if (game?.reset()) { sel = op = null; render(); } }
 
 export function leaveNum() { stopTimer(); game = null; req++; show('menu'); }
 
 export function initNum() {
-  $('tiles').addEventListener('click', (e) => {
-    const b = e.target.closest('.tile');
+  $('board').addEventListener('click', (e) => {
+    const b = e.target.closest('button.tile');
     if (b) tapTile(+b.dataset.id);
   });
   $('ops').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tapOp(b.dataset.op); });
@@ -140,7 +156,7 @@ export function initNum() {
     if (!$('result').hidden) { if (e.key === 'Enter') startNum(levelKey, ops); return; }
     const k = { x: '*', X: '*', ':': '/' }[e.key] ?? e.key;
     if (/^[1-9]$/.test(k)) {
-      const tl = game.tiles[+k - 1];
+      const tl = visible()[+k - 1];
       if (tl) tapTile(tl.id);
     } else if ('+-*/'.includes(k)) { tapOp(k); }
     else if (e.key === 'Backspace') { undo(); }

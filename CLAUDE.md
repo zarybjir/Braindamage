@@ -33,6 +33,10 @@ a volba jazyka. Obě hry sdílejí vzhled, stopky, výsledkovou obrazovku, stati
 do jedné s výsledkem. Opakuje, dokud nezbude jedna dlaždice. Tím odpadá psaní výrazu a závorek
 a ovládání vyhovuje palci na telefonu.
 
+- **Dva řádky:** nahoře zadaná čísla na pevných místech – použité číslo zmizí a jeho místo
+  zůstane prázdné (čísla pod prstem neposkakují). Pod nimi řádek mezivýsledků v pořadí vzniku;
+  nový výsledek zůstane vybraný pro další krok. Klávesy 1–9 počítají viditelné dlaždice zleva,
+  nejdřív horní řádek.
 - Pod dlaždicemi je seznam provedených kroků (`7 × 8 = 56`).
 - **Zpět** vrátí poslední krok, **Znovu** vrátí všechny. Čas běží dál.
 - Shoda poslední dlaždice s cílem ukončí kolo okamžitě, bez potvrzování.
