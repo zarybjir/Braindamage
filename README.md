@@ -9,7 +9,10 @@ Adresa: https://zarybjir.github.io/Braindamage/
 - iPhone (Safari): Sdílet → Přidat na plochu.
 
 - **Čísla** – z daných čísel složte pomocí + − × ÷ cílové číslo. Každé číslo lze použít
-  nejvýš jednou, všechna použít není nutné. Mezivýsledky jsou kladná celá čísla. Čtyři obtížnosti: Lehká, Střední, Těžká, Expert.
+  nejvýš jednou, všechna použít není nutné. Mezivýsledky jsou kladná celá čísla. V menu se volí
+  obtížnost (Lehká, Střední, Těžká, Expert – počet čísel, složitost řešení a limit), velikost čísel
+  (malá 1–10, střední do 25, velká do 80) a povolené operace (aspoň + nebo × zapnuté). Volby
+  se pamatují.
 - **Slova** – z daných písmen složte co nejdelší slovo. Kolo trvá do vypršení limitu nebo do
   tlačítka Hotovo, odeslat lze libovolně mnoho slov, počítá se nejdelší. Uznávají se základní
   tvary slov (1. pád jednotného čísla, infinitiv), bez vlastních jmen. Tři obtížnosti:

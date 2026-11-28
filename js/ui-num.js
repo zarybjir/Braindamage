@@ -1,49 +1,70 @@
 // ---------- herní obrazovka Čísla ----------
 import { Game } from './game.js';
-import { NUM_LEVELS, OP_SIGN } from './data.js';
+import { OP_SIGN, OPS } from './data.js';
+import { opsValid } from './gen.js';
 import { t } from './i18n.js';
 import { fmtTime } from './util.js';
-import { $, show, flash, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
+import { saveSet } from './store.js';
+import { $, set, show, flash, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
 
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-let game = null, levelKey = null, ops = '', sel = null, op = null, timer = 0, req = 0;
+let game = null, sel = null, op = null, timer = 0, req = 0, seq = 0;
+let ahead = null; // předpočítané další zadání { key, id, g }
 
 const now = () => performance.now();
 const stepText = (s) => `${s.a} ${OP_SIGN[s.op]} ${s.b} = ${s.r}`;
 const fill = (ol, steps) => { ol.replaceChildren(...steps.map((s) => Object.assign(document.createElement('li'), { textContent: stepText(s) }))); };
 
+// aktuální volby z menu (uložené v nastavení)
+const cfg = () => ({ level: set.numLevel, size: set.numSize, ops: set.ops });
+const cfgKey = (c) => `${c.level}|${c.size}|${c.ops}`;
+const ask = (c) => {
+  worker.postMessage({ id: ++seq, ...c, seed: crypto.getRandomValues(new Uint32Array(1))[0] });
+  return seq;
+};
+// zatímco se hraje, worker připraví další zadání se stejnými volbami
+const prefetch = () => { const c = cfg(); ahead = { key: cfgKey(c), id: ask(c), g: null }; };
+
 // ---------- start kola ----------
-export function startNum(key, useOps = NUM_LEVELS[key].ops) {
-  levelKey = key;
-  ops = useOps;
+export function startNum() {
+  const c = cfg();
   game = null;
   stopTimer();
   show('play');
   hideResult();
   $('play').classList.add('loading');
-  $('lvl').textContent = t(key);
+  $('lvl').textContent = `${t(c.level)} · ${t('size_' + c.size)}`;
   $('target').textContent = '…';
   $('time').textContent = '';
   $('tiles').replaceChildren();
   $('res').replaceChildren();
   $('steps').replaceChildren();
   $('msg').textContent = t('loading');
-  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-  worker.postMessage({ id: ++req, level: key, ops, seed });
+  const pre = ahead?.key === cfgKey(c) ? ahead : null;
+  ahead = null;
+  if (pre?.g) return begin(pre.g);
+  req = pre ? pre.id : ask(c); // předpočítané zadání se ještě počítá – počkat na ně
 }
 
 worker.onmessage = ({ data }) => {
+  if (ahead && data.id === ahead.id) { if (!data.err) ahead.g = data.g; else ahead = null; return; }
   if (data.id !== req) return; // starší požadavek
   if (data.err) { $('msg').textContent = data.err; return; }
-  game = new Game(data.g, now());
-  game.solution = data.g.solution;
+  begin(data.g);
+};
+
+function begin(g) {
+  req = 0;
+  game = new Game(g, now());
+  game.solution = g.solution;
   sel = op = null;
   $('play').classList.remove('loading');
   $('msg').textContent = '';
   $('target').textContent = game.target;
   render();
   timer = setInterval(tick, 200);
-};
+  prefetch();
+}
 
 function stopTimer() { clearInterval(timer); timer = 0; }
 
@@ -81,7 +102,7 @@ function render() {
   $('res').replaceChildren(...results().map(tileBtn));
   fill($('steps'), game.steps);
   for (const b of $('ops').children) {
-    b.disabled = !ops.includes(b.dataset.op);
+    b.disabled = !game.ops.includes(b.dataset.op);
     b.classList.toggle('sel', b.dataset.op === op);
   }
   $('undo').disabled = $('reset').disabled = !game.steps.length || game.status !== 'play';
@@ -95,7 +116,7 @@ function finish() {
   showResult({
     text: won ? t('solved', fmtTime(game.elapsed(now()))) : t('timeout'),
     lists: won ? [] : [{ label: t('solution'), items: game.solution.map(stepText) }],
-    next: () => startNum(levelKey, ops),
+    next: () => startNum(),
     menu: leaveNum,
   });
 }
@@ -125,7 +146,7 @@ function tapTile(id) {
 }
 
 function tapOp(o) {
-  if (!game || game.status !== 'play' || !ops.includes(o)) return;
+  if (!game || game.status !== 'play' || !game.ops.includes(o)) return;
   if (sel === null) return flash('pickTile');
   op = op === o ? null : o;
   render();
@@ -134,9 +155,44 @@ function tapOp(o) {
 function undo() { if (game?.undo()) { sel = op = null; render(); } }
 function reset() { if (game?.reset()) { sel = op = null; render(); } }
 
-export function leaveNum() { stopTimer(); game = null; req++; hideResult(); show('menu'); }
+export function leaveNum() { stopTimer(); game = null; req = 0; hideResult(); show('menu'); }
+
+// ---------- volby v menu ----------
+function markMenu() {
+  for (const b of $('numLevel').children) b.classList.toggle('on', b.dataset.v === set.numLevel);
+  for (const b of $('numSize').children) b.classList.toggle('on', b.dataset.v === set.numSize);
+  for (const b of $('numOps').children) {
+    b.classList.toggle('on', set.ops.includes(b.dataset.v));
+    b.setAttribute('aria-pressed', set.ops.includes(b.dataset.v));
+  }
+}
+
+function initMenu() {
+  const pickOne = (id, field) => $(id).addEventListener('click', (e) => {
+    const v = e.target.closest('button')?.dataset.v;
+    if (!v) return;
+    set[field] = v;
+    saveSet(set);
+    markMenu();
+  });
+  pickOne('numLevel', 'numLevel');
+  pickOne('numSize', 'numSize');
+  $('numOps').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const v = b.dataset.v;
+    const next = OPS.filter((o) => (o === v ? !set.ops.includes(o) : set.ops.includes(o))).join('');
+    if (!opsValid(next)) { shake(b); return flash('opsNeed'); }
+    set.ops = next;
+    saveSet(set);
+    markMenu();
+  });
+  $('numPlay').onclick = startNum;
+  markMenu();
+}
 
 export function initNum() {
+  initMenu();
   $('board').addEventListener('click', (e) => {
     const b = e.target.closest('button.tile');
     if (b) tapTile(+b.dataset.id);
@@ -149,7 +205,7 @@ export function initNum() {
     if (!$('play').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') return leaveNum();
     if (!game) return;
-    if (resultOpen()) { if (e.key === 'Enter') startNum(levelKey, ops); return; }
+    if (resultOpen()) { if (e.key === 'Enter') startNum(); return; }
     const k = { x: '*', X: '*', ':': '/' }[e.key] ?? e.key;
     if (/^[1-9]$/.test(k)) {
       const tl = visible()[+k - 1];

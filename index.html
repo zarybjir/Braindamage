@@ -31,12 +31,23 @@
   <div class="card">
     <h2 data-t="numbers"></h2>
     <p class="desc" data-t="numbersDesc"></p>
-    <div class="levels">
-      <button class="btn" data-level="easy" data-t="easy"></button>
-      <button class="btn" data-level="medium" data-t="medium"></button>
-      <button class="btn" data-level="hard" data-t="hard"></button>
-      <button class="btn" data-level="expert" data-t="expert"></button>
+    <p class="lab sel-lab" data-t="difficulty"></p>
+    <div class="choice c4" id="numLevel">
+      <button data-v="easy" data-t="easy"></button><button data-v="medium" data-t="medium"></button>
+      <button data-v="hard" data-t="hard"></button><button data-v="expert" data-t="expert"></button>
     </div>
+    <p class="lab sel-lab" data-t="numSize"></p>
+    <div class="choice c3" id="numSize">
+      <button data-v="small"><span data-t="sizeSmall"></span><small>1–10</small></button>
+      <button data-v="medium"><span data-t="sizeMedium"></span><small>1–25</small></button>
+      <button data-v="large"><span data-t="sizeLarge"></span><small>1–80</small></button>
+    </div>
+    <p class="lab sel-lab" data-t="operations"></p>
+    <div class="choice c4 opsel" id="numOps">
+      <button data-v="+">+</button><button data-v="-">−</button><button data-v="*">×</button><button data-v="/">÷</button>
+    </div>
+    <div id="numMsg" class="msg"></div>
+    <button class="btn main wide" id="numPlay" data-t="play"></button>
   </div>
   <div class="card">
     <h2 data-t="words"></h2>

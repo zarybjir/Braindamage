@@ -1,23 +1,30 @@
 // ---------- verze ----------
 export const APP_NAME = 'Braindamage';
 export const APP_V = '0.1';
-export const GEN_V = 2;  // změna generátoru nebo řešiče čísel → zvýšit (mění číslo dne)
+export const GEN_V = 3;  // změna generátoru nebo řešiče čísel → zvýšit (mění číslo dne)
 export const DICT_V = 1; // změna seznamů slov nebo generátoru písmen → zvýšit
 
 // ---------- Čísla ----------
 export const OPS = ['+', '-', '*', '/'];
 export const OP_SIGN = { '+': '+', '-': '−', '*': '×', '/': '÷' };
 
-// pick: skupiny čísel [počet, min, max] nebo [počet, [výčet]]
-// paths: povolený rozsah počtu cest k řešení (méně cest = těžší), viz solver.js
-// orientačně u 6 čísel se všemi operacemi: 10 % zadání má do 130 cest, medián kolem 550
+// Zadání určují tři nezávislé volby: obtížnost, velikost čísel a povolené operace.
+// Obtížnost: n – počet čísel, rank – kterého z NUM_CANDIDATES kandidátů vybrat po seřazení
+// podle počtu cest k řešení (0 = nejvíc cest, nejlehčí; 100 = nejméně cest), limit v sekundách.
 export const NUM_LEVELS = {
-  easy:   { n: 4, pick: [[4, 1, 15]], ops: '+-', target: [10, 50], limit: 60, paths: [6, Infinity] },
-  medium: { n: 5, pick: [[4, 1, 10], [1, [12, 15, 20, 25]]], ops: '+-*', target: [50, 300], limit: 120, paths: [10, Infinity] },
-  hard:   { n: 6, pick: [[4, 1, 12], [2, [15, 20, 30, 40, 60]]], ops: '+-*/', target: [100, 999], limit: 180, paths: [130, Infinity] },
-  expert: { n: 6, pick: [[4, 1, 12], [2, [15, 20, 30, 40, 60]]], ops: '+-*/', target: [100, 999], limit: 240, paths: [1, 130] },
+  easy:   { n: 4, rank: 0,   limit: 60 },
+  medium: { n: 5, rank: 35,  limit: 120 },
+  hard:   { n: 6, rank: 70,  limit: 180 },
+  expert: { n: 6, rank: 100, limit: 240 },
 };
-export const NUM_DAILY = 'expert';
+// Velikost: small – rozsah běžných čísel, big + bigN – kolik čísel je z výčtu větších, target – cíl
+export const NUM_SIZES = {
+  small:  { small: [1, 10], big: [], bigN: 0, target: [10, 99] },
+  medium: { small: [1, 10], big: [12, 15, 20, 25], bigN: 1, target: [30, 300] },
+  large:  { small: [1, 12], big: [15, 20, 30, 40, 60, 80], bigN: 2, target: [100, 999] },
+};
+export const NUM_CANDIDATES = 8;
+export const NUM_DAILY = { level: 'expert', size: 'large', ops: '+-*/' };
 export const DAILY_MAX_MS = 10 * 60 * 1000;
 
 // ---------- Slova ----------

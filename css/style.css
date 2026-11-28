@@ -65,6 +65,21 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .bar .btn { min-height: 44px; }
 .foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; text-align: center; }
 
+/* volba z několika možností (obtížnost, velikost, operace) */
+.sel-lab { margin: 14px 0 6px; }
+.choice { display: grid; gap: 6px; }
+.choice.c3 { grid-template-columns: repeat(3, 1fr); }
+.choice.c4 { grid-template-columns: repeat(4, 1fr); }
+.choice button {
+  min-height: 48px; padding: 4px 2px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--tile); font-size: 15px; font-weight: 600; line-height: 1.2;
+}
+.choice button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.choice.opsel button { font-size: 24px; }
+.choice button small { display: block; font-size: 13px; font-weight: 400; opacity: .8; }
+.btn.wide { width: 100%; margin-top: 4px; }
+.card .msg { min-height: 20px; margin-top: 6px; }
+
 /* ---------- hra ---------- */
 #lvl { font-weight: 600; }
 .time { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 64px; text-align: right; }

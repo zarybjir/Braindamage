@@ -1,56 +1,70 @@
-import { NUM_LEVELS, NUM_DAILY, OPS, GEN_V } from './data.js';
+import { NUM_LEVELS, NUM_SIZES, NUM_CANDIDATES, NUM_DAILY, OPS, GEN_V } from './data.js';
 import { rng, ri, pick, shuffle, hashStr } from './util.js';
 import { analyze, moves } from './solver.js';
 
 // Povolené operace musí obsahovat + nebo ×, jinak nejde spolehlivě tvořit zadání.
 export const opsValid = (ops) => ops.includes('+') || ops.includes('*');
 
-function pickNums(lv, r) {
+// nastavení zadání z voleb hráče
+export function numConfig(level, size, ops) {
+  const lv = NUM_LEVELS[level], sz = NUM_SIZES[size];
+  return {
+    n: lv.n, rank: lv.rank, limit: lv.limit, target: sz.target,
+    small: sz.small, big: sz.big, bigN: Math.min(sz.bigN, lv.n - 2),
+    ops: OPS.filter((o) => ops.includes(o)).join(''),
+  };
+}
+
+function pickNums(c, r) {
   const out = [];
-  for (const [n, a, b] of lv.pick)
-    for (let k = 0; k < n; k++) out.push(Array.isArray(a) ? pick(r, a) : ri(r, a, b));
+  for (let k = 0; k < c.n; k++) out.push(k < c.bigN ? pick(r, c.big) : ri(r, c.small[0], c.small[1]));
   return out.sort((x, y) => x - y);
 }
 
-// náhodné odehrání: vrátí výsledek posledního tahu (cíl, který jistě má řešení), nebo 0
+// náhodné odehrání: vrátí výsledky všech tahů v pořadí (každý jistě má řešení)
 function walk(nums, ops, r) {
   let s = nums;
+  const out = [];
   while (s.length > 1) {
     const m = moves(s, ops);
-    if (!m.length) return 0;
+    if (!m.length) break;
     const [i, j, , , , v] = pick(r, m);
+    out.push(v);
     s = s.filter((_, k) => k !== i && k !== j).concat(v).sort((x, y) => x - y);
   }
-  return s[0];
+  return out;
 }
 
-const TRIES = 300;
+const TRIES = 400;
 
-// Zadání pro obtížnost lv a povolené operace ops (řetězec, např. '+-*').
-// Náhoda jen přes r. Když se v TRIES pokusech nenajde zadání v rozsahu cíle a hodnocení
-// (např. kvůli omezeným operacím), rozsah hodnocení se pustí a pak i rozsah cíle.
-export function generate(lv, ops, r) {
-  if (typeof lv === 'string') lv = NUM_LEVELS[lv];
-  ops = OPS.filter((o) => ops.includes(o)).join('');
-  if (!opsValid(ops)) throw new Error('ops');
-  const [tLo, tHi] = lv.target;
-  for (let k = 0; k < TRIES * 3; k++) {
-    const strict = k < TRIES, inRange = k < TRIES * 2;
-    const nums = pickNums(lv, r);
-    const t = walk(nums, ops, r);
-    if (t < 2 || t > 9999 || (inRange && (t < tLo || t > tHi))) continue;
-    if (nums.includes(t)) continue;
-    const a = analyze(nums, t, ops);
-    if (!a) continue;
-    if (strict && (a.paths < lv.paths[0] || a.paths > lv.paths[1])) continue;
-    return { nums: shuffle(r, nums), target: t, ops, limit: lv.limit, solution: a.steps, paths: a.paths };
+// Zadání podle nastavení c (z numConfig). Náhoda jen přes r.
+// Posbírá NUM_CANDIDATES řešitelných zadání s cílem v rozsahu, seřadí je podle počtu cest
+// k řešení a vybere podle c.rank. Cílem je výsledek posledního tahu náhodného odehrání; když
+// s omezenými operacemi v rozsahu nevychází, vezme se mezivýsledek a pak i cíl mimo rozsah.
+export function generate(c, r) {
+  if (!opsValid(c.ops)) throw new Error('ops');
+  const cands = [];
+  const [tLo, tHi] = c.target;
+  const fits = (t, lo, hi) => t >= lo && t <= hi;
+  for (let k = 0; k < TRIES * 3 && cands.length < NUM_CANDIDATES; k++) {
+    if (k % TRIES === 0 && k && cands.length) break; // něco už je, víc pokusů nestojí za čas
+    const nums = pickNums(c, r);
+    const res = walk(nums, c.ops, r);
+    const ok = (t) => !nums.includes(t) && (k < TRIES * 2 ? fits(t, tLo, tHi) : fits(t, 2, 9999));
+    const t = k < TRIES ? (ok(res.at(-1)) ? res.at(-1) : 0) : (res.filter(ok).pop() ?? 0);
+    if (!t) continue;
+    const a = analyze(nums, t, c.ops);
+    if (a) cands.push({ nums, target: t, solution: a.steps, paths: a.paths });
   }
-  throw new Error('gen'); // nastane jen u nesmyslné obtížnosti
+  if (!cands.length) throw new Error('gen');
+  cands.sort((x, y) => y.paths - x.paths); // od nejlehčího
+  const g = cands[Math.floor((c.rank * (cands.length - 1) + 50) / 100)];
+  return { ...g, nums: shuffle(r, g.nums), ops: c.ops, limit: c.limit };
 }
 
 // číslo dne: stejné pro všechny podle data v Praze
 export const dailySeed = (date) => hashStr(`num|${date}|${GEN_V}`);
 export function daily(date) {
-  const lv = NUM_LEVELS[NUM_DAILY];
-  return generate(lv, OPS.join(''), rng(dailySeed(date)));
+  const d = NUM_DAILY;
+  return generate(numConfig(d.level, d.size, d.ops), rng(dailySeed(date)));
 }

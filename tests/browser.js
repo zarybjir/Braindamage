@@ -41,12 +41,39 @@ page.on('console', (m) => { if (m.type() === 'error' && !(offline && m.text().st
 await page.goto(url);
 // snímek během instalace service workeru v headless Chromiu zamrzne – počkat na ni
 await page.evaluate(() => navigator.serviceWorker.ready);
-ok(await page.textContent('[data-level="easy"]') === 'Lehká', 'menu česky podle jazyka prohlížeče');
+ok(await page.textContent('#numLevel [data-v="easy"]') === 'Lehká', 'menu česky podle jazyka prohlížeče');
 await page.screenshot({ path: path.join(outDir, 'menu.png') });
+
+// volby Čísel: operace, velikost, zapamatování
+{
+  const on = () => page.$$eval('#numOps button.on', (bs) => bs.map((b) => b.dataset.v).join(''));
+  await page.click('#numOps [data-v="*"]');
+  await page.click('#numOps [data-v="/"]');
+  ok(await on() === '+-', 'vypnutí násobení a dělení');
+  await page.click('#numOps [data-v="+"]');
+  ok(await on() === '+-' && await page.textContent('#numMsg') === 'Zapnuté musí zůstat sčítání nebo násobení',
+    'sčítání i násobení zároveň vypnout nejde');
+  await page.click('#numSize [data-v="small"]');
+  await page.click('#numLevel [data-v="hard"]');
+  await page.reload();
+  ok(await on() === '+-' && await page.isVisible('#numSize [data-v="small"].on') && await page.isVisible('#numLevel [data-v="hard"].on'),
+    'volby se pamatují');
+  await page.click('#numPlay');
+  await page.waitForSelector('#board button.tile');
+  const nums = await page.$$eval('#tiles button.tile', (bs) => bs.map((b) => +b.textContent));
+  const dis = await page.$$eval('#ops button:disabled', (bs) => bs.map((b) => b.dataset.op).join(''));
+  ok(nums.length === 6 && nums.every((x) => x <= 10) && dis === '*/', `hra podle voleb (${nums}; vypnuté ${dis})`);
+  ok((await page.textContent('#lvl')) === 'Těžká · malá čísla', 'záhlaví ukazuje obtížnost a velikost');
+  await page.click('#back');
+  await page.click('#numOps [data-v="*"]');
+  await page.click('#numOps [data-v="/"]');
+  await page.click('#numSize [data-v="medium"]');
+}
 
 // odehraje kolo: přečte zadání, vyřeší ho řešičem a naklikne kroky
 async function play(level) {
-  await page.click(`[data-level="${level}"]`);
+  await page.click(`#numLevel [data-v="${level}"]`);
+  await page.click('#numPlay');
   await page.waitForSelector('#board button.tile');
   const target = +(await page.textContent('#target'));
   const nums = (await page.$$eval('#board button.tile', (bs) => bs.map((b) => +b.textContent)));
@@ -134,9 +161,9 @@ await page.click('#back');
 }
 
 await page.click('[data-lang="en"]');
-ok(await page.textContent('[data-level="easy"]') === 'Easy', 'přepnutí na angličtinu');
+ok(await page.textContent('#numLevel [data-v="easy"]') === 'Easy', 'přepnutí na angličtinu');
 await page.reload();
-ok(await page.textContent('[data-level="easy"]') === 'Easy', 'volba jazyka se pamatuje');
+ok(await page.textContent('#numLevel [data-v="easy"]') === 'Easy', 'volba jazyka se pamatuje');
 ok(/^Solved in/.test(await play('expert')), 'expert v angličtině');
 await page.screenshot({ path: path.join(outDir, 'expert-en.png') });
 
@@ -158,8 +185,9 @@ await page.screenshot({ path: path.join(outDir, 'expert-en.png') });
   await ctx.setOffline(true);
   offline = true;
   await page.reload();
-  ok(await page.textContent('[data-level="easy"]') === 'Easy', 'menu se načte offline');
-  await page.click('[data-level="easy"]');
+  ok(await page.textContent('#numLevel [data-v="easy"]') === 'Easy', 'menu se načte offline');
+  await page.click('#numLevel [data-v="easy"]');
+  await page.click('#numPlay');
   await page.waitForSelector('#board button.tile', { timeout: 5000 });
   ok(true, 'zadání vznikne offline (worker z cache)');
   await page.click('#back');
@@ -190,7 +218,8 @@ await page.screenshot({ path: path.join(outDir, 'expert-en.png') });
 
 // vypršení času: zrychlené hodiny, ukáže se řešení
 await page.clock.install();
-await page.click('[data-level="easy"]');
+await page.click('#numLevel [data-v="easy"]');
+await page.click('#numPlay');
 await page.waitForSelector('#board button.tile');
 await page.clock.runFor(61000);
 await page.waitForSelector('#result:not([hidden])');

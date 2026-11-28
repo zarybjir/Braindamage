@@ -1,7 +1,7 @@
 // Testy logiky bez prohlížeče: node tests/run.js
-import { NUM_LEVELS, OPS } from '../js/data.js';
+import { NUM_LEVELS, NUM_SIZES, OPS } from '../js/data.js';
 import { analyze, solve, calc } from '../js/solver.js';
-import { generate, daily, opsValid } from '../js/gen.js';
+import { generate, daily, opsValid, numConfig } from '../js/gen.js';
 import { Game, verify } from '../js/game.js';
 import { rng, hashStr, fmtTime, pragueDate } from '../js/util.js';
 import { WORD_LEVELS, ALPHABET, WORD_LEN, VOWELS } from '../js/data.js';
@@ -67,37 +67,54 @@ section('generátor');
   }
   eq(combos.length, 12, 'počet platných kombinací operací');
   let threw = false;
-  try { generate('easy', '-/', rng(1)); } catch { threw = true; }
+  try { generate(numConfig('easy', 'small', '-/'), rng(1)); } catch { threw = true; }
   ok(threw, 'operace bez + a × se odmítnou');
 
-  for (const [key, lv] of Object.entries(NUM_LEVELS)) {
-    const r = rng(hashStr(key));
-    const N = key === 'expert' ? 40 : 200;
-    let bad = 0;
-    for (let i = 0; i < N; i++) {
-      const g = generate(lv, lv.ops, r);
-      const good = g.nums.length === lv.n && g.target >= lv.target[0] && g.target <= lv.target[1]
-        && g.paths >= lv.paths[0] && g.paths <= lv.paths[1]
-        && g.solution.every((s) => lv.ops.includes(s.op))
-        && checkSteps(g.nums, g.target, lv.ops, g.solution);
-      if (!good) bad++;
-    }
-    eq(bad, 0, `${key}: ${N} zadání v rozsahu cíle i hodnocení, s platným řešením`);
+  // platné zadání: počet čísel, velikost čísel, řešení jen z povolených operací
+  const valid = (g, c) => g.nums.length === c.n
+    && g.nums.every((x) => (x >= c.small[0] && x <= c.small[1]) || c.big.includes(x))
+    && g.solution.every((s) => c.ops.includes(s.op)) && checkSteps(g.nums, g.target, c.ops, g.solution);
 
+  for (const level of Object.keys(NUM_LEVELS)) {
+    for (const size of Object.keys(NUM_SIZES)) {
+      const c = numConfig(level, size, '+-*/');
+      const r = rng(hashStr(level + size));
+      const N = NUM_LEVELS[level].n === 6 && size !== 'small' ? 10 : 40; // 6 čísel je pomalých
+      let bad = 0;
+      for (let i = 0; i < N; i++) {
+        const g = generate(c, r);
+        if (!valid(g, c) || g.target < c.target[0] || g.target > c.target[1]) bad++;
+      }
+      eq(bad, 0, `${level}/${size}: ${N} zadání s cílem v rozsahu a platným řešením`);
+    }
     let badC = 0;
-    for (const o of combos) {
-      for (let i = 0; i < 5; i++) {
-        const g = generate(lv, o, r);
-        if (!g.solution.every((s) => o.includes(s.op)) || !checkSteps(g.nums, g.target, o, g.solution)) badC++;
+    for (const size of Object.keys(NUM_SIZES)) {
+      for (const o of combos) {
+        const c = numConfig(level, size, o);
+        const g = generate(c, rng(hashStr(level + size + o)));
+        if (!valid(g, c)) badC++;
       }
     }
-    eq(badC, 0, `${key}: všechny kombinace operací dají řešitelné zadání jen z povolených operací`);
+    eq(badC, 0, `${level}: všechny velikosti a kombinace operací dají platné zadání`);
+  }
+
+  // obtížnost: při stejných číslech a velikosti vybírá zadání s méně cestami k řešení
+  {
+    const avg = (level) => {
+      const c = { ...numConfig('hard', 'medium', '+-*/'), rank: NUM_LEVELS[level].rank };
+      const r = rng(5);
+      let s = 0;
+      for (let i = 0; i < 12; i++) s += generate(c, r).paths;
+      return s / 12;
+    };
+    const [e, m, h, x] = ['easy', 'medium', 'hard', 'expert'].map(avg);
+    ok(e > m && m > h && h > x, `pořadí obtížnosti podle počtu cest (${[e, m, h, x].map(Math.round)})`);
   }
 
   const d1 = daily('2026-01-01'), d2 = daily('2026-01-01');
   eq(d1, d2, 'číslo dne je opakovatelné');
   // Když se tato hodnota změní, změnilo se číslo dne – zvyš GEN_V a hodnotu uprav.
-  eq([d1.nums, d1.target], [[15, 2, 3, 1, 2, 20], 736], 'číslo dne 2026-01-01 (hlídá GEN_V)');
+  eq([d1.nums, d1.target], [[8, 9, 20, 7, 20, 3], 743], 'číslo dne 2026-01-01 (hlídá GEN_V)');
   ok(JSON.stringify(daily('2026-01-02')) !== JSON.stringify(d1), 'jiný den, jiné číslo');
 }
 

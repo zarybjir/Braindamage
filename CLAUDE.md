@@ -43,29 +43,38 @@ a ovládání vyhovuje palci na telefonu.
 - **Zpět** vrátí poslední krok, **Znovu** vrátí všechny. Čas běží dál.
 - Výsledek tahu rovný cíli ukončí kolo okamžitě, bez potvrzování – i když zbývají čísla.
 
-### Obtížnosti (výchozí hodnoty, ladí se v `js/data.js`)
+### Volba zadání: obtížnost, velikost čísel, operace (hodnoty v `js/data.js`)
 
-| Obtížnost | Čísel | Operace | Cíl | Limit |
-|---|---|---|---|---|
-| Lehká | 4 | + − | 10–50 | 60 s |
-| Střední | 5 | + − × | 50–300 | 120 s |
-| Těžká | 6 | + − × ÷ | 100–999 | 180 s |
-| Expert | 6 | + − × ÷ | 100–999, jen zadání s málo řešeními | 240 s |
+Hráč v menu volí tři věci nezávisle; volby se ukládají do `bd-set` (`numLevel`, `numSize`, `ops`).
 
-Obtížnost není dána jen rozsahem čísel, ale **složitostí výpočtu**. Řešič (`analyze`
-v `solver.js`) u zadání spočítá `paths` – počet různých cest stavy k cíli (míra počtu řešení;
-různé pořadí stejných kroků se počítá zvlášť, proto jsou čísla velká), dále `minDiv` (nejmenší
-nutný počet dělení) a `minMax` (nejmenší možný největší mezivýsledek). Každá obtížnost má povolený
-rozsah `paths`; generátor náhodně odehraje čísla (cíl tak má jistě řešení), zadání ohodnotí
-a zkouší další, dokud jedno nevyhoví. U 6 čísel se všemi operacemi má zhruba 10 % zadání do 130
-cest – to je Expert. `minDiv` a `minMax` jsou připravené pro další ladění.
+| Obtížnost | Čísel | Výběr z kandidátů | Limit |
+|---|---|---|---|
+| Lehká | 4 | nejvíc cest k řešení (`rank` 0) | 60 s |
+| Střední | 5 | `rank` 35 | 120 s |
+| Těžká | 6 | `rank` 70 | 180 s |
+| Expert | 6 | nejméně cest (`rank` 100) | 240 s |
 
-Když s omezenými operacemi z nastavení nejde v rozumném počtu pokusů trefit rozsah hodnocení,
-generátor ho pustí, a pak i rozsah cíle. Zadání tak vznikne vždy.
+| Velikost | Čísla | Cíl |
+|---|---|---|
+| Malá | 1–10 | 10–99 |
+| Střední | 1–10 a jedno z 12, 15, 20, 25 | 30–300 |
+| Velká | 1–12 a dvě z 15, 20, 30, 40, 60, 80 | 100–999 |
+
+Operace: + − × ÷ libovolně, ale aspoň + nebo × musí zůstat zapnuté (`opsValid`); jen s − a ÷
+zadání spolehlivě nevznikají. Menu vypnutí poslední z nich nedovolí a ukáže hlášení.
+
+Obtížnost se neměří pevnými hranicemi (ty by pro každou kombinaci velikosti a operací vycházely
+jinak), ale **pořadím**: generátor (`generate(numConfig(level, size, ops), rand)`) posbírá
+`NUM_CANDIDATES` (8) řešitelných zadání s cílem v rozsahu, seřadí je podle `paths` z řešiče
+(`analyze` – počet různých cest stavy k cíli; méně cest = těžší) a vezme to na pozici `rank`.
+Cíl je výsledek posledního tahu náhodného odehrání čísel; když s omezenými operacemi nevychází
+v rozsahu (např. velká čísla a jen ×), vezme se mezivýsledek, a nakonec i cíl mimo rozsah
+(do 9999). Zadání tak vznikne vždy. `minDiv` a `minMax` z řešiče jsou připravené pro ladění.
+Rozsahy čísel nekopírují žádný televizní formát – výčet velkých čísel záměrně není 25/50/75/100.
 
 ### Číslo dne
 
-Vždy v obtížnosti Expert se všemi čtyřmi operacemi. Výsledek: čas do vyřešení. Bez limitu, ale
+Vždy Expert, velká čísla, všechny čtyři operace (`NUM_DAILY`) – volby z menu se ho netýkají. Výsledek: čas do vyřešení. Bez limitu, ale
 po 10 minutách se pokus uzavře jako nevyřešený. Pořadí v tabulce podle času. Společná pravidla
 viz Zadání dne.
 
@@ -167,9 +176,8 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
   natvrdo v HTML ani v `ui*.js`** (výjimka: název aplikace). V HTML prvek dostane `data-t="klíč"`
   (text) nebo `data-ta="klíč"` (aria-label) a `applyTexts()` ho vyplní. Nový text = oba jazyky
   najednou. Čísla a časy formátuj stejně v obou jazycích.
-- **Povolené operace** (+ − × ÷; musí zůstat zapnuté aspoň + nebo ×, jen s − a ÷ zadání
-  spolehlivě nevznikají – `opsValid` v `gen.js`) – platí pro volnou hru Čísla a překrývá
-  výchozí operace obtížnosti. Generátor tvoří jen zadání řešitelná povolenými operacemi.
+- **Volby Čísel** (obtížnost, velikost čísel, operace) jsou přímo na kartě Čísla v menu, viz
+  „Volba zadání“. Generátor tvoří jen zadání řešitelná povolenými operacemi.
 - Zvuk, vibrace, časový limit volné hry Čísla (zapnuto/vypnuto), přezdívka pro tabulku.
 
 ## Jak pracovat (šetři kód i tokeny)
@@ -199,10 +207,12 @@ závislosti ani skripty do něj nepřidávej.
 - `js/util.js` – `rng(seed)` (mulberry32), hash řetězce na seed, formát času, datum v Praze.
 - `js/solver.js` – `calc(op, a, b)` (výsledek tahu nebo 0 = nepovolený), `analyze(nums, target, ops)`
   (řešení + hodnocení), `solve(...)`. Čisté funkce, jen celá čísla.
-- `js/gen.js` – `generate(level, ops, rand)`, `daily(dateStr)`, `opsValid(ops)`. Náhoda **jen přes
-  předaný `rand`** (`rng` z `util.js` vrací celá čísla, `ri`/`pick`/`shuffle` z nich).
-  Expert trvá na počítači průměrně 0,1–0,3 s, výjimečně přes 1 s – v rozhraní ho generuj ve Web
-  Workeru (`js/worker.js`) a mezitím zobraz stav načítání.
+- `js/gen.js` – `numConfig(level, size, ops)`, `generate(config, rand)`, `daily(dateStr)`,
+  `opsValid(ops)`. Náhoda **jen přes předaný `rand`** (`rng` z `util.js` vrací celá čísla,
+  `ri`/`pick`/`shuffle` z nich). 6 čísel se všemi operacemi a velkými čísly trvá na počítači
+  0,3–0,4 s (na telefonu několikrát déle) – v rozhraní se generuje ve Web Workeru
+  (`js/worker.js`) a `ui-num.js` během hry nechá worker předpočítat další zadání se stejnými
+  volbami, takže „Další zadání“ je okamžité.
 - `js/game.js` – `class Game`: stav kola Čísel (dlaždice, kroky, zpět, výhra, vypršení). Nezná DOM
   ani čas zařízení – čas dostává zvenku, aby šla testovat v Node.
   `verify(nums, target, ops, log)` přehraje záznam kroků `[a, op, b]` (ověření čísla dne na serveru).
@@ -314,9 +324,10 @@ výchozí hodnotou, uložená data nemaž.
 - `python3 -m http.server 8080` a otevřít `http://127.0.0.1:8080/`.
 - **Po změně logiky nebo dat spusť `node tests/run.js`** (bez prohlížeče, bez npm):
   - řešič najde řešení u známých zadání a správně ohlásí neřešitelná,
-  - 200 zadání na obtížnost (Expert 40 – je pomalý) spadá do rozsahu cíle i hodnocení a má
-    platné řešení; pro každou z 12 platných kombinací operací 5 zadání s řešením jen z povolených
-    operací,
+  - každá kombinace obtížnosti a velikosti: 40 zadání (6 čísel se středními a velkými čísly 10 –
+    jsou pomalé) s cílem v rozsahu, čísly ve velikosti a platným řešením; každá obtížnost,
+    velikost a 12 platných kombinací operací dají platné zadání jen z povolených operací;
+    průměrný počet cest klesá od Lehké k Expertu,
   - `daily('2026-01-01')` dá dvakrát totéž a odpovídá hodnotě uložené v testu (hlídá `GEN_V`),
   - `Game` odmítne nepovolené tahy, zpět vrací stav přesně, výhra se pozná,
   - slova: `canBuild` hlídá počet stejných písmen a diakritiku; 200 zadání na obtížnost a jazyk

@@ -1,6 +1,9 @@
 // ---------- localStorage ----------
 // Přístup vždy v try/catch; chybějící pole se doplní výchozí hodnotou.
-const DEF_SET = { lang: '', sound: true, vibrate: true, limit: true, ops: '+-*/', name: '' };
+const DEF_SET = {
+  lang: '', sound: true, vibrate: true, limit: true, name: '',
+  numLevel: 'medium', numSize: 'medium', ops: '+-*/', // volby hry Čísla
+};
 
 function load(key, def) {
   try {
