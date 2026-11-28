@@ -1,0 +1,16 @@
+// ---------- localStorage ----------
+// Přístup vždy v try/catch; chybějící pole se doplní výchozí hodnotou.
+const DEF_SET = { lang: '', sound: true, vibrate: true, limit: true, ops: '+-*/', name: '' };
+
+function load(key, def) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    return v && typeof v === 'object' ? { ...def, ...v } : { ...def };
+  } catch { return { ...def }; }
+}
+function save(key, v) {
+  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* soukromý režim, plné úložiště */ }
+}
+
+export const loadSet = () => load('bd-set', DEF_SET);
+export const saveSet = (s) => save('bd-set', s);

@@ -1,0 +1,39 @@
+// ---------- texty rozhraní ----------
+// Nový text = oba jazyky najednou. {0}, {1} se nahradí argumenty.
+export const T = {
+  cs: {
+    numbers: 'Čísla', words: 'Slova', soon: 'Připravuje se',
+    numbersDesc: 'Z daných čísel složte cílové číslo. Každé číslo použijte právě jednou.',
+    easy: 'Lehká', medium: 'Střední', hard: 'Těžká', expert: 'Expert',
+    back: 'Zpět do menu', undo: 'Zpět', reset: 'Znovu', target: 'Cíl',
+    loading: 'Připravuje se zadání', solved: 'Vyřešeno za {0}', timeout: 'Čas vypršel',
+    solution: 'Možné řešení', next: 'Další zadání', menu: 'Menu',
+    errNeg: 'Výsledek musí být kladný', errZero: 'Výsledek nesmí být nula',
+    errDiv: 'Dělení musí vyjít beze zbytku', pickTile: 'Nejdřív vyberte číslo',
+    lang: 'Jazyk',
+  },
+  en: {
+    numbers: 'Numbers', words: 'Words', soon: 'Coming soon',
+    numbersDesc: 'Combine the given numbers to reach the target. Use each number exactly once.',
+    easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert',
+    back: 'Back to menu', undo: 'Undo', reset: 'Reset', target: 'Target',
+    loading: 'Preparing puzzle', solved: 'Solved in {0}', timeout: 'Time is up',
+    solution: 'Possible solution', next: 'Next puzzle', menu: 'Menu',
+    errNeg: 'The result must be positive', errZero: 'The result must not be zero',
+    errDiv: 'Division must have no remainder', pickTile: 'Select a number first',
+    lang: 'Language',
+  },
+};
+
+export const LANGS = ['cs', 'en'];
+let cur = 'cs';
+export const lang = () => cur;
+export const setLang = (l) => { cur = LANGS.includes(l) ? l : 'cs'; };
+export const t = (k, ...a) => (T[cur][k] ?? k).replace(/\{(\d)\}/g, (_, i) => a[i]);
+
+// doplní texty do prvků s atributem data-t (text) a data-ta (aria-label)
+export function applyTexts(root = document) {
+  document.documentElement.lang = cur;
+  for (const el of root.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  for (const el of root.querySelectorAll('[data-ta]')) el.setAttribute('aria-label', t(el.dataset.ta));
+}

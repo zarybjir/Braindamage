@@ -1,0 +1,28 @@
+# Braindamage
+
+Webová aplikace se dvěma hrami na čas. Půjde nainstalovat z prohlížeče na plochu v iOS i Androidu.
+
+- **Čísla** – z daných čísel složte pomocí + − × ÷ cílové číslo. Každé číslo se použije právě
+  jednou, mezivýsledky jsou kladná celá čísla. Čtyři obtížnosti: Lehká, Střední, Těžká, Expert.
+- **Slova** – z daných písmen složte co nejdelší slovo (připravuje se).
+
+Ovládání: klepnutí na číslo, na operaci a na druhé číslo. Výsledek zůstane vybraný pro další
+krok. Zpět vrátí poslední krok, Znovu všechny. Na počítači: klávesy 1–9 vybírají čísla podle
+pořadí, `+ - * /` operace, Backspace vrátí krok, Esc zpět do menu.
+
+Jazyk rozhraní: čeština nebo angličtina (přepínač v menu).
+
+## Spuštění
+
+```
+python3 -m http.server 8080
+```
+
+a otevřít `http://127.0.0.1:8080/`.
+
+## Testy
+
+```
+node tests/run.js       # logika: řešič, generátor, kolo
+node tests/browser.js   # rozhraní v prohlížeči (Playwright s Chromiem)
+```
