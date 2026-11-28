@@ -8,10 +8,7 @@ v iOS i Androidu a která funguje offline. Bez build kroku a bez npm. Pro Androi
 sestavení přes GitHub Actions, aktualizace z vydání na GitHubu (viz Android aplikace).
 
 Aplikace i repo se jmenují **Braindamage** (původní pracovní název repa byl Countdown – nikde
-ho nepoužívej). Principy „z čísel slož cíl“ a „z písmen slož slovo“ jsou
-obecné, ale **nepřebírej nic konkrétního z existujících her a pořadů** – název, vzhled, znělky,
-průběh kola ani přesná pravidla (počty čísel a písmen, způsob jejich výběru, délku limitu). Název
-zobrazený v aplikaci je na jednom místě (`manifest.webmanifest` a `APP_NAME` v `js/data.js`),
+ho nepoužívej). Název zobrazený v aplikaci je na jednom místě (`manifest.webmanifest` a `APP_NAME` v `js/data.js`),
 aby šel snadno změnit.
 
 Úvodní obrazovka: dvě karty (Čísla, Slova), u každé volná hra a zadání dne; dále nastavení
@@ -73,7 +70,6 @@ Cíl je výsledek posledního tahu náhodného odehrání, které spojilo všech
 s omezenými operacemi v rozsahu nevychází, vezme se i cíl mimo rozsah (do 999 999). Zadání tak
 vznikne vždy. Prakticky se to stane jen u velkých čísel se zapnutým jen ×: součin všech čísel
 je pak vždy statisícový. `minDiv` a `minMax` z řešiče jsou připravené pro ladění.
-Rozsahy čísel nekopírují žádný televizní formát – výčet velkých čísel záměrně není 25/50/75/100.
 
 ### Číslo dne
 
@@ -101,8 +97,6 @@ Ve volné hře si hráč písmena volí sám: tlačítka **Souhláska** a **Samo
 přidá náhodné písmeno daného druhu (podle četnosti, nejvýš 2 stejná – `pickLetter`). Nejméně
 `PICK_MIN` (2) souhlásky a 2 samohlásky – tlačítko druhu, který by minimum znemožnil, se vypne
 (`canPick`). Čas začne běžet až po posledním písmeni. Obtížnost určuje počet písmen (7 / 8 / 10).
-Výběr písmen připomíná televizní formát, ze kterého zadání vychází; zadavatel ho výslovně chtěl
-– počty (minimum 2 a 2, 7/8/10 písmen) jsou vlastní, neměň je na formát pořadu.
 Slovo dne, úrovně a zápas dvou hráčů mají písmena losovaná generátorem (`letters`), protože
 všichni musí mít stejná písmena.
 
