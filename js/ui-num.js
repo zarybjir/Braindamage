@@ -5,12 +5,16 @@ import { opsValid } from './gen.js';
 import { t } from './i18n.js';
 import { fmtTime } from './util.js';
 import { saveSet } from './store.js';
-import { $, set, show, flash, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
+import { $, set, show, flash, flashText, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
+import { analyze } from './solver.js';
 
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
 let game = null, sel = null, op = null, timer = 0, req = 0, seq = 0;
 let ahead = null; // předpočítané další zadání { key, id, g }
 let mode = null;  // kolo zápasu: { onEnd(result), onQuit() }; null = volná hra
+let hints = 0;    // kolik nápověd hráč v kole použil
+// nápověda: ve volné hře a tam, kde ji režim povolí (úrovně – stojí hvězdu)
+const hintsOn = () => !mode || !!mode.hints;
 const calls = new Map(); // id požadavku → resolve (zadání pro zápas)
 
 const now = () => performance.now();
@@ -82,7 +86,7 @@ export function endNumRound() {
   game.status = 'timeout';
   game.tEnd = now();
   render();
-  mode.onEnd({ ok: false, t: game.elapsed(now()), steps: stepsOut() });
+  mode.onEnd({ ok: false, t: game.elapsed(now()), steps: stepsOut(), hints });
 }
 
 worker.onmessage = ({ data }) => {
@@ -96,6 +100,7 @@ worker.onmessage = ({ data }) => {
 
 function begin(g) {
   req = 0;
+  hints = 0;
   game = new Game(g, now());
   game.solution = g.solution;
   sel = op = null;
@@ -147,13 +152,15 @@ function render() {
     b.classList.toggle('sel', b.dataset.op === op);
   }
   $('undo').disabled = $('reset').disabled = !game.steps.length || game.status !== 'play';
+  $('hint').hidden = !hintsOn();
+  $('hint').disabled = game.status !== 'play';
   tick();
 }
 
 function finish() {
   stopTimer();
   const won = game.status === 'won';
-  if (mode) { render(); return mode.onEnd({ ok: won, t: game.elapsed(now()), steps: stepsOut() }); }
+  if (mode) { render(); return mode.onEnd({ ok: won, t: game.elapsed(now()), steps: stepsOut(), hints }); }
   render();
   showResult({
     text: won ? t('solved', fmtTime(game.elapsed(now()))) : t('timeout'),
@@ -195,6 +202,19 @@ function tapOp(o) {
 }
 
 function undo() { if (game?.undo()) { sel = op = null; render(); } }
+
+// nápověda: další krok řešení z aktuálního stavu; první číslo a operace se rovnou vyberou
+function hint() {
+  if (!game || game.status !== 'play' || !hintsOn()) return;
+  const a = analyze(game.tiles.map((x) => x.v), game.target, game.ops);
+  if (!a) return flashText(t('hintNone'), $('msg'), 4000);
+  const s = a.steps[0];
+  hints++;
+  sel = visible().find((x) => x.v === s.a).id;
+  op = s.op;
+  render();
+  flashText(t('hintStep', stepText(s)), $('msg'), 6000);
+}
 function reset() { if (game?.reset()) { sel = op = null; render(); } }
 
 export function leaveNum() {
@@ -248,6 +268,7 @@ export function initNum() {
   });
   $('ops').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tapOp(b.dataset.op); });
   $('undo').onclick = undo;
+  $('hint').onclick = hint;
   $('reset').onclick = reset;
   $('back').onclick = leaveNum;
   document.addEventListener('keydown', (e) => {

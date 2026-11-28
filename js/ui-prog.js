@@ -57,7 +57,7 @@ export function showLevels() {
 // ---------- hraní úrovně ----------
 export async function playLevel(i) {
   const lv = LEVELS[i];
-  const opts = { onEnd: (r) => done(i, r), onQuit: showLevels };
+  const opts = { onEnd: (r) => done(i, r), onQuit: showLevels, hints: true };
   if (lv.t === 'num') {
     const puzzle = { nums: lv.nums, target: lv.target, ops: lv.ops, limit: lv.limit,
       solution: lv.solution.map(([a, op, b, r]) => ({ a, op, b, r })) };
@@ -66,12 +66,13 @@ export async function playLevel(i) {
   const w = lv[lang()];
   let dict;
   try { dict = await loadDict(lang()); } catch { return showLevels(); }
-  playWord({ letters: [...w.letters], limit: lv.limit }, dict, `${t('level', i + 1)} · ${t('maxLen', w.L)}`, { ...opts, target: w.L });
+  playWord({ letters: [...w.letters], limit: lv.limit }, dict, `${t('level', i + 1)} · ${t('maxLen', w.L)}`, { ...opts, target: w.L, goal: w.goal[0] });
 }
 
 function done(i, r) {
   const lv = LEVELS[i];
-  const s = lv.t === 'num' ? numStars(r, lv.limit) : wordStars(r.len, lv[lang()].L);
+  const s0 = lv.t === 'num' ? numStars(r, lv.limit) : wordStars(r.len, lv[lang()].L);
+  const s = s0 ? Math.max(1, s0 - (r.hints || 0)) : 0; // každá nápověda ubere hvězdu, splnění dá aspoň 1
   prog.stars = record(prog.stars, i, s);
   saveProgress(prog);
   const goOn = s > 0 && unlocked(prog.stars, i + 1);
@@ -85,6 +86,7 @@ function done(i, r) {
     sub = r.len ? t('wordScore', r.w.toUpperCase(), r.len, w.L) : t('noWord');
     lists = [{ label: t('longest'), items: w.best }];
   }
+  if (r.hints) sub += ` · ${t('hintCost')}`;
   if (s > 0 && !goOn && i + 1 < COUNT) sub += ` · ${t('chapNeed', CHAPTER_NEED)}`;
   showResult({
     text: s ? `${starText(s)}` : t('levelFail'),

@@ -179,3 +179,5 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .lvl.locked { opacity: .35; }
 .msg.hint { color: var(--muted); }
 span.tile { display: flex; align-items: center; justify-content: center; }
+/* skryté tlačítko v řádku nezabírá místo (nápověda tam, kde není dovolená) */
+.row3.grow { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }

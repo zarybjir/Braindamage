@@ -13,10 +13,14 @@ export function show(id) {
 // krátké hlášení na právě zobrazené obrazovce
 let msgT = 0;
 export function flash(key, el = document.querySelector('.scr.on .msg')) {
+  flashText(t(key), el);
+}
+// hotový text; ms = jak dlouho zůstane (nápověda déle)
+export function flashText(text, el = document.querySelector('.scr.on .msg'), ms = 1800) {
   if (!el) return;
-  el.textContent = t(key);
+  el.textContent = text;
   clearTimeout(msgT);
-  msgT = setTimeout(() => { el.textContent = ''; }, 1800);
+  msgT = setTimeout(() => { el.textContent = ''; }, ms);
 }
 
 export function shake(el) {

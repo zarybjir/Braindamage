@@ -4,11 +4,14 @@ import { WORD_LEVELS, PICK_MIN } from './data.js';
 import { loadDict } from './dict.js';
 import { t, lang } from './i18n.js';
 import { fmtTime, rng } from './util.js';
-import { $, show, flash, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
+import { $, show, flash, flashText, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
 
 let game = null, dict = null, levelKey = null, timer = 0, req = 0;
-let mode = null;
-let picking = null, pickRand = null; // vybraná písmena během výběru (volná hra) // kolo zápasu: { onEnd(result), onQuit() }; null = volná hra
+let mode = null; // kolo zápasu nebo úrovně: { onEnd(result), onQuit(), target, hints, goal }; null = volná hra
+let picking = null, pickRand = null; // vybraná písmena během výběru (volná hra)
+// nápověda: odkrývá písmena slova goal (nejdelší běžné slovo); ve volné hře a v úrovních
+let goal = '', hintN = 0;
+const hintsOn = () => !mode || !!mode.hints;
 const now = () => performance.now();
 const rnd = () => rng(crypto.getRandomValues(new Uint32Array(1))[0]);
 const ERR = { short: 'errShort', dict: 'errDict', dup: 'errDup' };
@@ -29,6 +32,8 @@ export function playWord(puzzle, wordDict, label, opts) {
   $('wlvl').textContent = label;
   $('wmsg').textContent = '';
   game = new WordGame(puzzle, now());
+  goal = opts.goal || '';
+  hintN = 0;
   if (opts.elapsed) game.t0 -= opts.elapsed; // rozehrané slovo dne
   render();
   timer = setInterval(tick, 200);
@@ -90,6 +95,8 @@ function pick(vowel) {
   picking.push(pickLetter(lang(), vowel, picking, pickRand));
   if (picking.length < lv.n) return renderPick();
   game = new WordGame({ letters: picking, limit: lv.limit }, now());
+  goal = (best(picking, dict.common, 1)[0] || best(picking, dict.all, 1)[0] || '');
+  hintN = 0;
   picking = null;
   setPicking(false);
   $('wmsg').textContent = '';
@@ -127,6 +134,8 @@ function render() {
     { textContent: `${f.w} ${f.w.length}`, className: f === top ? 'best' : '' })));
   $('wclear').disabled = !game.word.length;
   $('wsend').disabled = !game.word.length;
+  $('whint').hidden = !hintsOn() || !goal;
+  $('whint').disabled = game.status !== 'play' || hintN >= goal.length - 1;
   tick();
 }
 
@@ -136,7 +145,7 @@ function finish() {
   const b = game.best();
   render();
   const words = game.found.map((f) => f.w);
-  if (mode) return mode.onEnd(b ? { len: b.w.length, t: b.t, w: b.w, words } : { len: 0, t: 0, w: '', words });
+  if (mode) return mode.onEnd(b ? { len: b.w.length, t: b.t, w: b.w, words, hints: hintN } : { len: 0, t: 0, w: '', words, hints: hintN });
   showResult({
     text: b ? t('wordBest', b.w.toUpperCase()) : t('noWord'),
     sub: b ? t('wordLen', b.w.length, fmtTime(b.t)) : '',
@@ -187,6 +196,12 @@ export function initWord() {
   $('wsend').onclick = send;
   $('wdone').onclick = () => { if (playing()) finish(); };
   $('wcons').onclick = () => pick(false);
+  $('whint').onclick = () => {
+    if (!playing() || !hintsOn() || !goal || hintN >= goal.length - 1) return;
+    hintN++;
+    render();
+    flashText(t('hintWord', goal.slice(0, hintN).toUpperCase(), goal.length), $('wmsg'), 6000);
+  };
   $('wvow').onclick = () => pick(true);
   $('wback').onclick = leaveWord;
   document.addEventListener('keydown', (e) => {

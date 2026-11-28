@@ -161,6 +161,11 @@ await page.click('#back');
   const ls = await page.$$eval('#wtiles button.tile', (bs) => bs.map((b) => b.textContent));
   const vow = 'aáeéěiíoóuúůyý';
   ok(ls.length === 7 && ls.filter((c) => vow.includes(c)).length === 2, `slova: 7 písmen, 2 samohlásky (${ls.join('')})`);
+  if (await page.isVisible('#whint')) { // bez běžného slova z písmen se nápověda nenabízí
+    await page.click('#whint');
+    const wh = await page.textContent('#wmsg');
+    ok(/^Slovo z \d+ písmen začíná: \S…$/.test(wh), `nápověda u slov: ${wh}`);
+  }
   await page.click('#wtiles button.tile >> nth=0');
   await page.click('#wsend');
   ok(await page.textContent('#wmsg') === 'Slovo musí mít aspoň 3 písmena', 'krátké slovo se odmítne');
@@ -331,15 +336,36 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await pp.waitForSelector('#result:not([hidden])');
   ok(await pp.textContent('#resText') === '★★★', 'úroveň 2: nejdelší slovo = tři hvězdy, kolo skončí samo');
   await pp.screenshot({ path: path.join(outDir, 'level-result.png') });
+  // úroveň 3: nápověda vybere první číslo a operaci; hvězda za nápovědu ubude
+  await pp.click('#next');
+  await pp.waitForSelector('#board button.tile');
+  await pp.click('#hint');
+  const hm = await pp.textContent('#msg');
+  ok(hm.startsWith('Další krok: ') && (await pp.$$('#board button.tile.sel')).length === 1 && (await pp.$$('#ops button.sel')).length === 1,
+    `nápověda: ${hm}, číslo a operace vybrané`);
+  const hb = +hm.match(/ (\d+) = /)[1];
+  const hv = await pp.$$eval('#board button.tile', (bs) => bs.map((x) => [+x.textContent, x.classList.contains('sel')]));
+  await pp.click(`#board button.tile >> nth=${hv.findIndex(([v, sl]) => v === hb && !sl)}`);
+  const tg = +(await pp.textContent('#target'));
+  for (const st of solve(await pp.$$eval('#board button.tile', (bs) => bs.map((x) => +x.textContent)), tg, '+-*/')) {
+    const vals = await pp.$$eval('#board button.tile', (bs) => bs.map((x) => [+x.textContent, x.classList.contains('sel')]));
+    const ia = vals.findIndex(([v]) => v === st.a);
+    const ib = vals.findIndex(([v], k) => v === st.b && k !== ia);
+    if (!vals[ia][1]) await pp.click(`#board button.tile >> nth=${ia}`);
+    await pp.click(`#ops [data-op="${st.op}"]`);
+    await pp.click(`#board button.tile >> nth=${ib}`);
+  }
+  await pp.waitForSelector('#result:not([hidden])');
+  ok(await pp.textContent('#resText') === '★★☆' && (await pp.textContent('#resSub')).includes('nápověda ubere hvězdu'), 'úroveň 3 s nápovědou: o hvězdu méně');
   // mřížka úrovní
   await pp.click('#toMenu');
   await pp.waitForSelector('#levels.on');
   const cells = await pp.$$eval('#levelGrid .lvl', (bs) => bs.slice(0, 4).map((b) => [b.querySelector('span').textContent, b.disabled]));
-  eq(cells, [['★★★', false], ['★★★', false], ['☆☆☆', false], ['☆☆☆', true]], 'mřížka: hvězdy a odemčení');
+  eq(cells, [['★★★', false], ['★★★', false], ['★★☆', false], ['☆☆☆', false]], 'mřížka: hvězdy a odemčení');
   await pp.screenshot({ path: path.join(outDir, 'levels.png') });
   await pp.reload();
   await pp.waitForFunction(() => document.getElementById('progGo').textContent !== '');
-  ok(await pp.textContent('#progGo') === 'Pokračovat · úroveň 3' && await pp.textContent('#progStars') === '★ 6 / 600', 'postup se pamatuje');
+  ok(await pp.textContent('#progGo') === 'Pokračovat · úroveň 4' && await pp.textContent('#progStars') === '★ 8 / 600', 'postup se pamatuje');
   await pctx.close();
 }
 
