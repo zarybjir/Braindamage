@@ -3,7 +3,9 @@
 Dvě hry na čas v jedné aplikaci, každá na vlastní kartě: **Čísla** (z daných čísel složit pomocí
 početních operací cílové číslo) a **Slova** (z daných písmen složit co nejdelší slovo). Obě mají
 volnou hru a jedno společné zadání dne s tabulkou nejlepších. Webová aplikace (PWA), kterou jde z prohlížeče nainstalovat na plochu
-v iOS i Androidu a která funguje offline. Bez build kroku a bez npm.
+v iOS i Androidu a která funguje offline. Bez build kroku a bez npm. Pro Android je navíc
+**aplikace (APK)** stejným postupem jako hra Osadníci (repo Katan): tytéž soubory hry ve WebView,
+sestavení přes GitHub Actions, aktualizace z vydání na GitHubu (viz Android aplikace).
 
 Aplikace i repo se jmenují **Braindamage** (původní pracovní název repa byl Countdown – nikde
 ho nepoužívej). Principy „z čísel slož cíl“ a „z písmen slož slovo“ jsou
@@ -258,6 +260,9 @@ závislosti ani skripty do něj nepřidávej.
 - `js/net.js` – spojení přes PeerJS (`host(kód)`, `join(kód)`); `js/ui-match.js` – menu, čekárna
   a průběh zápasu. `lib/` – přibalené knihovny.
 - `dict/` – seznamy slov. `tools/` – skripty pro jejich vytvoření (nejsou součástí aplikace).
+- `js/update.js` – kontrola a instalace nové verze v Android aplikaci.
+- `app/` – Android obal (Kotlin), `gradle/`, `gradlew`, `*.gradle.kts` – sestavení APK,
+  `.github/workflows/build.yml` – sestavení na GitHubu.
 - `server/` – backend tabulky (viz Tabulka nejlepších). `tests/` – testy.
 
 Společné věci (stopky, výsledková obrazovka, tabulka, sdílení, ukládání pokusu dne, statistiky)
@@ -292,6 +297,35 @@ berou hru jako parametr (`'num'` / `'word'`); nekopíruj je pro druhou hru.
 - Vyžaduje **HTTPS** (localhost je výjimka). Nasazení: **GitHub Pages** z větve `main`, kořen
   repa – adresa `https://zarybjir.github.io/Braindamage/`. Push do `main` = vydání, proto do
   `main` patří jen otestovaný stav se zvýšeným `CACHE_V`.
+
+## Android aplikace (APK)
+
+Převzato z Osadníků (repo Katan), bez hry po místní síti.
+
+- `app/` je jen obal: `MainActivity.kt` otevře hru ve WebView z assets přes `WebViewAssetLoader`
+  na stálé adrese `https://appassets.androidplatform.net/assets/web/index.html` (localStorage
+  přežije restart). Úloha `webAssets` v `app/build.gradle.kts` při sestavení zkopíruje soubory hry
+  z kořene repa (`index.html`, `manifest.webmanifest`, `css/`, `js/`, `icons/`, `dict/*.txt`,
+  `lib/`) do `assets/web/`. Nový druh souboru hry = doplnit do `WEB` v této úloze.
+- **Hra je jedna pro web i aplikaci.** Rozdíly jen podle `globalThis.Android` (most z `Bridge.kt`):
+  service worker a nabídka instalace se v aplikaci vypínají (`pwa.js`), novou verzi hlídá
+  `update.js`, sdílení kódu hry jde přes `Android.share` a odkaz vede na webovou verzi
+  (`WEB_URL`), systémové tlačítko zpět volá `window.onAndroidBack()` (`app.js`).
+- Most `window.Android`: `version()`, `updateInstall(url)`, `share(text)`. Zpětné volání
+  `AndroidCb.onUpdate(druh, data)` – `progress` (0–100), `ready`, `error` s kódem
+  `url` / `download` / `install` (texty jsou v `i18n.js`, ne v Kotlinu).
+- **Aktualizace:** `update.js` po startu (jen v menu) zjistí poslední vydání
+  `zarybjir/Braindamage` přes GitHub API; je-li novější než `Android.version()`, nabídne ho lištou
+  v menu. `Updater.kt` stáhne APK jen z vydání tohoto repa a předá ho systémovému instalátoru.
+- **Sestavení:** `.github/workflows/build.yml` při pushi do `main` spustí `node tests/run.js`
+  a sestaví APK. Bez secrets jen debug APK (artefakt `braindamage-apk`, nejde aktualizovat přes
+  jinou verzi). Se secrets `BD_KEYSTORE_B64`, `BD_KEYSTORE_PASSWORD`, `BD_KEY_ALIAS`,
+  `BD_KEY_PASSWORD` podepsaná release APK a vydání `v<versionName>` se souborem
+  `braindamage.apk`. Keystore nikdy do repa (`*.jks` je v `.gitignore`).
+- Android SDK v tomto prostředí není – Kotlin se ověřuje jen sestavením na GitHubu. Po pushi
+  zkontroluj výsledek workflow. Most a chování v aplikaci napodobuje `tests/browser.js`
+  (`window.Android` + podvržené vydání).
+- Ikony aplikace (`mipmap-*`, popředí adaptivní ikony) vyrábí `node tools/icons.js` z `icons/icon.svg`.
 
 ## Rozhraní
 
@@ -398,7 +432,9 @@ výchozí hodnotou, uložená data nemaž.
 
 ## Vydání verze
 
-- Zvyš `CACHE_V` v `sw.js` a verzi zobrazenou v nastavení (`APP_V` v `js/data.js`).
+- Zvyš `CACHE_V` v `sw.js` a verzi `APP_V` v `js/data.js` – stejnou jako `versionName`
+  v `app/build.gradle.kts`, a `versionCode` o jedna (shodu verzí hlídá `tests/run.js`). Nová
+  `versionName` = nové vydání APK, které si nainstalované aplikace samy nabídnou.
 - Po změně generátoru čísel `GEN_V`, po změně seznamů slov nebo generátoru písmen `DICT_V`.
 - Commit ve stylu `1.2: krátký popis změn`.
 - Změna viditelná pro hráče patří i do `README.md` (česky).

@@ -1,12 +1,17 @@
 # Braindamage
 
-Webová aplikace se dvěma hrami na čas. Instaluje se z prohlížeče na plochu v iOS i Androidu
-a funguje offline.
+Hra se dvěma hrami na čas: webová aplikace pro prohlížeč (iPhone i Android, funguje offline)
+a Android aplikace (APK).
 
-Adresa: https://zarybjir.github.io/Braindamage/
+Adresa webové verze: https://zarybjir.github.io/Braindamage/
 
-- Android (Chrome): tlačítko „Nainstalovat aplikaci“ v menu.
+- **Android aplikace:** APK z vydání na GitHubu (Releases). Nové verze si aplikace sama nabídne
+  v menu. Při první instalaci je potřeba v Androidu povolit instalaci z prohlížeče, při první
+  aktualizaci instalaci z aplikace Braindamage.
+- Android z prohlížeče (Chrome): tlačítko „Nainstalovat aplikaci“ v menu.
 - iPhone (Safari): Sdílet → Přidat na plochu.
+
+Webová verze i aplikace jsou stejná hra; hrát spolu ve hře dvou hráčů můžou obě.
 
 - **Čísla** – z daných čísel složte pomocí + − × ÷ cílové číslo. Každé číslo lze použít
   nejvýš jednou, všechna použít není nutné. Mezivýsledky jsou kladná celá čísla. V menu se volí
@@ -43,6 +48,13 @@ python3 -m http.server 8080
 ```
 
 a otevřít `http://127.0.0.1:8080/`.
+
+## Sestavení APK
+
+GitHub Actions (`.github/workflows/build.yml`) sestaví APK při každém pushi do `main`. Bez secrets
+vznikne debug APK jako artefakt sestavení. Pro podepsané verze a vydání s aktualizacemi je potřeba
+v nastavení repa (Settings → Secrets and variables → Actions) zadat `BD_KEYSTORE_B64` (base64
+souboru .jks), `BD_KEYSTORE_PASSWORD`, `BD_KEY_ALIAS` a `BD_KEY_PASSWORD`.
 
 ## Testy
 

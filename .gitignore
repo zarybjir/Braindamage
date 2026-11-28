@@ -1,1 +1,9 @@
 tests/out/
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+*.jks
+*.keystore

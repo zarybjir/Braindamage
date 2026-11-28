@@ -46,3 +46,12 @@ export function pragueDate(d = new Date()) {
     timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(d);
 }
+
+// ---------- verze ----------
+// je verze a novější než b (po číslech: 0.10 > 0.9, úvodní „v“ se ignoruje)
+const vnum = (v) => String(v).replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+export function newer(a, b) {
+  const x = vnum(a), y = vnum(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}

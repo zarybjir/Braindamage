@@ -2,7 +2,7 @@
 // Zakladatel (host) zvolí obtížnost a dostane kód; soupeř se připojí kódem nebo odkazem.
 // Zakladatel pošle klíč zápasu, obtížnost a jazyk slov; oba si zadání vytvoří sami.
 // Zprávy: hello {v} → setup {seed, level, lang, v} | bad; ready; res {i, r}; next {i}; bye.
-import { MATCH, GEN_V, DICT_V } from './data.js';
+import { MATCH, GEN_V, DICT_V, WEB_URL } from './data.js';
 import { Match, roundType, roundPuzzle } from './match.js';
 import { best } from './words.js';
 import { host, join, newCode, cleanCode, CODE_LEN } from './net.js';
@@ -254,9 +254,12 @@ function leave() {
 
 // ---------- sdílení kódu ----------
 async function share() {
-  const url = `${location.origin}${location.pathname}?join=${st.code}`;
+  // z aplikace vede odkaz na webovou verzi – soupeř bez aplikace ho otevře v prohlížeči
+  const base = globalThis.Android ? WEB_URL : `${location.origin}${location.pathname}`;
+  const url = `${base}?join=${st.code}`;
   const text = t('shareText', st.code);
   try {
+    if (globalThis.Android?.share) return globalThis.Android.share(`${text} ${url}`);
     if (navigator.share) return await navigator.share({ text, url });
     await navigator.clipboard.writeText(`${text} ${url}`);
     flash('copied', $('lobbyMsg2'));

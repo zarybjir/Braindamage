@@ -241,6 +241,43 @@ ok((await page.$$('#resLists li')).length > 0, 'po vypršení se ukáže řešen
 await page.emulateMedia({ colorScheme: 'dark' });
 await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
 
+// ---------- Android aplikace (napodobený most window.Android) ----------
+{
+  const actx = await browser.newContext({ ...devices['Pixel 7'], locale: 'cs-CZ' });
+  await actx.addInitScript(() => {
+    window.__calls = [];
+    window.Android = {
+      version: () => '0.9',
+      updateInstall: (url) => {
+        window.__calls.push(url);
+        setTimeout(() => window.AndroidCb.onUpdate('progress', '50'), 50);
+      },
+      share: (text) => window.__calls.push(text),
+    };
+  });
+  // vydání na GitHubu s novější verzí
+  await actx.route('https://api.github.com/**', (r) => r.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify({ tag_name: 'v1.0', assets: [{ name: 'braindamage.apk', browser_download_url: 'https://github.com/zarybjir/Braindamage/releases/download/v1.0/braindamage.apk' }] }),
+  }));
+  const ap = await actx.newPage();
+  ap.on('pageerror', (e) => errors.push(`android: ${e}`));
+  await ap.goto(url);
+  await ap.waitForSelector('#update:not([hidden])', { timeout: 10000 });
+  ok(await ap.textContent('#update span') === 'Nová verze aplikace 1.0', 'aplikace nabídne novou verzi z vydání');
+  await ap.click('#updateBtn');
+  await ap.waitForFunction(() => document.querySelector('#update span').textContent === 'Stahování: 50 %');
+  ok((await ap.evaluate(() => window.__calls))[0].endsWith('/v1.0/braindamage.apk'), 'stažení přes most aplikace, průběh v liště');
+  ok(await ap.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0), 'v aplikaci se service worker neregistruje');
+  ok(await ap.isHidden('#install') && await ap.isHidden('#iosHint'), 'v aplikaci se nenabízí instalace z prohlížeče');
+  ok(await ap.textContent('#ver') === 'Verze 0.9', 'verze v O aplikaci');
+  ok(await ap.evaluate(() => window.onAndroidBack()) === false, 'zpět v menu aplikaci zavře');
+  await ap.click('#numPlay');
+  await ap.waitForSelector('#board button.tile');
+  ok(await ap.evaluate(() => window.onAndroidBack()) === true && await ap.isVisible('#menu'), 'zpět ve hře vrátí do menu');
+  await actx.close();
+}
+
 ok(errors.length === 0, `bez chyb v konzoli ${errors.join(' | ')}`);
 await browser.close();
 server.close();

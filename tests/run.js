@@ -303,6 +303,13 @@ section('PWA');
   const man = JSON.parse(fs.readFileSync(new URL('manifest.webmanifest', root), 'utf8'));
   ok(man.display === 'standalone' && man.start_url === './' && man.icons.some((i) => i.purpose === 'maskable'), 'manifest');
   for (const i of man.icons) ok(fs.existsSync(new URL(i.src, root)), `ikona ${i.src}`);
+
+  // Android aplikace: verze webu a APK se shodují, porovnání verzí
+  const { APP_V } = await import('../js/data.js');
+  const gradle = fs.readFileSync(new URL('app/build.gradle.kts', root), 'utf8');
+  eq(gradle.match(/versionName = "([^"]+)"/)?.[1], APP_V, 'APP_V odpovídá versionName aplikace');
+  const { newer } = await import('../js/util.js');
+  ok(newer && newer('0.10', '0.9') && !newer('0.9', '0.9') && !newer('0.8.5', '0.9') && newer('v1.0', '0.9'), 'porovnání verzí aplikace');
 }
 
 console.log(fails ? `${fails} z ${count} testů selhalo` : `vše v pořádku (${count} testů)`);

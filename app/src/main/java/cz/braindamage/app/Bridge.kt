@@ -1,0 +1,45 @@
+package cz.braindamage.app
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import org.json.JSONObject
+
+// Most mezi hrou (window.Android) a systémem. Metody volá WebView z vlastního vlákna;
+// zpětná volání do JS (window.AndroidCb) jdou přes hlavní vlákno.
+class Bridge(private val act: Activity, private val web: WebView) {
+
+    private val main = Handler(Looper.getMainLooper())
+
+    private fun js(fn: String, args: String) {
+        main.post { web.evaluateJavascript("window.AndroidCb&&AndroidCb.$fn&&AndroidCb.$fn($args)", null) }
+    }
+
+    private val updater = Updater(act) { kind, data -> js("onUpdate", "${JSONObject.quote(kind)},${JSONObject.quote(data)}") }
+
+    @JavascriptInterface
+    fun version(): String = try {
+        act.packageManager.getPackageInfo(act.packageName, 0).versionName ?: ""
+    } catch (e: Exception) {
+        ""
+    }
+
+    // Stáhne APK z vydání na GitHubu a otevře instalátor; průběh jde do AndroidCb.onUpdate(druh, data).
+    @JavascriptInterface
+    fun updateInstall(url: String) = updater.install(url)
+
+    // Sdílení textu (kód hry dvou hráčů) přes systémovou nabídku – WebView nemá navigator.share.
+    @JavascriptInterface
+    fun share(text: String) {
+        main.post {
+            val i = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+            try { act.startActivity(Intent.createChooser(i, null)) } catch (e: Exception) { }
+        }
+    }
+}

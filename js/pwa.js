@@ -7,6 +7,9 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent)
 
 // busy(): true, když běží kolo – nová verze se pak nenačítá, jen se nabídne
 export function initPwa(busy) {
+  // v Android aplikaci (window.Android) se hra načítá z assets: bez service workeru a bez
+  // nabídky instalace, aktualizace řeší update.js
+  if (globalThis.Android) return;
   let wantReload = false;
   // instalace: Android/Chrome tlačítkem, iOS návodem
   let prompt = null;

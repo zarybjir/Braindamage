@@ -1,12 +1,13 @@
 // ---------- service worker ----------
 // Při každé změně souborů aplikace zvyš CACHE_V. Nový soubor přidej do FILES.
 // Soubory se berou jen z cache dané verze – nová verze přijde celá najednou, nikdy napůl.
-const CACHE_V = 'bd-8';
+const CACHE_V = 'bd-9';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/app.js', './js/data.js', './js/game.js', './js/gen.js', './js/i18n.js', './js/pwa.js',
   './js/solver.js', './js/store.js', './js/ui.js', './js/ui-num.js', './js/ui-word.js', './js/util.js',
   './js/worker.js', './js/words.js', './js/dict.js', './js/match.js', './js/net.js', './js/ui-match.js',
+  './js/update.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
 ];
 

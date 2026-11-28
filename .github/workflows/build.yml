@@ -1,0 +1,86 @@
+# Sestavení Android aplikace (APK) na GitHubu. Bez nastavených secrets vznikne debug APK
+# (podepsaná náhodným klíčem běžce – přes starší verzi ji nejde nainstalovat jako aktualizaci).
+# Se secrets vznikne podepsaná release APK a každá nová verze (versionName) se zveřejní jako
+# vydání, ze kterého si ji aplikace sama stáhne (lišta „Nová verze aplikace“ v menu).
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   BD_KEYSTORE_B64       base64 souboru .jks  (base64 -w0 release.jks)
+#   BD_KEYSTORE_PASSWORD
+#   BD_KEY_ALIAS
+#   BD_KEY_PASSWORD
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.BD_KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Testy hry
+        run: node tests/run.js
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Keystore
+        if: env.KS_B64 != ''
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "BD_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build
+        env:
+          BD_KEYSTORE_PASSWORD: ${{ secrets.BD_KEYSTORE_PASSWORD }}
+          BD_KEY_ALIAS: ${{ secrets.BD_KEY_ALIAS }}
+          BD_KEY_PASSWORD: ${{ secrets.BD_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          TASK=assembleDebug
+          if [ -n "${BD_KEYSTORE:-}" ]; then TASK=assembleRelease; fi
+          set +e
+          ./gradlew --no-daemon --console=plain "$TASK" > build.log 2>&1
+          rc=$?
+          set -e
+          cat build.log
+          if [ $rc -ne 0 ]; then
+            # Skutečná chyba jako anotace, aby byla vidět bez otevírání celého logu.
+            msg=$(grep -E "^e: |error:|What went wrong|Could not|> |FAILURE|Caused by" build.log | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Gradle build failed::${msg}"
+            exit $rc
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: braindamage-apk
+          path: app/build/outputs/apk/**/*.apk
+
+      # Podepsaná verze se při každé nové versionName zveřejní jako vydání v<verze> se souborem
+      # braindamage.apk. Existující vydání se nemění.
+      - name: Vydání
+        if: env.BD_KEYSTORE != '' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" braindamage.apk
+          if gh release view "v$V" >/dev/null 2>&1; then echo "Vydání v$V už existuje"; exit 0; fi
+          gh release create "v$V" braindamage.apk --target "$GITHUB_SHA" --title "Braindamage $V" --notes "$(git log -1 --format=%s)"
