@@ -131,5 +131,26 @@ section('kolo');
   ok(h3.reset() && h3.tiles.length === 3, 'znovu vrátí všechna čísla');
 }
 
+// ---------- PWA ----------
+section('PWA');
+{
+  const fs = await import('node:fs');
+  const root = new URL('../', import.meta.url);
+  const sw = fs.readFileSync(new URL('sw.js', root), 'utf8');
+  const files = [...sw.match(/const FILES = \[([\s\S]*?)\];/)[1].matchAll(/'\.\/([^']*)'/g)].map((m) => m[1]);
+  const missing = files.filter((f) => f && !fs.existsSync(new URL(f, root)));
+  eq(missing, [], 'všechny soubory ze seznamu v sw.js existují');
+  const need = [
+    'index.html', 'manifest.webmanifest',
+    ...fs.readdirSync(new URL('js/', root)).map((f) => 'js/' + f),
+    ...fs.readdirSync(new URL('css/', root)).map((f) => 'css/' + f),
+    ...fs.readdirSync(new URL('icons/', root)).filter((f) => f.endsWith('.png')).map((f) => 'icons/' + f),
+  ];
+  eq(need.filter((f) => !files.includes(f)), [], 'sw.js obsahuje všechny soubory aplikace');
+  const man = JSON.parse(fs.readFileSync(new URL('manifest.webmanifest', root), 'utf8'));
+  ok(man.display === 'standalone' && man.start_url === './' && man.icons.some((i) => i.purpose === 'maskable'), 'manifest');
+  for (const i of man.icons) ok(fs.existsSync(new URL(i.src, root)), `ikona ${i.src}`);
+}
+
 console.log(fails ? `${fails} z ${count} testů selhalo` : `vše v pořádku (${count} testů)`);
 process.exit(fails ? 1 : 0);

@@ -14,11 +14,13 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+let swBump = false; // true = server vydává „novou verzi“ service workeru
 const server = http.createServer((req, res) => {
   const p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   const f = p.endsWith('/') ? path.join(p, 'index.html') : p;
   if (!f.startsWith(root) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  if (swBump && f.endsWith('sw.js')) return res.end(fs.readFileSync(f, 'utf8').replace(/CACHE_V = '([^']*)'/, "CACHE_V = '$1-test'"));
   fs.createReadStream(f).pipe(res);
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -35,6 +37,8 @@ page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
 await page.goto(url);
+// snímek během instalace service workeru v headless Chromiu zamrzne – počkat na ni
+await page.evaluate(() => navigator.serviceWorker.ready);
 ok(await page.textContent('[data-level="easy"]') === 'Lehká', 'menu česky podle jazyka prohlížeče');
 await page.screenshot({ path: path.join(outDir, 'menu.png') });
 
@@ -87,9 +91,43 @@ ok(await page.textContent('[data-level="easy"]') === 'Easy', 'volba jazyka se pa
 ok(/^Solved in/.test(await play('expert')), 'expert v angličtině');
 await page.screenshot({ path: path.join(outDir, 'expert-en.png') });
 
+// PWA: manifest, service worker, běh offline
+{
+  const man = await page.evaluate(async () => {
+    const href = document.querySelector('link[rel=manifest]').href;
+    return (await fetch(href)).json();
+  });
+  ok(man.name === 'Braindamage', 'manifest se načte');
+  const swOk = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    return !!reg.active;
+  });
+  ok(swOk, 'service worker je aktivní');
+  await page.reload(); // stránka teď běží pod service workerem
+  ok(await page.evaluate(() => !!navigator.serviceWorker.controller), 'stránku řídí service worker');
+  ok(await page.isHidden('#update'), 'bez nové verze se lišta nezobrazí');
+  await ctx.setOffline(true);
+  await page.reload();
+  ok(await page.textContent('[data-level="easy"]') === 'Easy', 'menu se načte offline');
+  await page.click('[data-level="easy"]');
+  await page.waitForSelector('#tiles .tile', { timeout: 5000 });
+  ok(true, 'zadání vznikne offline (worker z cache)');
+  await page.click('#back');
+  await ctx.setOffline(false);
+
+  // nová verze: lišta se nabídne, po klepnutí se aplikace načte znovu pod novým workerem
+  swBump = true;
+  await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
+  await page.waitForSelector('#update:not([hidden])', { timeout: 10000 });
+  ok(true, 'nová verze se nabídne lištou');
+  await Promise.all([page.waitForEvent('load'), page.click('#updateBtn')]);
+  const v = await page.evaluate(() => caches.keys());
+  ok(v.length === 1 && v[0].endsWith('-test'), `po načtení zůstane jen cache nové verze (${v})`);
+  ok(await page.isHidden('#update'), 'po aktualizaci lišta zmizí');
+}
+
 // vypršení času: zrychlené hodiny, ukáže se řešení
 await page.clock.install();
-await page.click('#toMenu');
 await page.click('[data-level="easy"]');
 await page.waitForSelector('#tiles .tile');
 await page.clock.runFor(61000);

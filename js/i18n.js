@@ -11,6 +11,8 @@ export const T = {
     errNeg: 'Výsledek musí být kladný', errZero: 'Výsledek nesmí být nula',
     errDiv: 'Dělení musí vyjít beze zbytku', pickTile: 'Nejdřív vyberte číslo',
     lang: 'Jazyk',
+    update: 'K dispozici je nová verze', reload: 'Načíst', install: 'Nainstalovat aplikaci',
+    iosHint: 'Instalace na iPhonu: Sdílet → Přidat na plochu.',
   },
   en: {
     numbers: 'Numbers', words: 'Words', soon: 'Coming soon',
@@ -22,6 +24,8 @@ export const T = {
     errNeg: 'The result must be positive', errZero: 'The result must not be zero',
     errDiv: 'Division must have no remainder', pickTile: 'Select a number first',
     lang: 'Language',
+    update: 'A new version is available', reload: 'Load', install: 'Install app',
+    iosHint: 'To install on iPhone: Share → Add to Home Screen.',
   },
 };
 

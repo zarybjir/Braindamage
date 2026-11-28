@@ -58,6 +58,13 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .seg button { min-width: 52px; min-height: 44px; border: 0; background: var(--card); font-weight: 600; }
 .seg button.on { background: var(--accent); color: #fff; }
 
+.bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--new); border-radius: var(--r); padding: 8px 8px 8px 16px; font-size: 15px;
+}
+.bar .btn { min-height: 44px; }
+.foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+
 /* ---------- hra ---------- */
 #lvl { font-weight: 600; }
 .time { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 64px; text-align: right; }

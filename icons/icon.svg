@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1d2433"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="120" text-anchor="middle">
+    <rect x="116" y="116" width="128" height="128" rx="24" fill="#f4f1ea"/>
+    <text x="180" y="222" fill="#1d2433">7</text>
+    <rect x="268" y="116" width="128" height="128" rx="24" fill="#5b8dff"/>
+    <text x="332" y="220" fill="#fff">×</text>
+    <rect x="116" y="268" width="128" height="128" rx="24" fill="#5b8dff"/>
+    <text x="180" y="374" fill="#fff">A</text>
+    <rect x="268" y="268" width="128" height="128" rx="24" fill="#f4f1ea"/>
+    <text x="332" y="374" fill="#1d2433">?</text>
+  </g>
+</svg>

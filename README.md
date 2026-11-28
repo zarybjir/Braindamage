@@ -1,6 +1,12 @@
 # Braindamage
 
-Webová aplikace se dvěma hrami na čas. Půjde nainstalovat z prohlížeče na plochu v iOS i Androidu.
+Webová aplikace se dvěma hrami na čas. Instaluje se z prohlížeče na plochu v iOS i Androidu
+a funguje offline.
+
+Adresa: https://zarybjir.github.io/Braindamage/
+
+- Android (Chrome): tlačítko „Nainstalovat aplikaci“ v menu.
+- iPhone (Safari): Sdílet → Přidat na plochu.
 
 - **Čísla** – z daných čísel složte pomocí + − × ÷ cílové číslo. Každé číslo se použije právě
   jednou, mezivýsledky jsou kladná celá čísla. Čtyři obtížnosti: Lehká, Střední, Těžká, Expert.

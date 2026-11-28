@@ -221,17 +221,25 @@ berou hru jako parametr (`'num'` / `'word'`); nekopíruj je pro druhou hru.
 - iOS manifest čte jen zčásti, proto v `index.html` navíc: `apple-touch-icon` (180 px),
   `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `theme-color`,
   `viewport` s `viewport-fit=cover`.
-- **Service worker** (`sw.js`): při instalaci uloží do cache seznam všech souborů aplikace,
-  odpovídá z cache a na pozadí ji obnovuje. Požadavky na server tabulky necachuje.
+- Ikony: zdroj `icons/icon.svg` (motiv uvnitř středních 80 %, takže slouží i jako maskable),
+  PNG z něj vyrobí `node tools/icons.js`. Po změně SVG ikony znovu vyrenderuj.
+- **Service worker** (`sw.js`): při instalaci uloží do cache seznam všech souborů aplikace
+  (s `cache: 'reload'`, aby obešel 10min mezipaměť GitHub Pages) a odpovídá **jen z cache
+  své verze** – bez obnovy na pozadí, aby se nikdy nesmíchaly soubory dvou verzí. Co v cache
+  není, stáhne a uloží. Požadavky na jiný origin (server tabulky) necachuje.
   Seznamy slov (`dict/*.txt`) se při instalaci nestahují – do cache se uloží až po prvním použití
   daného jazyka; do té doby karta Slova offline nabídne jen sdělení, že slovník není stažen.
   **Při každé změně souborů aplikace zvyš `CACHE_V` v `sw.js`** – jinak nainstalované aplikace
-  zůstanou na staré verzi. Nový soubor = přidat do seznamu v `sw.js`.
-- Nová verze se nenačítá uprostřed kola; nabídne se nenápadnou lištou „K dispozici je nová verze“.
+  zůstanou na staré verzi. Nový soubor = přidat do seznamu v `sw.js` (hlídá `tests/run.js`).
+- Nová verze se nenačítá uprostřed kola: nový worker čeká, v menu se ukáže lišta
+  „K dispozici je nová verze“ a teprve klepnutí pošle `skipWaiting` a stránku načte znovu
+  (`js/pwa.js`). Kontrola nové verze proběhne při startu a při návratu do aplikace.
 - Instalace: Android/Chrome – tlačítko „Nainstalovat“ napojené na `beforeinstallprompt`.
   iOS/Safari tuto událost nemá – místo tlačítka krátký návod (Sdílet → Přidat na plochu).
   V režimu `standalone` se nic z toho nezobrazuje.
-- Vyžaduje **HTTPS** (localhost je výjimka). Nasazení jako statické soubory.
+- Vyžaduje **HTTPS** (localhost je výjimka). Nasazení: **GitHub Pages** z větve `main`, kořen
+  repa – adresa `https://zarybjir.github.io/Braindamage/`. Push do `main` = vydání, proto do
+  `main` patří jen otestovaný stav se zvýšeným `CACHE_V`.
 
 ## Rozhraní
 
