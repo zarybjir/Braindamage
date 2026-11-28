@@ -1,11 +1,12 @@
-# Countdown – pokyny pro Claude
+# Braindamage – pokyny pro Claude
 
 Dvě hry na čas v jedné aplikaci, každá na vlastní kartě: **Čísla** (z daných čísel složit pomocí
 početních operací cílové číslo) a **Slova** (z daných písmen složit co nejdelší slovo). Obě mají
 volnou hru a jedno společné zadání dne s tabulkou nejlepších. Webová aplikace (PWA), kterou jde z prohlížeče nainstalovat na plochu
 v iOS i Androidu a která funguje offline. Bez build kroku a bez npm.
 
-„Countdown“ je pracovní název repa. Principy „z čísel slož cíl“ a „z písmen slož slovo“ jsou
+Aplikace i repo se jmenují **Braindamage** (původní pracovní název repa byl Countdown – nikde
+ho nepoužívej). Principy „z čísel slož cíl“ a „z písmen slož slovo“ jsou
 obecné, ale **nepřebírej nic konkrétního z existujících her a pořadů** – název, vzhled, znělky,
 průběh kola ani přesná pravidla (počty čísel a písmen, způsob jejich výběru, délku limitu). Název
 zobrazený v aplikaci je na jednom místě (`manifest.webmanifest` a `APP_NAME` v `js/data.js`),
@@ -272,10 +273,10 @@ Tabulka je určena trojicí `date`, `game` (`num` / `word`) a u slov `lang`.
 
 ## Ukládání (localStorage)
 
-Klíče `cd-set` (nastavení včetně jazyka), `cd-stats` (statistiky volné hry podle hry a obtížnosti:
+Klíče `bd-set` (nastavení včetně jazyka), `bd-stats` (statistiky volné hry podle hry a obtížnosti:
 odehráno, vyřešeno, nejlepší a průměrný čas; u slov nejdelší slovo a průměrná délka, zvlášť podle
-jazyka), `cd-daily` (podle data, hry a jazyka: stav pokusu, kroky nebo slova, čas, série dnů),
-`cd-player` (id a přezdívka). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
+jazyka), `bd-daily` (podle data, hry a jazyka: stav pokusu, kroky nebo slova, čas, série dnů),
+`bd-player` (id a přezdívka). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
 výchozí hodnotou, uložená data nemaž.
 
 ## Spuštění a ověření
