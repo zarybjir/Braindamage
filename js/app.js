@@ -11,6 +11,7 @@ import { initProg, renderCard } from './ui-prog.js';
 import { initDaily, renderDaily } from './ui-daily.js';
 import { initRapid } from './ui-rapid.js';
 import { initStats } from './ui-stats.js';
+import { initChallenge } from './ui-challenge.js';
 
 const inMenu = () => $('menu').classList.contains('on');
 initLang(() => { $('ver').textContent = t('version', APP_V); renderCard(); renderDaily(); });
@@ -22,6 +23,7 @@ initProg();
 initDaily();
 initRapid();
 initStats();
+initChallenge();
 initPwa(() => !inMenu());
 
 for (const b of document.querySelectorAll('[data-wlevel]')) b.onclick = () => startWord(b.dataset.wlevel);

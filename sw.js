@@ -9,6 +9,7 @@ const FILES = [
   './js/worker.js', './js/words.js', './js/dict.js', './js/match.js', './js/net.js', './js/ui-match.js',
   './js/update.js', './js/levels.js', './js/progress.js', './js/ui-prog.js', './js/daily.js', './js/ui-daily.js',
   './js/ui-rapid.js', './js/events.js', './js/stats.js', './js/sfx.js', './js/ui-stats.js',
+  './js/challenge.js', './js/ui-challenge.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
 ];
 

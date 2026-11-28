@@ -9,6 +9,7 @@ import { $, set, show, flash, flashText, shake, showTime, showResult, hideResult
 import { analyze } from './solver.js';
 import { sfx } from './sfx.js';
 import { onGameEnd } from './events.js';
+import { sendChallenge } from './ui-challenge.js';
 
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
 let game = null, sel = null, op = null, timer = 0, req = 0, seq = 0;
@@ -173,6 +174,8 @@ function finish() {
     lists: won ? [] : [{ label: t('solution'), items: game.solution.map(stepText) }],
     next: () => startNum(),
     menu: leaveNum,
+    extra: { label: 'challenge', fn: () => sendChallenge({ g: 'num', nums: game.start0.map((x) => x.v), target: game.target,
+      ops: game.ops, limit: Math.round(game.limit / 1000), ok: won, t: Math.round(game.elapsed(now())) }) },
   });
 }
 

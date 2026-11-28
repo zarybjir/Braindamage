@@ -3,6 +3,7 @@ import { WordGame, best, canPick, pickLetter } from './words.js';
 import { WORD_LEVELS, PICK_MIN } from './data.js';
 import { sfx } from './sfx.js';
 import { onGameEnd } from './events.js';
+import { sendChallenge } from './ui-challenge.js';
 import { loadDict } from './dict.js';
 import { t, lang } from './i18n.js';
 import { fmtTime, rng } from './util.js';
@@ -161,6 +162,8 @@ function finish() {
     upper: true,
     next: () => startWord(levelKey),
     menu: leaveWord,
+    extra: { label: 'challenge', fn: () => sendChallenge({ g: 'word', lang: lang(), letters: game.letters.join(''),
+      limit: Math.round(game.limit / 1000), len: b ? b.w.length : 0, t: b ? Math.round(b.t) : 0 }) },
   });
 }
 

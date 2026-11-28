@@ -355,6 +355,48 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await rctx.close();
 }
 
+// ---------- výzva odkazem: vyzvat po volné hře, soupeř zahraje stejné zadání ----------
+{
+  const cctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });
+  await cctx.addInitScript(() => { window.__shared = []; navigator.share = async (d) => { window.__shared.push(d.text); }; });
+  const cp = await cctx.newPage();
+  cp.on('pageerror', (e) => errors.push(`výzva: ${e}`));
+  const solveIn = async (pg) => {
+    await pg.waitForSelector('#board button.tile');
+    const target = +(await pg.textContent('#target'));
+    const nums = await pg.$$eval('#tiles button.tile', (bs) => bs.map((b) => +b.textContent));
+    const ops = await pg.$$eval('#ops button:not(:disabled)', (bs) => bs.map((b) => b.dataset.op).join(''));
+    for (const st of solve(nums, target, ops)) {
+      const vals = await pg.$$eval('#board button.tile', (bs) => bs.map((x) => [+x.textContent, x.classList.contains('sel')]));
+      const ia = vals.findIndex(([v]) => v === st.a);
+      const ib = vals.findIndex(([v], k) => v === st.b && k !== ia);
+      if (!vals[ia][1]) await pg.click(`#board button.tile >> nth=${ia}`);
+      await pg.click(`#ops [data-op="${st.op}"]`);
+      await pg.click(`#board button.tile >> nth=${ib}`);
+    }
+    await pg.waitForSelector('#result:not([hidden])');
+    return { target, nums };
+  };
+  await cp.goto(url);
+  await cp.click('#numLevel [data-v="easy"]');
+  await cp.click('#numPlay');
+  const first = await solveIn(cp);
+  ok(await cp.textContent('#extraBtn') === 'Vyzvat', 'po volné hře tlačítko Vyzvat');
+  await cp.click('#extraBtn');
+  const text = await cp.evaluate(() => window.__shared[0] || '');
+  const link = text.match(/https?:\/\/\S+\?c=\S+/)?.[0];
+  ok(text.startsWith('Výzva Braindamage – Čísla, vyřešeno za') && link, `text výzvy s odkazem (${text.slice(0, 60)}…)`);
+  const op = await cctx.newPage();
+  op.on('pageerror', (e) => errors.push(`výzva soupeř: ${e}`));
+  await op.goto(link);
+  const second = await solveIn(op);
+  ok(second.target === first.target && JSON.stringify([...second.nums].sort()) === JSON.stringify([...first.nums].sort()), 'soupeř hraje stejné zadání');
+  ok(['Výhra', 'Prohra', 'Remíza'].includes(await op.textContent('#resText')) && (await op.textContent('#resSub')).includes('Soupeř: vyřešeno za'),
+    `porovnání s vyzývajícím (${await op.textContent('#resText')} · ${await op.textContent('#resSub')})`);
+  ok(await op.textContent('#next') === 'Vyzvat zpět' && !(await op.evaluate(() => location.search)), 'odveta; odkaz z adresy zmizí');
+  await cctx.close();
+}
+
 // ---------- postup: první dvě úrovně, hvězdy, odemčení, uložení ----------
 {
   const pctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });

@@ -43,8 +43,11 @@ export function showTime(el, game, now) {
 // lists: [{ label, items: [text] }], prázdné seznamy se nezobrazí; upper: velká písmena (slova);
 // col: položky pod sebou
 // next: null = bez tlačítka „další“; nextLabel/menuLabel: klíče textů tlačítek
-let onNext = null, onMenu = null;
-export function showResult({ text, sub = '', lists = [], upper = false, col = false, next, menu, nextLabel = 'next', menuLabel = 'menu' }) {
+let onNext = null, onMenu = null, onExtra = null;
+// extra: { label, fn } – třetí tlačítko (např. Vyzvat)
+export function showResult({ text, sub = '', lists = [], upper = false, col = false, next, menu, nextLabel = 'next', menuLabel = 'menu', extra = null }) {
+  $('extraBtn').hidden = !extra;
+  if (extra) { $('extraBtn').textContent = t(extra.label); onExtra = extra.fn; }
   $('next').hidden = !next;
   $('next').textContent = t(nextLabel);
   $('toMenu').textContent = t(menuLabel);
@@ -72,6 +75,7 @@ export const hideResult = () => { $('result').hidden = true; };
 export const resultOpen = () => !$('result').hidden;
 $('next').onclick = () => onNext?.();
 $('toMenu').onclick = () => onMenu?.();
+$('extraBtn').onclick = () => onExtra?.();
 
 // ---------- jazyk ----------
 export function initLang(onChange) {

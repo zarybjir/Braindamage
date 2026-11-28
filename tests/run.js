@@ -390,6 +390,20 @@ section('statistiky');
   eq(S.newBadges({}, ctx({ kind: 'rapid', game: 'num', score: 10 })), ['rapid10'], 'odznak za rychlou hru');
 }
 
+// ---------- výzva odkazem ----------
+section('výzva');
+{
+  const C = await import('../js/challenge.js');
+  const n = { g: 'num', nums: [3, 8, 2, 5], target: 34, ops: '+-*', limit: 60, ok: true, t: 12345 };
+  eq(C.decode(C.encode(n)), n, 'Čísla: odkaz tam a zpět');
+  const w = { g: 'word', lang: 'cs', letters: 'kočkařů', limit: 90, len: 5, t: 4000 };
+  const code = C.encode(w);
+  ok(/^[A-Za-z0-9_-]+$/.test(code) && JSON.stringify(C.decode(code)) === JSON.stringify(w), 'Slova: odkaz s diakritikou tam a zpět, jen bezpečné znaky');
+  ok(!JSON.stringify(C.decode(C.encode({ ...w, w: 'tajemství' }))).includes('tajemství'), 'slovo vyzývajícího se z odkazu nepřevezme');
+  eq([C.decode('nesmysl'), C.decode(C.encode({ ...n, ops: 'x' })), C.decode(C.encode({ ...n, nums: [1] })),
+    C.decode(C.encode({ ...w, letters: 'ab' })), C.decode(C.encode({ ...w, lang: 'de' }))], [null, null, null, null, null], 'neplatné odkazy se odmítnou');
+}
+
 // ---------- texty ----------
 section('texty');
 eq(Object.keys(T.cs).filter((k) => !(k in T.en)), [], 'angličtině nechybí žádný text');
