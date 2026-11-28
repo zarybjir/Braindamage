@@ -242,6 +242,43 @@ section('slova');
   ok(w2.finish(500) && w2.status === 'done' && w2.elapsed(9999) === 500, 'ukončení tlačítkem Hotovo');
 }
 
+// ---------- zápas ----------
+section('zápas');
+{
+  const { MATCH } = await import('../js/data.js');
+  const { roundType, roundPuzzle, compare, Match } = await import('../js/match.js');
+  eq([...Array(MATCH.rounds).keys()].map(roundType).join(','), 'num,word,num,word,num,word,num,word,num,word', 'kola se střídají');
+  for (const level of Object.keys(MATCH.levels)) {
+    const m = { seed: 12345, level, lang: 'cs' };
+    const a = [], b = [];
+    for (let i = 0; i < MATCH.rounds; i++) {
+      a.push(roundPuzzle(m, i, DICT.cs.common));
+      b.push(roundPuzzle(m, i, DICT.cs.common));
+    }
+    eq(a, b, `${level}: oba hráči dostanou stejná zadání`);
+    ok(a.every((p, i) => (roundType(i) === 'num' ? p.target > 1 && p.solution.length : p.letters.length > 0)), `${level}: všechna kola mají zadání`);
+    ok(new Set(a.filter((_, i) => roundType(i) === 'num').map((p) => p.target + '|' + p.nums)).size === 5, `${level}: kola Čísel se neopakují`);
+  }
+  ok(JSON.stringify(roundPuzzle({ seed: 1, level: 'easy', lang: 'cs' }, 0)) !== JSON.stringify(roundPuzzle({ seed: 2, level: 'easy', lang: 'cs' }, 0)), 'jiný zápas, jiná zadání');
+
+  eq(compare('num', { ok: true, t: 5000 }, { ok: true, t: 7000 }), 1, 'čísla: rychlejší vyhrává');
+  eq(compare('num', { ok: false, t: 0 }, { ok: true, t: 90000 }), -1, 'čísla: vyřešené porazí nevyřešené');
+  eq(compare('num', { ok: false, t: 0 }, { ok: false, t: 0 }), 0, 'čísla: nikdo nevyřešil – remíza');
+  eq(compare('word', { len: 6, t: 50000 }, { len: 5, t: 1000 }), 1, 'slova: delší vyhrává');
+  eq(compare('word', { len: 6, t: 3000 }, { len: 6, t: 2000 }), -1, 'slova: stejná délka – dřív odeslané');
+  eq(compare('word', { len: 0, t: 0 }, { len: 0, t: 0 }), 0, 'slova: nikdo nic – remíza');
+
+  const mt = new Match({ seed: 1, level: 'easy', lang: 'cs' });
+  mt.set(0, 0, { ok: true, t: 1000 });
+  eq(mt.winner(0), null, 'kolo bez výsledku soupeře nemá vítěze');
+  mt.set(1, 0, { ok: true, t: 2000 });
+  mt.set(0, 1, { len: 4, t: 1 }); mt.set(1, 1, { len: 5, t: 1 });
+  mt.set(0, 2, { ok: false, t: 0 }); mt.set(1, 2, { ok: false, t: 0 });
+  eq([mt.winner(0), mt.winner(1), mt.winner(2)], [0, 1, -1], 'vítězové kol');
+  eq(mt.score(), [1, 1], 'body');
+  ok(!mt.done(), 'zápas ještě neskončil');
+}
+
 // ---------- texty ----------
 section('texty');
 eq(Object.keys(T.cs).filter((k) => !(k in T.en)), [], 'angličtině nechybí žádný text');

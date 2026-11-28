@@ -12,8 +12,7 @@ export function show(id) {
 
 // krátké hlášení na právě zobrazené obrazovce
 let msgT = 0;
-export function flash(key) {
-  const el = document.querySelector('.scr.on .msg');
+export function flash(key, el = document.querySelector('.scr.on .msg')) {
   if (!el) return;
   el.textContent = t(key);
   clearTimeout(msgT);
@@ -37,24 +36,30 @@ export function showTime(el, game, now) {
 }
 
 // ---------- výsledek (společný pro obě hry) ----------
-// lists: [{ label, items: [text] }], prázdné seznamy se nezobrazí; upper: velká písmena (slova)
+// lists: [{ label, items: [text] }], prázdné seznamy se nezobrazí; upper: velká písmena (slova);
+// col: položky pod sebou
+// next: null = bez tlačítka „další“; nextLabel/menuLabel: klíče textů tlačítek
 let onNext = null, onMenu = null;
-export function showResult({ text, sub = '', lists = [], upper = false, next, menu }) {
+export function showResult({ text, sub = '', lists = [], upper = false, col = false, next, menu, nextLabel = 'next', menuLabel = 'menu' }) {
+  $('next').hidden = !next;
+  $('next').textContent = t(nextLabel);
+  $('toMenu').textContent = t(menuLabel);
   $('resText').textContent = text;
   $('resSub').textContent = sub;
   $('resSub').hidden = !sub;
   $('resLists').replaceChildren(...lists.filter((l) => l.items.length).map((l) => {
     const d = document.createElement('div');
     const ol = document.createElement('ol');
-    ol.className = 'steps' + (upper ? ' up' : '');
+    ol.className = 'steps' + (upper ? ' up' : '') + (col ? ' col' : '');
     ol.append(...l.items.map((x) => Object.assign(document.createElement('li'), { textContent: x })));
-    d.append(Object.assign(document.createElement('p'), { className: 'lab', textContent: l.label }), ol);
+    if (l.label) d.append(Object.assign(document.createElement('p'), { className: 'lab', textContent: l.label }));
+    d.append(ol);
     return d;
   }));
   onNext = next;
   onMenu = menu;
   $('result').hidden = false;
-  $('next').focus();
+  (next ? $('next') : $('toMenu')).focus();
 }
 export const hideResult = () => { $('result').hidden = true; };
 export const resultOpen = () => !$('result').hidden;

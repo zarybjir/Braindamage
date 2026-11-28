@@ -167,6 +167,28 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
 - Výsledek jde sdílet (Web Share API, jinak kopie do schránky) jako krátký text bez prozrazení
   řešení.
 
+## Hra dvou hráčů (online)
+
+- **Zápas na 10 kol**, střídají se Čísla (kola 1, 3, …) a Slova. Oba hráči dostanou stejná
+  zadání: zakladatel vylosuje klíč zápasu a pošle ho s obtížností a jazykem; zadání si každý
+  vytvoří sám (`roundPuzzle` v `match.js`, Čísla ve workeru). Přes síť jdou jen výsledky kol.
+- **Obtížnost se volí při založení** (Lehká, Střední, Těžká) a určuje obě hry (`MATCH.levels`
+  v `data.js`): Čísla obtížnost + velikost čísel, všechny operace; Slova obtížnost.
+  Slova se hrají v jazyce zakladatele, rozhraní každého hráče zůstává v jeho jazyce.
+- **Bodování:** výhra v kole = 1 bod, remíza bez bodu. Čísla: vyhrává, kdo vyřeší dřív; jakmile
+  soupeř vyřeší, moje kolo končí jako nevyřešené (už nemůžu vyhrát). Slova: delší slovo, při
+  shodě dřív odeslané; kolo končí limitem nebo tlačítkem Hotovo. Časy měří každé zařízení samo.
+- **Spojení bez vlastního serveru:** WebRTC přes PeerJS. Veřejný zprostředkovatel `0.peerjs.com`
+  jen propojí telefony (id `braindamage-<kód>`), data jdou přímo, případně přes veřejné přenosové
+  (TURN) servery PeerJS. Na veřejné služby PeerJS není záruka; když přestanou fungovat, je potřeba
+  vlastní zprostředkovatel (adresa v `net.js`, viz `opts()`).
+- Kód hry má 5 znaků bez zaměnitelných znaků (`net.js`). Soupeř se připojí kódem nebo odkazem
+  `?join=KÓD` (tlačítko Sdílet odkaz). Druhý soupeř se ke stejné hře nepřipojí.
+- **Zprávy:** `hello {v}` → `setup {seed, level, lang, v}` / `bad`; `ready`; `res {i, r}`;
+  `next {i}`; `bye`. `v` = `GEN_V.DICT_V` – při rozdílu zápas nezačne („různé verze aplikace“).
+  Další kolo začne, až oba potvrdí souhrn kola. Odchod soupeře nebo ztráta spojení vrátí do menu
+  s hlášením. Zápas se nikam neukládá.
+
 ## Nastavení a jazyk
 
 - **Jazyk: čeština / angličtina**, volba přímo v menu (přepínač CZ / EN), ne schovaná hluboko
@@ -185,9 +207,11 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
 1. **Než něco napíšeš, najdi, jestli to už neexistuje.** Pomocné funkce patří do `js/util.js`.
 2. **Nejmenší změna, která funguje.** Žádné refaktory ani „úklid“, o které nikdo nežádal.
 3. **Žádné závislosti, frameworky ani build nástroje.** Čisté HTML, CSS a JS; aplikace se nasazuje
-   tak, jak leží v repu.
+   tak, jak leží v repu. Jediná výjimka je `lib/peerjs.min.js` (PeerJS 1.5.4, MIT, licence
+   v `lib/LICENSE-peerjs.txt`) pro hru dvou hráčů – přibalený soubor, ne npm.
 4. **Čísla laď v datech, ne v kódu.** Obtížnosti, limity a rozsahy hodnocení jsou v `js/data.js`.
-5. Nikdy nečti `icons/` (binárky) ani celé soubory v `dict/` (statisíce řádků).
+5. Nikdy nečti `icons/` (binárky), celé soubory v `dict/` (statisíce řádků) ani `lib/` (cizí
+   minifikovaný kód).
 6. Když zadání jde udělat jednodušeji, než bylo popsáno, řekni to dřív, než začneš psát.
 
 ## Struktura
@@ -225,8 +249,12 @@ závislosti ani skripty do něj nepřidávej.
 - `js/ui.js` – společné části rozhraní (menu, stopky `showTime`, výsledek `showResult`, hlášení
   `flash` na aktivní obrazovce, později tabulka, nastavení, statistiky); výsledek je jeden prvek
   `#result` mimo obrazovky her;
-  `js/ui-num.js` a `js/ui-word.js` – herní obrazovka každé hry. `js/app.js` – start, registrace
-  service workeru.
+  `js/ui-num.js` a `js/ui-word.js` – herní obrazovka každé hry, umí i kolo zápasu (`playNum`,
+  `playWord` s daným zadáním a `onEnd`/`onQuit`). `js/app.js` – start, registrace service workeru.
+- `js/match.js` – zápas dvou hráčů: zadání kol ze společného klíče, `compare`, `class Match`
+  (výsledky, vítězové kol, skóre). Bez DOM a sítě, testuje se v Node.
+- `js/net.js` – spojení přes PeerJS (`host(kód)`, `join(kód)`); `js/ui-match.js` – menu, čekárna
+  a průběh zápasu. `lib/` – přibalené knihovny.
 - `dict/` – seznamy slov. `tools/` – skripty pro jejich vytvoření (nejsou součástí aplikace).
 - `server/` – backend tabulky (viz Tabulka nejlepších). `tests/` – testy.
 
@@ -343,6 +371,11 @@ výchozí hodnotou, uložená data nemaž.
   v konzoli a uloží snímky do `tests/out/` (v gitu ignorováno), i v tmavém režimu. Na snímky se
   podívej. Dále: kolo Slov (krátké slovo, nejdelší slovo, výsledek), manifest, service worker,
   hra offline (čísla, stažený i nestažený slovník) a nabídka nové verze.
+- Po změně zápasu dvou hráčů spusť `PEER_BIN=… node tests/duel.js`: dva prohlížeče se propojí
+  přes místní zprostředkovatel PeerJS, odehrají celý zápas (stejná zadání u obou, souhrny kol,
+  konečné skóre 10 : 0) a ověří odchod soupeře. Zprostředkovatel není v repu: v dočasné složce
+  `npm install peer@1` a `PEER_BIN` nastavit na `node_modules/.bin/peerjs`. Bez `PEER_BIN` se
+  test přeskočí. Poslouchá na 127.0.0.1 (IPv6 v prostředí nemusí být).
 - **Když opravíš chybu nebo přidáš funkci, přidej k tomu test.**
 
 ## Pořadí prací
@@ -356,6 +389,7 @@ výchozí hodnotou, uložená data nemaž.
 7. Slova: `words.js`, herní obrazovka, volná hra. **Hotovo.**
 8. Seznamy slov a `tools/dict.js` (**hotovo**), slovo dne v zařízení.
 9. Server a tabulky nejlepších pro obě hry.
+10. Hra dvou hráčů online (PeerJS, bez vlastního serveru). **Hotovo.**
 
 ## Vydání verze
 

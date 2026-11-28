@@ -15,6 +15,18 @@ export const T = {
     sizeSmall: 'Malá', sizeMedium: 'Střední', sizeLarge: 'Velká',
     size_small: 'malá čísla', size_medium: 'střední čísla', size_large: 'velká čísla',
     opsNeed: 'Zapnuté musí zůstat sčítání nebo násobení',
+    duel: 'Hra dvou hráčů',
+    duelDesc: 'Deset kol proti druhému hráči online, střídají se Čísla a Slova. Oba dostanou stejná zadání, kolo vyhrává rychlejší řešení nebo delší slovo. Slova se hrají v jazyce toho, kdo hru založil.',
+    host: 'Založit hru', joinLab: 'Připojit se ke hře', join: 'Připojit', codePh: 'Kód hry', codeLab: 'Kód hry',
+    lobbyWait: 'Čeká se na soupeře. Připojí se kódem nebo odkazem.', shareLink: 'Sdílet odkaz', copied: 'Odkaz zkopírován',
+    shareText: 'Hra Braindamage pro dva hráče, kód {0}:',
+    connecting: 'Navazuje se spojení', preparing: 'Připravují se zadání',
+    errCode: 'Hra s tímto kódem neexistuje', errNet: 'Spojení se nepodařilo navázat',
+    errVer: 'Hráči mají různé verze aplikace. Je potřeba ji aktualizovat.', oppLeft: 'Soupeř opustil hru',
+    waitOpp: 'Čeká se na soupeře', roundN: 'Kolo {0}/{1}', roundWin: 'Výhra v kole', roundLose: 'Prohra v kole',
+    roundTie: 'Remíza v kole', score: 'Skóre {0} : {1}', you: 'Vy', opponent: 'Soupeř',
+    solvedIn: 'vyřešeno za {0}', notSolved: 'nevyřešeno', nextRound: 'Další kolo', matchEnd: 'Výsledek zápasu',
+    matchWin: 'Výhra {0} : {1}', matchLose: 'Prohra {0} : {1}', matchTie: 'Remíza {0} : {1}', leave: 'Ukončit zápas',
     update: 'K dispozici je nová verze', reload: 'Načíst', install: 'Nainstalovat aplikaci',
     iosHint: 'Instalace na iPhonu: Sdílet → Přidat na plochu.',
     wordsDesc: 'Z daných písmen složte co nejdelší slovo. Uznávají se základní tvary slov.',
@@ -41,6 +53,18 @@ export const T = {
     sizeSmall: 'Small', sizeMedium: 'Medium', sizeLarge: 'Large',
     size_small: 'small numbers', size_medium: 'medium numbers', size_large: 'large numbers',
     opsNeed: 'Addition or multiplication must stay on',
+    duel: 'Two players',
+    duelDesc: 'Ten rounds against another player online, alternating Numbers and Words. Both get the same puzzles; a round goes to the faster solution or the longer word. Words are played in the language of the player who created the game.',
+    host: 'Create game', joinLab: 'Join a game', join: 'Join', codePh: 'Game code', codeLab: 'Game code',
+    lobbyWait: 'Waiting for the opponent, who can join with the code or the link.', shareLink: 'Share link', copied: 'Link copied',
+    shareText: 'Braindamage two-player game, code {0}:',
+    connecting: 'Connecting', preparing: 'Preparing puzzles',
+    errCode: 'No game with this code exists', errNet: 'The connection could not be established',
+    errVer: 'The players have different app versions. The app needs to be updated.', oppLeft: 'The opponent left the game',
+    waitOpp: 'Waiting for the opponent', roundN: 'Round {0}/{1}', roundWin: 'Round won', roundLose: 'Round lost',
+    roundTie: 'Round drawn', score: 'Score {0} : {1}', you: 'You', opponent: 'Opponent',
+    solvedIn: 'solved in {0}', notSolved: 'not solved', nextRound: 'Next round', matchEnd: 'Match result',
+    matchWin: 'Won {0} : {1}', matchLose: 'Lost {0} : {1}', matchTie: 'Draw {0} : {1}', leave: 'Leave match',
     update: 'A new version is available', reload: 'Load', install: 'Install app',
     iosHint: 'To install on iPhone: Share → Add to Home Screen.',
     wordsDesc: 'Make the longest word from the given letters. Base forms of words are accepted.',
@@ -61,9 +85,13 @@ export const lang = () => cur;
 export const setLang = (l) => { cur = LANGS.includes(l) ? l : 'cs'; };
 export const t = (k, ...a) => (T[cur][k] ?? k).replace(/\{(\d)\}/g, (_, i) => a[i]);
 
-// doplní texty do prvků s atributem data-t (text) a data-ta (aria-label)
+// doplní texty do prvků s atributem data-t (text), data-ta (aria-label) a data-tp (placeholder)
 export function applyTexts(root = document) {
   document.documentElement.lang = cur;
   for (const el of root.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of root.querySelectorAll('[data-ta]')) el.setAttribute('aria-label', t(el.dataset.ta));
+  for (const el of root.querySelectorAll('[data-tp]')) {
+    el.placeholder = t(el.dataset.tp);
+    el.setAttribute('aria-label', t(el.dataset.tp));
+  }
 }

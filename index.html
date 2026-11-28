@@ -58,6 +58,23 @@
       <button class="btn" data-wlevel="hard" data-t="hard"></button>
     </div>
   </div>
+  <div class="card">
+    <h2 data-t="duel"></h2>
+    <p class="desc" data-t="duelDesc"></p>
+    <p class="lab sel-lab" data-t="difficulty"></p>
+    <div class="choice c3" id="mLevel">
+      <button data-v="easy" data-t="easy"></button><button data-v="medium" data-t="medium"></button>
+      <button data-v="hard" data-t="hard"></button>
+    </div>
+    <button class="btn main wide" id="mHost" data-t="host"></button>
+    <p class="lab sel-lab" data-t="joinLab"></p>
+    <div class="joinrow">
+      <input id="mCode" class="code" inputmode="text" autocomplete="off" autocapitalize="characters"
+             spellcheck="false" maxlength="5" data-tp="codePh">
+      <button class="btn" id="mJoin" data-t="join"></button>
+    </div>
+    <div id="mMsg" class="msg" aria-live="polite"></div>
+  </div>
   <div class="foot">
     <button class="btn main" id="install" data-t="install" hidden></button>
     <p id="iosHint" class="desc" data-t="iosHint" hidden></p>
@@ -116,6 +133,22 @@
     </div>
     <button class="btn" id="wdone" data-t="done"></button>
   </footer>
+</section>
+
+<!-- ---------- čekárna hry dvou hráčů ---------- -->
+<section id="lobby" class="scr">
+  <header class="top">
+    <button class="icon" id="lobbyBack" data-ta="back">‹</button>
+    <span data-t="duel"></span>
+    <span></span>
+  </header>
+  <div class="lobby">
+    <p class="lab" data-t="codeLab"></p>
+    <p id="lobbyCode" class="bigcode"></p>
+    <p id="lobbyMsg" class="desc center"></p>
+    <button class="btn main" id="lobbyShare" data-t="shareLink"></button>
+    <p id="lobbyMsg2" class="msg"></p>
+  </div>
 </section>
 
 <!-- ---------- výsledek (společný pro obě hry) ---------- -->

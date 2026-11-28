@@ -6,13 +6,31 @@ import { fmtTime, rng } from './util.js';
 import { $, show, flash, shake, showTime, showResult, hideResult, resultOpen } from './ui.js';
 
 let game = null, dict = null, levelKey = null, timer = 0, req = 0;
+let mode = null; // kolo zápasu: { onEnd(result), onQuit() }; null = volná hra
 const now = () => performance.now();
 const rnd = () => rng(crypto.getRandomValues(new Uint32Array(1))[0]);
 const ERR = { short: 'errShort', dict: 'errDict', dup: 'errDup' };
 
 // ---------- start kola ----------
+// kolo zápasu s daným zadáním a slovníkem ({ all, common } z loadDict); výsledek { len, t, w } dostane opts.onEnd
+export function playWord(puzzle, wordDict, label, opts) {
+  mode = opts;
+  req++;
+  dict = wordDict;
+  stopTimer();
+  hideResult();
+  show('wplay');
+  $('wplay').classList.remove('loading');
+  $('wlvl').textContent = label;
+  $('wmsg').textContent = '';
+  game = new WordGame(puzzle, now());
+  render();
+  timer = setInterval(tick, 200);
+}
+
 export async function startWord(key) {
   levelKey = key;
+  mode = null;
   game = null;
   stopTimer();
   hideResult();
@@ -74,6 +92,7 @@ function finish() {
   game.finish(now());
   const b = game.best();
   render();
+  if (mode) return mode.onEnd(b ? { len: b.w.length, t: b.t, w: b.w } : { len: 0, t: 0, w: '' });
   showResult({
     text: b ? t('wordBest', b.w.toUpperCase()) : t('noWord'),
     sub: b ? t('wordLen', b.w.length, fmtTime(b.t)) : '',
@@ -104,7 +123,14 @@ function send() {
   }
 }
 
-export function leaveWord() { stopTimer(); game = null; req++; hideResult(); show('menu'); }
+export function leaveWord() {
+  stopTimer();
+  game = null;
+  req++;
+  if (mode) { const m = mode; mode = null; return m.onQuit(); }
+  hideResult();
+  show('menu');
+}
 
 export function initWord() {
   $('wtiles').addEventListener('click', (e) => { const b = e.target.closest('button.tile'); if (b) addLetter(+b.dataset.id); });
@@ -118,7 +144,7 @@ export function initWord() {
     if (!$('wplay').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') return leaveWord();
     if (!game) return;
-    if (resultOpen()) { if (e.key === 'Enter') startWord(levelKey); return; }
+    if (resultOpen()) { if (e.key === 'Enter' && !$('next').hidden) $('next').click(); return; }
     const k = e.key.toLowerCase();
     if (e.key === 'Enter') send();
     else if (e.key === 'Backspace') removeAt(game.word.length - 1);
@@ -130,3 +156,6 @@ export function initWord() {
     e.preventDefault();
   });
 }
+
+// zastaví kolo bez výsledku (zápas skončil, soupeř odešel)
+export function stopWord() { stopTimer(); mode = null; game = null; }

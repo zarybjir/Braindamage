@@ -41,6 +41,18 @@ export const WORD_LEVELS = {
   hard:   { n: 10, carrier: [8, 9], limit: 60, vowels: [35, 50] },
 };
 export const WORD_DAILY = 'hard';
+
+// ---------- Zápas dvou hráčů ----------
+// kola se střídají: sudá Čísla, lichá Slova; obtížnost zápasu se volí při založení
+export const MATCH = {
+  rounds: 10,
+  ops: '+-*/',
+  levels: {
+    easy:   { num: ['easy', 'small'], word: 'easy' },
+    medium: { num: ['medium', 'medium'], word: 'medium' },
+    hard:   { num: ['hard', 'large'], word: 'hard' },
+  },
+};
 // četnost písmen v běžných slovech v tisícinách – vypisuje ji tools/dict.js
 export const LETTER_FREQ = {
   cs: {"a":75,"á":25,"b":16,"c":23,"č":12,"d":35,"ď":1,"e":68,"é":3,"ě":12,"f":4,"g":4,"h":19,"i":42,"í":45,"j":11,"k":43,"l":41,"m":24,"n":71,"ň":1,"o":79,"ó":1,"p":38,"q":1,"r":44,"ř":13,"s":39,"š":9,"t":69,"ť":1,"u":27,"ú":2,"ů":2,"v":44,"w":1,"x":1,"y":10,"ý":17,"z":23,"ž":8},

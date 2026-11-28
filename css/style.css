@@ -115,6 +115,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 }
 .ops button.sel { background: var(--sel); border-color: var(--sel); color: var(--sel-fg); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.result .row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
 
 /* ---------- Slova ---------- */
 .letters { grid-template-columns: repeat(5, 1fr); gap: 8px; }
@@ -138,6 +139,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .result .box {
   width: 100%; max-width: 480px; background: var(--card); border-radius: 20px 20px 0 0;
   padding: 20px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 12px;
+  max-height: 100dvh; overflow-y: auto;
 }
 .big { font-size: 24px; font-weight: 700; margin: 0; text-align: center; }
 
@@ -149,3 +151,16 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- hra dvou hráčů ---------- */
+.joinrow { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.code {
+  min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--tile); color: var(--fg); font: inherit; font-size: 22px; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase; width: 100%;
+}
+.code::placeholder { letter-spacing: normal; font-size: 17px; font-weight: 400; text-transform: none; }
+.lobby { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 10vh; text-align: center; }
+.bigcode { font-size: 56px; font-weight: 800; letter-spacing: .15em; margin: 0; font-variant-numeric: tabular-nums; }
+.lobby .btn { width: 100%; }
+.steps.col { flex-direction: column; align-items: center; gap: 2px; }

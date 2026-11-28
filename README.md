@@ -26,6 +26,11 @@ Backspace vrátí krok, Esc zpět do menu.
 Ovládání Slov: klepnutí na písmeno ho přidá do slova, klepnutí na písmeno ve slově ho vrátí.
 Smazat, Zamíchat, Odeslat. Na počítači: psaní písmen, Enter odešle, Backspace vrátí písmeno.
 
+**Hra dvou hráčů online** – zápas na 10 kol proti druhému hráči, střídají se Čísla a Slova a oba
+dostanou stejná zadání. Zakladatel zvolí obtížnost a dostane pětimístný kód; soupeř se připojí
+kódem nebo sdíleným odkazem. Výhra v kole = 1 bod (Čísla: rychlejší řešení, Slova: delší slovo).
+Telefony se spojí přímo (WebRTC přes veřejnou službu PeerJS), bez vlastního serveru.
+
 Jazyk: čeština nebo angličtina (přepínač v menu); u Slov určuje i slovník a písmena.
 Slovníky pro offline hru se stáhnou při prvním spuštění Slov v daném jazyce. Zdroje
 a licence slovníků jsou v `dict/README.md`.
@@ -43,4 +48,7 @@ a otevřít `http://127.0.0.1:8080/`.
 ```
 node tests/run.js       # logika: řešič, generátor, kola obou her, slovníky
 node tests/browser.js   # rozhraní v prohlížeči (Playwright s Chromiem)
+PEER_BIN=.../node_modules/.bin/peerjs node tests/duel.js   # zápas dvou hráčů (viz CLAUDE.md)
 ```
+
+Přibalená knihovna: `lib/peerjs.min.js` – PeerJS 1.5.4, licence MIT (`lib/LICENSE-peerjs.txt`).

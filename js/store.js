@@ -3,6 +3,7 @@
 const DEF_SET = {
   lang: '', sound: true, vibrate: true, limit: true, name: '',
   numLevel: 'medium', numSize: 'medium', ops: '+-*/', // volby hry Čísla
+  matchLevel: 'medium', // obtížnost zakládaného zápasu
 };
 
 function load(key, def) {

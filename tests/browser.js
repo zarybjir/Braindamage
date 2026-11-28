@@ -41,7 +41,9 @@ page.on('console', (m) => { if (m.type() === 'error' && !(offline && m.text().st
 await page.goto(url);
 // snímek během instalace service workeru v headless Chromiu zamrzne – počkat na ni
 await page.evaluate(() => navigator.serviceWorker.ready);
-ok(await page.textContent('#numLevel [data-v="easy"]') === 'Lehká', 'menu česky podle jazyka prohlížeče');
+await page.waitForFunction(() => document.querySelector('#numLevel [data-v="easy"]').textContent !== '', null, { timeout: 10000 });
+const easyText = await page.textContent('#numLevel [data-v="easy"]');
+ok(easyText === 'Lehká', `menu česky podle jazyka prohlížeče (${easyText})`);
 await page.screenshot({ path: path.join(outDir, 'menu.png') });
 
 // volby Čísel: operace, velikost, zapamatování
@@ -115,10 +117,17 @@ await page.screenshot({ path: path.join(outDir, 'play.png') });
 // rozložení: použitá čísla zmizí z horního řádku, výsledek je ve spodním řádku
 {
   const n = (await page.$$('#tiles button.tile')).length;
-  const [a, b] = await page.$$eval('#tiles button.tile', (bs) => bs.slice(0, 2).map((x) => +x.textContent));
-  await page.click('#tiles button.tile >> nth=0');
+  const vals = await page.$$eval('#tiles button.tile', (bs) => bs.map((x) => +x.textContent));
+  const target = +(await page.textContent('#target'));
+  // dvojice, jejíž součet nedá cíl (jinak by kolo hned skončilo výhrou)
+  let pa = 0, pb = 1;
+  for (let x = 0; x < n; x++) for (let y = x + 1; y < n; y++) if (vals[pa] + vals[pb] === target) { pa = x; pb = y; }
+  const [a, b] = [vals[pa], vals[pb]];
+  // po zkoušce nepovoleného tahu může být dlaždice vybraná – klepnutí by výběr zrušilo
+  const selIdx = await page.$$eval('#tiles button.tile', (bs) => bs.findIndex((x) => x.classList.contains('sel')));
+  if (selIdx !== pa) await page.click(`#tiles button.tile >> nth=${pa}`);
   await page.click('#ops [data-op="+"]');
-  await page.click('#tiles button.tile >> nth=1');
+  await page.click(`#tiles button.tile >> nth=${pb}`); // před sloučením jsou v řádku všechna čísla
   ok((await page.$$('#tiles button.tile')).length === n - 2 && (await page.$$('#tiles .gap')).length === 2,
     'použitá čísla zmizí, jejich místa zůstanou prázdná');
   const res = await page.$$eval('#res button.tile', (bs) => bs.map((x) => [+x.textContent, x.classList.contains('sel')]));

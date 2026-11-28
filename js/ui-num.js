@@ -10,6 +10,8 @@ import { $, set, show, flash, shake, showTime, showResult, hideResult, resultOpe
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
 let game = null, sel = null, op = null, timer = 0, req = 0, seq = 0;
 let ahead = null; // předpočítané další zadání { key, id, g }
+let mode = null;  // kolo zápasu: { onEnd(result), onQuit() }; null = volná hra
+const calls = new Map(); // id požadavku → resolve (zadání pro zápas)
 
 const now = () => performance.now();
 const stepText = (s) => `${s.a} ${OP_SIGN[s.op]} ${s.b} = ${s.r}`;
@@ -26,15 +28,20 @@ const ask = (c) => {
 const prefetch = () => { const c = cfg(); ahead = { key: cfgKey(c), id: ask(c), g: null }; };
 
 // ---------- start kola ----------
-export function startNum() {
-  const c = cfg();
+function prepare(label) {
   game = null;
   stopTimer();
   show('play');
   hideResult();
   $('play').classList.add('loading');
-  $('lvl').textContent = `${t(c.level)} · ${t('size_' + c.size)}`;
+  $('lvl').textContent = label;
   $('target').textContent = '…';
+}
+
+export function startNum() {
+  const c = cfg();
+  mode = null;
+  prepare(`${t(c.level)} · ${t('size_' + c.size)}`);
   $('time').textContent = '';
   $('tiles').replaceChildren();
   $('res').replaceChildren();
@@ -46,7 +53,35 @@ export function startNum() {
   req = pre ? pre.id : ask(c); // předpočítané zadání se ještě počítá – počkat na ně
 }
 
+// ---------- kolo zápasu ----------
+// zadání kol Čísel pro zápas (počítá worker, aby nezamrzlo rozhraní)
+export function matchPuzzles(m, rounds) {
+  return Promise.all(rounds.map((i) => new Promise((resolve, reject) => {
+    calls.set(++seq, { resolve, reject });
+    worker.postMessage({ id: seq, match: m, i });
+  })));
+}
+
+// odehraje kolo s daným zadáním; výsledek { ok, t } dostane opts.onEnd
+export function playNum(puzzle, label, opts) {
+  mode = opts;
+  prepare(label);
+  begin(puzzle);
+}
+
+// soupeř vyřešil dřív – kolo končí jako nevyřešené
+export function endNumRound() {
+  if (!mode || !game || game.status !== 'play') return;
+  stopTimer();
+  game.status = 'timeout';
+  game.tEnd = now();
+  render();
+  mode.onEnd({ ok: false, t: game.elapsed(now()) });
+}
+
 worker.onmessage = ({ data }) => {
+  const call = calls.get(data.id);
+  if (call) { calls.delete(data.id); return data.err ? call.reject(new Error(data.err)) : call.resolve(data.g); }
   if (ahead && data.id === ahead.id) { if (!data.err) ahead.g = data.g; else ahead = null; return; }
   if (data.id !== req) return; // starší požadavek
   if (data.err) { $('msg').textContent = data.err; return; }
@@ -63,7 +98,7 @@ function begin(g) {
   $('target').textContent = game.target;
   render();
   timer = setInterval(tick, 200);
-  prefetch();
+  if (!mode) prefetch();
 }
 
 function stopTimer() { clearInterval(timer); timer = 0; }
@@ -112,6 +147,7 @@ function render() {
 function finish() {
   stopTimer();
   const won = game.status === 'won';
+  if (mode) { render(); return mode.onEnd({ ok: won, t: game.elapsed(now()) }); }
   render();
   showResult({
     text: won ? t('solved', fmtTime(game.elapsed(now()))) : t('timeout'),
@@ -155,7 +191,14 @@ function tapOp(o) {
 function undo() { if (game?.undo()) { sel = op = null; render(); } }
 function reset() { if (game?.reset()) { sel = op = null; render(); } }
 
-export function leaveNum() { stopTimer(); game = null; req = 0; hideResult(); show('menu'); }
+export function leaveNum() {
+  stopTimer();
+  game = null;
+  req = 0;
+  if (mode) { const m = mode; mode = null; return m.onQuit(); }
+  hideResult();
+  show('menu');
+}
 
 // ---------- volby v menu ----------
 function markMenu() {
@@ -205,7 +248,7 @@ export function initNum() {
     if (!$('play').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') return leaveNum();
     if (!game) return;
-    if (resultOpen()) { if (e.key === 'Enter') startNum(); return; }
+    if (resultOpen()) { if (e.key === 'Enter' && !$('next').hidden) $('next').click(); return; }
     const k = { x: '*', X: '*', ':': '/' }[e.key] ?? e.key;
     if (/^[1-9]$/.test(k)) {
       const tl = visible()[+k - 1];
@@ -216,3 +259,6 @@ export function initNum() {
     e.preventDefault();
   });
 }
+
+// zastaví kolo bez výsledku (zápas skončil, soupeř odešel)
+export function stopNum() { stopTimer(); mode = null; game = null; }
