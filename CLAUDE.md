@@ -157,8 +157,9 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
   v nastavení. Mění **texty rozhraní i slovník a písmena** hry Slova. Výchozí podle
   `navigator.language`, pak podle uložené volby. Přepnutí uprostřed kola není možné.
 - Všechny texty rozhraní jsou v `js/i18n.js` (`T.cs`, `T.en`, funkce `t(klíč)`); **žádný text
-  natvrdo v HTML ani v `ui.js`**. Nový text = oba jazyky najednou. Čísla a časy formátuj stejně
-  v obou jazycích.
+  natvrdo v HTML ani v `ui*.js`** (výjimka: název aplikace). V HTML prvek dostane `data-t="klíč"`
+  (text) nebo `data-ta="klíč"` (aria-label) a `applyTexts()` ho vyplní. Nový text = oba jazyky
+  najednou. Čísla a časy formátuj stejně v obou jazycích.
 - **Povolené operace** (+ − × ÷; musí zůstat zapnuté aspoň + nebo ×, jen s − a ÷ zadání
   spolehlivě nevznikají – `opsValid` v `gen.js`) – platí pro volnou hru Čísla a překrývá
   výchozí operace obtížnosti. Generátor tvoří jen zadání řešitelná povolenými operacemi.
@@ -309,8 +310,10 @@ výchozí hodnotou, uložená data nemaž.
   - `i18n`: oba jazyky mají stejnou sadu klíčů.
   Dokud skutečné seznamy slov nejsou přibalené, testy používají malý `tests/dict-<jazyk>.txt`.
 - Po změně rozhraní, manifestu nebo service workeru spusť `node tests/browser.js` (Playwright
-  s Chromiem, zobrazení telefonu): odehraje kolo obou her, přepne jazyk, zkontroluje manifest a registraci service
-  workeru, načtení offline, chyby v konzoli a pořídí snímek. Na snímek se podívej.
+  s Chromiem, zobrazení iPhonu, vlastní statický server): odehraje kolo (zadání přečte a vyřeší
+  řešičem), zkusí nepovolený tah, přepne jazyk, nechá vypršet čas (`page.clock`), hlídá chyby
+  v konzoli a uloží snímky do `tests/out/` (v gitu ignorováno), i v tmavém režimu. Na snímky se
+  podívej. S dalšími kroky přibude hra Slova, manifest, service worker a načtení offline.
 - **Když opravíš chybu nebo přidáš funkci, přidej k tomu test.**
 
 ## Pořadí prací
