@@ -85,3 +85,14 @@ export function initLang(onChange) {
   applyTexts();
   mark();
 }
+
+// ---------- sdílení textu ----------
+// Android aplikace přes systémovou nabídku, prohlížeč přes Web Share, jinak schránka + hlášení
+export async function share(text) {
+  try {
+    if (globalThis.Android?.share) return globalThis.Android.share(text);
+    if (navigator.share) return await navigator.share({ text });
+    await navigator.clipboard.writeText(text);
+    flash('copied', $('resSub'));
+  } catch { /* sdílení zrušeno */ }
+}

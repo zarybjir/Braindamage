@@ -57,18 +57,22 @@ export function startNum() {
 
 // ---------- kolo zápasu ----------
 // zadání kol Čísel pro zápas (počítá worker, aby nezamrzlo rozhraní)
-export function matchPuzzles(m, rounds) {
-  return Promise.all(rounds.map((i) => new Promise((resolve, reject) => {
+// obecný požadavek na worker (zadání zápasu, číslo dne, zadání rychlé hry)
+export function work(msg) {
+  return new Promise((resolve, reject) => {
     calls.set(++seq, { resolve, reject });
-    worker.postMessage({ id: seq, match: m, i });
-  })));
+    worker.postMessage({ id: seq, ...msg, seed: msg.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] });
+  });
 }
+export const matchPuzzles = (m, rounds) => Promise.all(rounds.map((i) => work({ match: m, i })));
 
 // odehraje kolo s daným zadáním; výsledek { ok, t } dostane opts.onEnd
+// opts.elapsed: kolik ms už uplynulo (rozehrané číslo dne po znovuotevření aplikace)
 export function playNum(puzzle, label, opts) {
   mode = opts;
   prepare(label);
   begin(puzzle);
+  if (opts.elapsed) { game.t0 -= opts.elapsed; tick(); }
 }
 
 // soupeř vyřešil dřív – kolo končí jako nevyřešené

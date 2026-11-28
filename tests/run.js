@@ -346,6 +346,23 @@ section('postup');
   eq(P.total(st), 2 * CHAPTER, 'součet hvězd');
 }
 
+// ---------- zadání dne ----------
+section('zadání dne');
+{
+  const D = await import('../js/daily.js');
+  eq([D.addDays('2026-12-31', 1), D.addDays('2026-03-01', -1), D.addDays('2028-02-28', 1)], ['2027-01-01', '2026-02-28', '2028-02-29'], 'posun data');
+  const done = { done: true, ok: true, t: 1000 };
+  const days = { '2026-11-25': { num: done }, '2026-11-26': { 'word-cs': done }, '2026-11-27': { num: done }, '2026-11-20': { num: done } };
+  eq(D.streak(days, '2026-11-28'), 3, 'série trvá, i když dnešek ještě není odehraný');
+  eq(D.streak({ ...days, '2026-11-28': { num: done } }, '2026-11-28'), 4, 'odehraný dnešek sérii prodlouží');
+  eq(D.streak(days, '2026-11-29'), 0, 'vynechaný den sérii přeruší');
+  eq(D.streak({ '2026-11-27': { num: { done: false } } }, '2026-11-28'), 0, 'nedokončený pokus se nepočítá');
+  eq(D.bestStreak(days), 3, 'nejdelší série');
+  const tx = (k, ...a) => `${k}(${a.join(',')})`;
+  const st = D.shareText(tx, 'word', 'cs', '2026-11-28', { done: true, len: 7, t: 42000, w: 'tajemný' }, 3);
+  ok(st.includes('28. 11. 2026') && !st.includes('tajemný') && st.includes('shareWord(7,0:42)'), `sdílený text bez slova (${st})`);
+}
+
 // ---------- texty ----------
 section('texty');
 eq(Object.keys(T.cs).filter((k) => !(k in T.en)), [], 'angličtině nechybí žádný text');

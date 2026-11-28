@@ -21,3 +21,6 @@ export const saveSet = (s) => save('bd-set', s);
 // postup: { stars: { [index úrovně]: 0–3 } }
 export const loadProgress = () => load('bd-progress', { stars: {} });
 export const saveProgress = (p) => save('bd-progress', p);
+// zadání dne: { days: { 'RRRR-MM-DD': { num | word-cs | word-en: pokus } } } (viz daily.js)
+export const loadDaily = () => load('bd-daily', { days: {} });
+export const saveDaily = (d) => save('bd-daily', d);

@@ -8,14 +8,16 @@ import { initPwa } from './pwa.js';
 import { initMatch } from './ui-match.js';
 import { checkUpdate, inApp } from './update.js';
 import { initProg, renderCard } from './ui-prog.js';
+import { initDaily, renderDaily } from './ui-daily.js';
 
 const inMenu = () => $('menu').classList.contains('on');
-initLang(() => { $('ver').textContent = t('version', APP_V); renderCard(); });
+initLang(() => { $('ver').textContent = t('version', APP_V); renderCard(); renderDaily(); });
 $('ver').textContent = t('version', APP_V);
 initNum();
 initWord();
 initMatch();
 initProg();
+initDaily();
 initPwa(() => !inMenu());
 
 for (const b of document.querySelectorAll('[data-wlevel]')) b.onclick = () => startWord(b.dataset.wlevel);

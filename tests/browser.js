@@ -251,6 +251,51 @@ ok((await page.$$('#resLists li')).length > 0, 'po vypršení se ukáže řešen
 await page.emulateMedia({ colorScheme: 'dark' });
 await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
 
+// ---------- zadání dne: jeden pokus, pokračování po odchodu, sdílení ----------
+{
+  const dctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });
+  await dctx.addInitScript(() => { window.__shared = []; navigator.share = async (d) => { window.__shared.push(d.text); }; });
+  const dp = await dctx.newPage();
+  dp.on('pageerror', (e) => errors.push(`den: ${e}`));
+  await dp.goto(url);
+  await dp.waitForFunction(() => document.getElementById('dNum').textContent !== '');
+  ok(await dp.textContent('#dNum') === 'Číslo dne' && await dp.textContent('#dStreak') === 'série: 0', 'karta zadání dne');
+  await dp.click('#dNum');
+  await dp.waitForSelector('#board button.tile', { timeout: 15000 });
+  const target = +(await dp.textContent('#target'));
+  const nums = await dp.$$eval('#tiles button.tile', (bs) => bs.map((b) => +b.textContent));
+  for (const st of solve(nums, target, '+-*/')) {
+    const vals = await dp.$$eval('#board button.tile', (bs) => bs.map((x) => [+x.textContent, x.classList.contains('sel')]));
+    const ia = vals.findIndex(([v]) => v === st.a);
+    const ib = vals.findIndex(([v], k) => v === st.b && k !== ia);
+    if (!vals[ia][1]) await dp.click(`#board button.tile >> nth=${ia}`);
+    await dp.click(`#ops [data-op="${st.op}"]`);
+    await dp.click(`#board button.tile >> nth=${ib}`);
+  }
+  await dp.waitForSelector('#result:not([hidden])');
+  ok((await dp.textContent('#resText')).startsWith('Vyřešeno za') && (await dp.textContent('#resSub')).includes('série: 1'), 'číslo dne vyřešeno, série 1');
+  await dp.click('#next'); // Sdílet
+  const sh = await dp.evaluate(() => window.__shared[0] || '');
+  ok(sh.startsWith('Braindamage · Číslo dne') && sh.includes('série: 1') && !sh.includes(String(target)), `sdílení bez řešení (${sh})`);
+  await dp.click('#toMenu');
+  ok((await dp.textContent('#dNum')).startsWith('Číslo dne · '), 'karta ukazuje odehrané číslo dne');
+  await dp.click('#dNum');
+  await dp.waitForSelector('#result:not([hidden])');
+  ok((await dp.textContent('#resSub')).includes('dnes již odehráno'), 'druhý pokus není – ukáže se výsledek');
+  await dp.click('#toMenu');
+  // slovo dne: odchod a návrat, čas běží dál
+  await dp.click('#dWord');
+  await dp.waitForSelector('#wtiles button.tile', { timeout: 15000 });
+  await dp.waitForTimeout(2200);
+  await dp.click('#wback');
+  ok((await dp.textContent('#dWord')).includes('rozehráno'), 'rozehrané slovo dne');
+  await dp.click('#dWord');
+  await dp.waitForSelector('#wtiles button.tile');
+  const left = await dp.textContent('#wtime');
+  ok(left <= '0:58', `po návratu čas běží dál od původního startu (${left})`);
+  await dctx.close();
+}
+
 // ---------- postup: první dvě úrovně, hvězdy, odemčení, uložení ----------
 {
   const pctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });

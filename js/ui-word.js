@@ -29,6 +29,7 @@ export function playWord(puzzle, wordDict, label, opts) {
   $('wlvl').textContent = label;
   $('wmsg').textContent = '';
   game = new WordGame(puzzle, now());
+  if (opts.elapsed) game.t0 -= opts.elapsed; // rozehrané slovo dne
   render();
   timer = setInterval(tick, 200);
 }
