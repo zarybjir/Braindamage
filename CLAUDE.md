@@ -1,15 +1,21 @@
 # Countdown – pokyny pro Claude
 
-Matematická hra na čas: hráč dostane několik čísel a pomocí početních operací z nich má složit
-zadané cílové číslo. Webová aplikace (PWA), kterou jde z prohlížeče nainstalovat na plochu
+Dvě hry na čas v jedné aplikaci, každá na vlastní kartě: **Čísla** (z daných čísel složit pomocí
+početních operací cílové číslo) a **Slova** (z daných písmen složit co nejdelší slovo). Obě mají
+volnou hru a jedno společné zadání dne s tabulkou nejlepších. Webová aplikace (PWA), kterou jde z prohlížeče nainstalovat na plochu
 v iOS i Androidu a která funguje offline. Bez build kroku a bez npm.
 
-„Countdown“ je pracovní název repa. Princip „z čísel slož cíl“ je obecný, ale **nepřebírej nic
-konkrétního z existujících her a pořadů** – název, vzhled, znělky ani přesná pravidla. Název
+„Countdown“ je pracovní název repa. Principy „z čísel slož cíl“ a „z písmen slož slovo“ jsou
+obecné, ale **nepřebírej nic konkrétního z existujících her a pořadů** – název, vzhled, znělky,
+průběh kola ani přesná pravidla (počty čísel a písmen, způsob jejich výběru, délku limitu). Název
 zobrazený v aplikaci je na jednom místě (`manifest.webmanifest` a `APP_NAME` v `js/data.js`),
 aby šel snadno změnit.
 
-## Pravidla hry
+Úvodní obrazovka: dvě karty (Čísla, Slova), u každé volná hra a zadání dne; dále nastavení
+a volba jazyka. Obě hry sdílejí vzhled, stopky, výsledkovou obrazovku, statistiky a tabulku –
+**co jde, piš jednou pro obě** (viz Struktura).
+
+## Čísla – pravidla
 
 1. Zadání tvoří **N čísel** a **cíl**. Hráč čísla spojuje operacemi, dokud nezbude jediné číslo
    rovné cíli.
@@ -45,24 +51,111 @@ hodnocení (`rate` v `solver.js`) z těchto údajů: počet různých řešení,
 největšího mezivýsledku, nutnost „oklik“ (mezivýsledek větší než cíl). Každá obtížnost má
 povolený rozsah hodnocení; generátor zkouší kandidáty, dokud jeden nevyhoví.
 
-### Nastavení
-
-- **Povolené operace** (+ − × ÷, aspoň jedna zapnutá) – platí pro volnou hru a překrývá výchozí
-  operace obtížnosti. Generátor tvoří jen zadání řešitelná povolenými operacemi.
-- Zvuk, vibrace, časový limit volné hry (zapnuto/vypnuto), přezdívka pro tabulku.
-- Nastavení se **netýká čísla dne** – to má pravidla pevná.
-
 ### Číslo dne
 
-- **Jedno zadání denně, stejné pro všechny**, vždy v obtížnosti Expert se všemi čtyřmi operacemi.
+Vždy v obtížnosti Expert se všemi čtyřmi operacemi. Výsledek: čas do vyřešení. Bez limitu, ale
+po 10 minutách se pokus uzavře jako nevyřešený. Pořadí v tabulce podle času. Společná pravidla
+viz Zadání dne.
+
+## Slova – pravidla
+
+1. Zadání tvoří **N písmen**. Hráč z nich skládá slovo; každou dlaždici lze použít nejvýš jednou,
+   všechna písmena použít nemusí.
+2. Cílem je **co nejdelší slovo**, které je ve slovníku zvoleného jazyka. Nejkratší uznané slovo
+   má 3 písmena.
+3. Kolo trvá do vypršení limitu. Během něj lze **odeslat libovolný počet slov**; počítá se
+   nejdelší uznané. Hráč může kolo ukončit dřív tlačítkem „Hotovo“.
+4. Výsledek kola: délka nejlepšího slova a čas, kdy bylo odesláno. Po skončení se ukáže nejdelší
+   možné slovo (nebo několik stejně dlouhých) a seznam odeslaných slov.
+5. **Každé zadání obsahuje aspoň jedno dlouhé slovo** – generátor ho do písmen vkládá (viz níže).
+
+### Zadávání
+
+Písmena jsou dlaždice dole, nad nimi řádek skládaného slova. Klepnutí na dlaždici ji přidá na
+konec slova, klepnutí na písmeno ve slově ho vrátí. Tlačítka: **Smazat** (vše zpět), **Zamíchat**
+(přeskládá dlaždice, pomáhá vidět jiná slova), **Odeslat**.
+
+- Neuznané slovo: řádek se krátce zatřese a zobrazí se „Slovo není ve slovníku“. Žádná penalizace.
+- Uznané slovo se zapíše do seznamu pod dlaždicemi s délkou; nejlepší je zvýrazněné.
+- Na počítači: psaní na klávesnici vybírá dlaždice, Enter odešle, Backspace vrátí písmeno.
+
+### Písmena a jazyk
+
+- **Čeština:** písmena s diakritikou jsou samostatné dlaždice (`a` a `á` jsou různá písmena),
+  `ch` se skládá ze dvou dlaždic `c` + `h`. Slovo se porovnává přesně včetně diakritiky.
+- **Angličtina:** 26 písmen bez diakritiky.
+- Vše malými písmeny v kódu a datech; velká písmena jsou jen věc zobrazení (CSS).
+- Generátor: vybere ze slovníku náhodné „nosné“ slovo požadované délky, doplní zbylá písmena
+  podle četnosti písmen v jazyce (tabulka v `data.js`) s hlídáním podílu samohlásek, a zamíchá.
+  Nosná slova se berou jen z podmnožiny **běžných slov** (`dict/<jazyk>-common.txt`), aby řešení
+  nebylo slovo, které nikdo nezná.
+
+### Obtížnosti (výchozí hodnoty)
+
+| Obtížnost | Písmen | Nosné slovo | Limit |
+|---|---|---|---|
+| Lehká | 7 | 5–6 písmen | 90 s |
+| Střední | 8 | 6–7 písmen | 75 s |
+| Těžká | 10 | 8–9 písmen | 60 s |
+
+### Slovník
+
+Ověření slova probíhá **v zařízení proti přibalenému seznamu slov**, ne dotazem na cizí službu:
+funguje offline, je okamžité a stejný seznam použije server při kontrole výsledků dne.
+
+- `dict/cs.txt`, `dict/en.txt` – jedno slovo na řádek, malá písmena, seřazeno, jen slova délky
+  3 až 10 písmen. Načítají se až při prvním otevření karty Slova v daném jazyce a ukládají se
+  do cache service workeru. V paměti jako `Set`.
+- **Zdroj musí být uznávaný slovník s licencí, která přibalení dovoluje.** Volně použitelné
+  oficiální slovníky s veřejným API pro češtinu nejsou; oficiální turnajové seznamy (česká
+  i anglická scrabble) jsou chráněné. Výchozí návrh: čeština ze slovníku pro kontrolu pravopisu
+  (hunspell `cs_CZ`), angličtina z volného seznamu (např. ENABLE). **Před přibalením ověř licenci
+  a zdroj i licenci uveď v `dict/README.md` a na obrazovce „O aplikaci“. Volbu zdroje potvrď
+  s uživatelem.**
+- **Které tvary platí:** v první verzi jen **základní tvary** (1. pád jednotného čísla,
+  infinitiv, 1. stupeň), bez vlastních jmen a zkratek. Je to jednoduché pravidlo a malý soubor.
+  Rozšíření na všechny tvary je možné později (seznam se vygeneruje znovu, soubor bude výrazně
+  větší). Pravidlo je popsané v nápovědě hry.
+- Seznamy se **neupravují ručně**. Vytváří je `tools/dict.js` (Node, bez npm) ze zdrojových
+  souborů, které v repu nejsou; skript filtruje délku, znaky, vlastní jména a vulgarismy
+  (`tools/blocklist-<jazyk>.txt` – tato slova se neuznávají ani nevybírají jako nosná).
+- Soubory v `dict/` nikdy nečti celé – jen `grep` na konkrétní slovo.
+- **Změna seznamu mění slovo dne** – po ní zvyš `DICT_V` (obdoba `GEN_V`).
+
+### Slovo dne
+
+Jedno zadání denně **pro každý jazyk zvlášť** (různá písmena, oddělené tabulky), obtížnost
+Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě dřívější čas odeslání.
+
+- **Tabulka slova dne se zobrazí až po odehrání** – obsahuje slova ostatních hráčů a prozradila
+  by řešení. Platí to na straně serveru, ne jen skrytím v rozhraní (viz Tabulka nejlepších).
+  Tabulka z předchozích dnů je přístupná vždy.
+- Sdílený text výsledku obsahuje jen datum, délku slova a čas – ne slovo.
+
+## Zadání dne (společné pro Čísla i Slova)
+
+- **Jedno zadání denně, stejné pro všechny**, s pevnými pravidly – nastavení se ho netýká.
 - Vzniká deterministicky z data: seed = datum `RRRR-MM-DD` v pásmu **Europe/Prague** (ne místní
-  čas zařízení) + verze generátoru `GEN_V`. Nové zadání o půlnoci pražského času.
-- **Jeden pokus denně.** Rozehraný pokus se ukládá, zavření aplikace čas nezastaví.
-- Výsledek: čas do vyřešení. Bez limitu, ale po 10 minutách se pokus uzavře jako nevyřešený.
-- **Tabulka nejlepších** je jen pro číslo dne: pořadí podle času, zobrazuje dnešek a včerejšek,
-  vlastní řádek je zvýrazněný. Volná hra má jen místní statistiky v zařízení.
+  čas zařízení) + hra + (u slov) jazyk + verze `GEN_V` / `DICT_V`. Nové zadání o půlnoci pražského
+  času.
+- **Jeden pokus denně na hru** (u slov na hru a jazyk). Rozehraný pokus se ukládá, zavření
+  aplikace čas nezastaví.
+- **Tabulka nejlepších** je jen pro zadání dne: zobrazuje dnešek a včerejšek, vlastní řádek je
+  zvýrazněný. Volná hra má jen místní statistiky v zařízení.
 - Výsledek jde sdílet (Web Share API, jinak kopie do schránky) jako krátký text bez prozrazení
-  řešení: datum, čas, počet kroků zpět.
+  řešení.
+
+## Nastavení a jazyk
+
+- **Jazyk: čeština / angličtina**, volba přímo v menu (přepínač CZ / EN), ne schovaná hluboko
+  v nastavení. Mění **texty rozhraní i slovník a písmena** hry Slova. Výchozí podle
+  `navigator.language`, pak podle uložené volby. Přepnutí uprostřed kola není možné.
+- Všechny texty rozhraní jsou v `js/i18n.js` (`T.cs`, `T.en`, funkce `t(klíč)`); **žádný text
+  natvrdo v HTML ani v `ui.js`**. Nový text = oba jazyky najednou. Čísla a časy formátuj stejně
+  v obou jazycích.
+- **Povolené operace** (+ − × ÷, aspoň jedna zapnutá) – platí pro volnou hru Čísla a překrývá
+  výchozí operace obtížnosti. Generátor tvoří jen zadání řešitelná povolenými operacemi.
+- Zvuk, vibrace, časový limit volné hry Čísla (zapnuto/vypnuto), přezdívka pro tabulku.
 
 ## Jak pracovat (šetři kód i tokeny)
 
@@ -71,7 +164,7 @@ povolený rozsah hodnocení; generátor zkouší kandidáty, dokud jeden nevyhov
 3. **Žádné závislosti, frameworky ani build nástroje.** Čisté HTML, CSS a JS; aplikace se nasazuje
    tak, jak leží v repu.
 4. **Čísla laď v datech, ne v kódu.** Obtížnosti, limity a rozsahy hodnocení jsou v `js/data.js`.
-5. Nikdy nečti `icons/` (binárky).
+5. Nikdy nečti `icons/` (binárky) ani celé soubory v `dict/` (statisíce řádků).
 6. Když zadání jde udělat jednodušeji, než bylo popsáno, řekni to dřív, než začneš psát.
 
 ## Struktura
@@ -83,16 +176,29 @@ i server. Všechny cesty jsou **relativní** (`./js/app.js`), aby aplikace běž
 - `index.html` – jedna stránka, obrazovky jako `<section>` přepínané třídou.
 - `manifest.webmanifest`, `sw.js`, `icons/` – viz PWA.
 - `css/style.css` – jeden soubor, barvy a rozměry jako CSS proměnné, světlý i tmavý režim.
-- `js/data.js` – `APP_NAME`, `GEN_V`, tabulka `LEVELS`, limity, texty.
+- `js/data.js` – `APP_NAME`, `APP_V`, `GEN_V`, `DICT_V`, tabulky obtížností obou her, limity,
+  četnosti písmen podle jazyka.
+- `js/i18n.js` – texty rozhraní česky a anglicky.
 - `js/util.js` – `rng(seed)` (mulberry32), hash řetězce na seed, formát času, datum v Praze.
 - `js/solver.js` – `solve(nums, target, ops)` (najde řešení jako seznam kroků), `rate(...)`.
   Čistá funkce, jen celá čísla.
 - `js/gen.js` – `generate(level, ops, rand)` a `daily(dateStr)`. Náhoda **jen přes předaný `rand`**.
-- `js/game.js` – `class Game`: stav kola (dlaždice, kroky, zpět, výhra, vypršení). Nezná DOM ani
-  čas zařízení – čas dostává zvenku, aby šla testovat v Node.
+- `js/game.js` – `class Game`: stav kola Čísel (dlaždice, kroky, zpět, výhra, vypršení). Nezná DOM
+  ani čas zařízení – čas dostává zvenku, aby šla testovat v Node.
+- `js/words.js` – hra Slova: `letters(level, lang, dict, rand)`, `dailyLetters(dateStr, lang, dict)`,
+  `canBuild(word, letters)`, `best(letters, dict)` (nejdelší možná slova), `class WordGame` (stav
+  kola: skládané slovo, odeslaná slova, nejlepší). Slovník dostává jako parametr (`Set`), sám nic
+  nenačítá – stejně jako `Game` nezná DOM ani čas.
+- `js/dict.js` – načtení seznamu slov pro jazyk (fetch, rozdělení na řádky, `Set`), jednou za běh.
 - `js/store.js` – localStorage. `js/api.js` – volání serveru tabulky.
-- `js/ui.js` – vykreslení obrazovek a vstup. `js/app.js` – start, registrace service workeru.
+- `js/ui.js` – společné části rozhraní (menu, stopky, výsledek, tabulka, nastavení, statistiky);
+  `js/ui-num.js` a `js/ui-word.js` – herní obrazovka každé hry. `js/app.js` – start, registrace
+  service workeru.
+- `dict/` – seznamy slov. `tools/` – skripty pro jejich vytvoření (nejsou součástí aplikace).
 - `server/` – backend tabulky (viz Tabulka nejlepších). `tests/` – testy.
+
+Společné věci (stopky, výsledková obrazovka, tabulka, sdílení, ukládání pokusu dne, statistiky)
+berou hru jako parametr (`'num'` / `'word'`); nekopíruj je pro druhou hru.
 
 ## PWA (instalace a offline)
 
@@ -103,6 +209,8 @@ i server. Všechny cesty jsou **relativní** (`./js/app.js`), aby aplikace běž
   `viewport` s `viewport-fit=cover`.
 - **Service worker** (`sw.js`): při instalaci uloží do cache seznam všech souborů aplikace,
   odpovídá z cache a na pozadí ji obnovuje. Požadavky na server tabulky necachuje.
+  Seznamy slov (`dict/*.txt`) se při instalaci nestahují – do cache se uloží až po prvním použití
+  daného jazyka; do té doby karta Slova offline nabídne jen sdělení, že slovník není stažen.
   **Při každé změně souborů aplikace zvyš `CACHE_V` v `sw.js`** – jinak nainstalované aplikace
   zůstanou na staré verzi. Nový soubor = přidat do seznamu v `sw.js`.
 - Nová verze se nenačítá uprostřed kola; nabídne se nenápadnou lištou „K dispozici je nová verze“.
@@ -113,22 +221,23 @@ i server. Všechny cesty jsou **relativní** (`./js/app.js`), aby aplikace běž
 
 ## Rozhraní
 
-- **Na výšku, pro jednu ruku.** Cíl a čas nahoře, dlaždice uprostřed, operace a Zpět/Znovu dole
-  v dosahu palce. Dotykové cíle nejméně 48 px, mezi nimi mezera.
+- **Na výšku, pro jednu ruku.** Cíl (u Slov skládané slovo) a čas nahoře, dlaždice uprostřed,
+  ovládací tlačítka dole v dosahu palce. Obě hry používají stejné dlaždice, barvy a rozložení. Dotykové cíle nejméně 48 px, mezi nimi mezera.
 - Výška přes `100dvh`, okraje přes `env(safe-area-inset-*)`. Vypnout dvojité klepnutí pro zoom
   (`touch-action: manipulation`), výběr textu a dlouhý stisk na dlaždicích.
-- Funguje i na počítači: klávesy číslic vybírají dlaždice podle pořadí, `+ - * /` operace,
-  Backspace zpět.
+- Funguje i na počítači. Čísla: klávesy číslic vybírají dlaždice podle pořadí, `+ - * /` operace,
+  Backspace zpět. Slova: viz Zadávání.
 - Stopky se počítají z časových značek (`performance.now()`), ne přičítáním v intervalu –
   interval jen překresluje. Po návratu z pozadí musí čas sedět.
 - Animace krátké (do 200 ms) a respektují `prefers-reduced-motion`.
-- Texty česky, v **neutrálním tónu**: bez vykřičníků, žertů a oslovování hráče
-  („Vyřešeno za 0:42“, „Čas vypršel“, „Dnešní číslo je již odehráno“).
+- Texty v obou jazycích v **neutrálním tónu**: bez vykřičníků, žertů a oslovování hráče
+  („Vyřešeno za 0:42“, „Čas vypršel“, „Dnešní číslo je již odehráno“, „Slovo není ve slovníku“).
 
 ## Generátor a řešič
 
 - **Determinismus:** stejný seed dá na každém zařízení stejné zadání. Žádné `Math.random()`,
-  `Date` ani desetinná čísla v `solver.js`, `gen.js` a `game.js`.
+  `Date` ani desetinná čísla v `solver.js`, `gen.js`, `game.js` a `words.js`. Řazení řetězců
+  v generátoru slov jen porovnáním kódů znaků, ne `localeCompare` (liší se mezi zařízeními).
 - Řešič: rekurzivní slučování dvojic s memoizací podle setříděné množiny čísel. Pro 6 čísel musí
   doběhnout do zhruba 100 ms na telefonu; generování zadání do 500 ms, jinak ho přesuň do Web
   Workeru.
@@ -141,12 +250,20 @@ Statická stránka sdílenou tabulku neudrží, je potřeba malý backend. Vých
 serverless funkce s databází (Cloudflare Worker + D1) ve složce `server/`. **Volba hostingu je
 otevřená – před založením se zeptej.**
 
-- `POST /start {date, player}` – server uloží čas začátku pokusu. Druhý start téhož hráče
-  v témže dni vrátí původní čas.
-- `POST /finish {date, player, name, steps, genV}` – server sám vygeneruje zadání dne (importuje
+Tabulka je určena trojicí `date`, `game` (`num` / `word`) a u slov `lang`.
+
+- `POST /start {date, game, lang, player}` – server uloží čas začátku pokusu. Druhý start téhož
+  hráče v téže tabulce vrátí původní čas.
+- Čísla: `POST /finish {…, name, steps, genV}` – server sám vygeneruje zadání dne (importuje
   `js/gen.js`), **přehraje kroky a ověří je**, čas spočítá ze svého času startu. Klientem
   hlášený čas se nepoužívá.
-- `GET /board?date=` – prvních 50 a pozice hráče.
+- Slova: `POST /word {…, name, word, dictV}` – volá se při každém uznaném slově, které je delší
+  než dosavadní nejlepší. Server vygeneruje písmena dne (`js/words.js`), ověří, že slovo jde
+  z písmen složit, **je v seznamu slov** a limit ještě neuplynul; čas bere ze svých hodin.
+  Server má stejné seznamy slov jako aplikace.
+- `GET /board?date=&game=&lang=&player=` – prvních 50 a pozice hráče. **Dnešní tabulku slov vrátí
+  jen hráči, jehož pokus už skončil** (ukončil ho, nebo od jeho startu uplynul limit); jinak
+  vrátí jen počet hráčů. Starší dny a tabulku čísel vrací vždy.
 - Bez účtů: `player` je náhodné id vytvořené při prvním spuštění a uložené v zařízení, `name`
   přezdívka (2–16 znaků, ořezat, filtrovat znaky). Žádné osobní údaje.
 - **Offline:** číslo dne jde hrát i bez připojení (zadání vzniká v zařízení), ale výsledek se
@@ -155,8 +272,9 @@ otevřená – před založením se zeptej.**
 
 ## Ukládání (localStorage)
 
-Klíče `cd-set` (nastavení), `cd-stats` (statistiky volné hry podle obtížnosti: odehráno,
-vyřešeno, nejlepší a průměrný čas), `cd-daily` (podle data: stav pokusu, kroky, čas, série dnů),
+Klíče `cd-set` (nastavení včetně jazyka), `cd-stats` (statistiky volné hry podle hry a obtížnosti:
+odehráno, vyřešeno, nejlepší a průměrný čas; u slov nejdelší slovo a průměrná délka, zvlášť podle
+jazyka), `cd-daily` (podle data, hry a jazyka: stav pokusu, kroky nebo slova, čas, série dnů),
 `cd-player` (id a přezdívka). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
 výchozí hodnotou, uložená data nemaž.
 
@@ -168,9 +286,16 @@ výchozí hodnotou, uložená data nemaž.
   - 200 vygenerovaných zadání na každou obtížnost a kombinaci operací má řešení, používá jen
     povolené operace a hodnocením spadá do rozsahu obtížnosti,
   - `daily('2026-01-01')` dá dvakrát totéž a odpovídá hodnotě uložené v testu (hlídá `GEN_V`),
-  - `Game` odmítne nepovolené tahy, zpět vrací stav přesně, výhra se pozná.
+  - `Game` odmítne nepovolené tahy, zpět vrací stav přesně, výhra se pozná,
+  - slova: `canBuild` hlídá počet stejných písmen a diakritiku; 200 zadání na obtížnost a jazyk
+    obsahuje nosné slovo požadované délky a `best` ho (nebo delší) najde; `dailyLetters` dá
+    dvakrát totéž a odpovídá hodnotě uložené v testu (hlídá `DICT_V`); `WordGame` počítá nejdelší
+    uznané slovo a neuznává slovo kratší než 3 písmena,
+  - seznamy slov: seřazené, bez duplicit, jen povolené znaky a délky, žádné slovo z blocklistu,
+  - `i18n`: oba jazyky mají stejnou sadu klíčů.
+  Dokud skutečné seznamy slov nejsou přibalené, testy používají malý `tests/dict-<jazyk>.txt`.
 - Po změně rozhraní, manifestu nebo service workeru spusť `node tests/browser.js` (Playwright
-  s Chromiem, zobrazení telefonu): odehraje kolo, zkontroluje manifest a registraci service
+  s Chromiem, zobrazení telefonu): odehraje kolo obou her, přepne jazyk, zkontroluje manifest a registraci service
   workeru, načtení offline, chyby v konzoli a pořídí snímek. Na snímek se podívej.
 - **Když opravíš chybu nebo přidáš funkci, přidej k tomu test.**
 
@@ -181,15 +306,19 @@ výchozí hodnotou, uložená data nemaž.
 3. Nastavení (operace, zvuk, limit), místní statistiky.
 4. PWA: manifest, ikony, service worker, instalace, offline.
 5. Číslo dne v zařízení (jeden pokus, uložení, sdílení výsledku).
-6. Server a tabulka nejlepších.
+6. Jazyk rozhraní (`i18n`) – zavést hned při stavbě rozhraní v kroku 2, zde jen doplnit angličtinu.
+7. Slova: `words.js` s testy na malém slovníku, herní obrazovka, volná hra.
+8. Seznamy slov (po potvrzení zdroje a licence), `tools/dict.js`, slovo dne v zařízení.
+9. Server a tabulky nejlepších pro obě hry.
 
 ## Vydání verze
 
 - Zvyš `CACHE_V` v `sw.js` a verzi zobrazenou v nastavení (`APP_V` v `js/data.js`).
+- Po změně generátoru čísel `GEN_V`, po změně seznamů slov nebo generátoru písmen `DICT_V`.
 - Commit ve stylu `1.2: krátký popis změn`.
 - Změna viditelná pro hráče patří i do `README.md` (česky).
 
 ## Styl
 
-- Texty v aplikaci, komentáře, README i commity česky. Texty v aplikaci neutrálně.
+- Komentáře, README i commity česky. Texty v aplikaci česky a anglicky, neutrálně.
 - Krátké názvy, kompaktní kód, sekce oddělené `// ---------- název ----------`.
