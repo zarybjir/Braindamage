@@ -73,9 +73,11 @@ je pak vždy statisícový. `minDiv` a `minMax` z řešiče jsou připravené pr
 
 ### Číslo dne
 
-Vždy Expert, velká čísla, všechny čtyři operace (`NUM_DAILY`) – volby z menu se ho netýkají. Výsledek: čas do vyřešení. Bez limitu, ale
-po 10 minutách se pokus uzavře jako nevyřešený. Pořadí v tabulce podle času. Společná pravidla
-viz Zadání dne.
+Tři obtížnosti (`NUM_DAILY`), vždy všechny čtyři operace – volby z menu se ho netýkají:
+Lehká = obtížnost Lehká, malá čísla (4 čísla), limit 15 min; Střední = Střední, střední čísla
+(5 čísel), 20 min; Těžká = Expert, velká čísla (6 čísel), 30 min – původní číslo dne. Výsledek:
+čas do vyřešení; po vypršení limitu se pokus uzavře jako nevyřešený. Pořadí v tabulce podle času.
+Společná pravidla viz Zadání dne.
 
 ## Slova – pravidla
 
@@ -158,8 +160,10 @@ funguje offline, je okamžité a stejný seznam použije server při kontrole v�
 
 ### Slovo dne
 
-Jedno zadání denně **pro každý jazyk zvlášť** (různá písmena, oddělené tabulky), obtížnost
-Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě dřívější čas odeslání.
+Jedno zadání denně **pro každý jazyk a obtížnost zvlášť** (různá písmena, oddělené tabulky).
+Obtížnosti podle `WORD_DAILY` / `WORD_LEVELS`: Lehká 7 písmen a 90 s, Střední 8 písmen a 75 s,
+Těžká 10 písmen a 60 s (původní slovo dne). Pořadí v tabulce: delší slovo, při shodě dřívější
+čas odeslání.
 
 - **Tabulka slova dne se zobrazí až po odehrání** – obsahuje slova ostatních hráčů a prozradila
   by řešení. Platí to na straně serveru, ne jen skrytím v rozhraní (viz Tabulka nejlepších).
@@ -168,12 +172,15 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
 
 ## Zadání dne (společné pro Čísla i Slova)
 
-- **Jedno zadání denně, stejné pro všechny**, s pevnými pravidly – nastavení se ho netýká.
+- **Jedno zadání denně v každé ze tří obtížností (Lehká, Střední, Těžká), stejné pro všechny**,
+  s pevnými pravidly – nastavení se ho netýká. Obtížnosti jsou kvůli slabším hráčům; volí se na
+  kartě v menu (`set.dailyLevel`, výchozí Střední), obtížnost s odehraným číslem i slovem má ✓.
 - Vzniká deterministicky z data: seed = datum `RRRR-MM-DD` v pásmu **Europe/Prague** (ne místní
-  čas zařízení) + hra + (u slov) jazyk + verze `GEN_V` / `DICT_V`. Nové zadání o půlnoci pražského
-  času.
-- **Jeden pokus denně na hru** (u slov na hru a jazyk). Rozehraný pokus se ukládá, zavření
-  aplikace čas nezastaví.
+  čas zařízení) + hra + (u slov) jazyk + obtížnost + verze `GEN_V` / `DICT_V`. Těžká obtížnost
+  má seed bez obtížnosti (původní tvar), takže se dosavadní zadání dne nezměnila. Nové zadání
+  o půlnoci pražského času.
+- **Jeden pokus denně na hru a obtížnost** (u slov i na jazyk). Rozehraný pokus se ukládá,
+  zavření aplikace čas nezastaví. Do série se počítá dokončené zadání v kterékoli obtížnosti.
 - **Tabulka nejlepších** je jen pro zadání dne: zobrazuje dnešek a včerejšek, vlastní řádek je
   zvýrazněný. Volná hra má jen místní statistiky v zařízení.
 - Výsledek jde sdílet (Web Share API, jinak kopie do schránky) jako krátký text bez prozrazení
@@ -204,8 +211,10 @@ Těžká: 10 písmen, limit 60 s. Pořadí v tabulce: delší slovo, při shodě
 
 ## Další režimy a motivace
 
-- **Zadání dne** (`daily.js`, `ui-daily.js`): karta v menu, Číslo dne a Slovo dne (pro jazyk
-  rozhraní). Pokus se založí při otevření (`bd-daily`, start v epoch ms) – po zavření a návratu běží
+- **Zadání dne** (`daily.js`, `ui-daily.js`): karta v menu s volbou obtížnosti, Číslo dne a Slovo
+  dne (pro jazyk rozhraní). Pokus se založí při otevření (`bd-daily`, klíč `slot(hra, jazyk,
+  obtížnost)`: `num`, `word-cs` pro Těžkou, jinak s příponou `-easy` / `-medium`; start v epoch
+  ms) – po zavření a návratu běží
   čas dál (`opts.elapsed` v `playNum`/`playWord`), rozehrané Čísla začínají znovu od zadání.
   Série = dny v řadě s aspoň jedním dokončeným zadáním dne. Sdílení: text bez řešení a bez slova.
   Tabulka nejlepších zatím není (potřebuje server).
@@ -420,7 +429,8 @@ Statická stránka sdílenou tabulku neudrží, je potřeba malý backend. Vých
 serverless funkce s databází (Cloudflare Worker + D1) ve složce `server/`. **Volba hostingu je
 otevřená – před založením se zeptej.**
 
-Tabulka je určena trojicí `date`, `game` (`num` / `word`) a u slov `lang`.
+Tabulka je určena hodnotami `date`, `game` (`num` / `word`), `level` (`easy` / `medium` / `hard`)
+a u slov `lang`. Každá obtížnost má vlastní tabulku; všechny požadavky níže nesou i `level`.
 
 - `POST /start {date, game, lang, player}` – server uloží čas začátku pokusu. Druhý start téhož
   hráče v téže tabulce vrátí původní čas.
@@ -444,7 +454,7 @@ Tabulka je určena trojicí `date`, `game` (`num` / `word`) a u slov `lang`.
 
 Klíče `bd-set` (nastavení včetně jazyka), `bd-stats` (statistiky volné hry podle hry a obtížnosti:
 odehráno, vyřešeno, nejlepší a průměrný čas; u slov nejdelší slovo a průměrná délka, zvlášť podle
-jazyka), `bd-daily` (podle data, hry a jazyka: stav pokusu, kroky nebo slova, čas, série dnů),
+jazyka), `bd-daily` (podle data, hry, jazyka a obtížnosti: stav pokusu, kroky nebo slova, čas, série dnů),
 `bd-player` (id a přezdívka), `bd-progress` (hvězdy úrovní postupu), `bd-badges` (odznaky). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
 výchozí hodnotou, uložená data nemaž.
 

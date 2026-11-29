@@ -116,6 +116,20 @@ section('generátor');
   // Když se tato hodnota změní, změnilo se číslo dne – zvyš GEN_V a hodnotu uprav.
   eq([d1.nums, d1.target], [[10, 3, 15, 3, 4, 40], 783], 'číslo dne 2026-01-01 (hlídá GEN_V)');
   ok(JSON.stringify(daily('2026-01-02')) !== JSON.stringify(d1), 'jiný den, jiné číslo');
+  // tři obtížnosti: těžká je původní číslo dne, lehká a střední vlastní zadání
+  eq(daily('2026-01-01', 'hard'), d1, 'těžké číslo dne = původní číslo dne');
+  const de = daily('2026-01-01', 'easy'), dm = daily('2026-01-01', 'medium');
+  ok(de.nums.length === 4 && de.nums.every((n) => n <= 10) && dm.nums.length === 5, `lehké 4 malá čísla, střední 5 čísel (${de.nums}; ${dm.nums})`);
+  eq(daily('2026-01-01', 'easy'), de, 'lehké číslo dne je opakovatelné');
+  ok(JSON.stringify(de.nums) !== JSON.stringify(dm.nums) && de.ops === '+-*/' && dm.ops === '+-*/', 'obtížnosti mají různá zadání, všechny operace');
+  for (const dl of ['easy', 'medium']) {
+    let bad = 0;
+    for (let k = 1; k <= 20; k++) {
+      const g = daily(`2026-02-${String(k).padStart(2, '0')}`, dl);
+      if (!verify(g.nums, g.target, g.ops, g.solution.map((s) => [s.a, s.op, s.b]))) bad++;
+    }
+    eq(bad, 0, `${dl}: 20 čísel dne má platné řešení`);
+  }
 }
 
 // ---------- kolo ----------
@@ -214,6 +228,8 @@ section('slova');
   // Když se tyto hodnoty změní, změnilo se slovo dne – zvyš DICT_V a hodnoty uprav.
   eq(dailyLetters('2026-01-01', 'cs', DICT.cs.common).letters.join(''), 'rttrensiao', 'slovo dne cs 2026-01-01 (hlídá DICT_V)');
   eq(dailyLetters('2026-01-01', 'en', DICT.en.common).letters.join(''), 'toarcrescu', 'slovo dne en 2026-01-01 (hlídá DICT_V)');
+  eq(dailyLetters('2026-01-01', 'cs', DICT.cs.common, 'hard'), dailyLetters('2026-01-01', 'cs', DICT.cs.common), 'těžké slovo dne = původní slovo dne');
+  eq(['easy', 'medium'].map((dl) => dailyLetters('2026-01-01', 'cs', DICT.cs.common, dl).letters.length), [7, 8], 'lehké slovo dne 7 písmen, střední 8');
 
   const dict = new Set(['kočka', 'oko', 'kok']);
   const w = new WordGame({ letters: [...'kočkax'], limit: 60 }, 1000);
@@ -374,6 +390,10 @@ section('zadání dne');
   eq(D.streak({ '2026-11-27': { num: { done: false } } }, '2026-11-28'), 0, 'nedokončený pokus se nepočítá');
   eq(D.bestStreak(days), 3, 'nejdelší série');
   const tx = (k, ...a) => `${k}(${a.join(',')})`;
+  eq([D.slot('num', 'cs'), D.slot('word', 'cs', 'hard'), D.slot('num', 'cs', 'easy'), D.slot('word', 'en', 'medium')],
+    ['num', 'word-cs', 'num-easy', 'word-en-medium'], 'klíče pokusů (těžká bez přípony jako dřív)');
+  eq(D.streak({ '2026-11-28': { 'num-easy': done } }, '2026-11-28'), 1, 'sérii prodlouží i lehké zadání');
+  ok(D.shareText(tx, 'num', 'cs', '2026-11-28', done, 1, 'easy').includes('dailyNum() (easy()'), 'sdílený text uvádí obtížnost');
   const st = D.shareText(tx, 'word', 'cs', '2026-11-28', { done: true, len: 7, t: 42000, w: 'tajemný' }, 3);
   ok(st.includes('28. 11. 2026') && !st.includes('tajemný') && st.includes('shareWord(7,0:42)'), `sdílený text bez slova (${st})`);
 }

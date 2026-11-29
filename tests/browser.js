@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { solve } from '../js/solver.js';
 import { best } from '../js/words.js';
 import { LEVELS } from '../js/levels.js';
+import { APP_V } from '../js/data.js';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -265,6 +266,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await dp.goto(url);
   await dp.waitForFunction(() => document.getElementById('dNum').textContent !== '');
   ok(await dp.textContent('#dNum') === 'Číslo dne' && await dp.textContent('#dStreak') === 'série: 0', 'karta zadání dne');
+  ok(await dp.textContent('#dLevel .on') === 'Střední', 'výchozí obtížnost zadání dne je střední');
   await dp.click('#dNum');
   await dp.waitForSelector('#board button.tile', { timeout: 15000 });
   const target = +(await dp.textContent('#target'));
@@ -279,15 +281,27 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   }
   await dp.waitForSelector('#result:not([hidden])');
   ok((await dp.textContent('#resText')).startsWith('Vyřešeno za') && (await dp.textContent('#resSub')).includes('série: 1'), 'číslo dne vyřešeno, série 1');
+  ok((await dp.textContent('#resSub')).includes('Číslo dne · Střední'), 'výsledek uvádí obtížnost');
   await dp.click('#next'); // Sdílet
   const sh = await dp.evaluate(() => window.__shared[0] || '');
-  ok(sh.startsWith('Braindamage · Číslo dne') && sh.includes('série: 1') && !sh.includes(String(target)), `sdílení bez řešení (${sh})`);
+  ok(sh.startsWith('Braindamage · Číslo dne (Střední)') && sh.includes('série: 1') && !sh.includes(String(target)), `sdílení bez řešení (${sh})`);
   await dp.click('#toMenu');
   ok((await dp.textContent('#dNum')).startsWith('Číslo dne · '), 'karta ukazuje odehrané číslo dne');
   await dp.click('#dNum');
   await dp.waitForSelector('#result:not([hidden])');
   ok((await dp.textContent('#resSub')).includes('dnes již odehráno'), 'druhý pokus není – ukáže se výsledek');
   await dp.click('#toMenu');
+  // jiná obtížnost má vlastní zadání a vlastní pokus; volba se pamatuje
+  await dp.click('#dLevel [data-v="easy"]');
+  ok(await dp.textContent('#dNum') === 'Číslo dne', 'lehké číslo dne je ještě neodehrané');
+  await dp.click('#dNum');
+  await dp.waitForSelector('#board button.tile', { timeout: 15000 });
+  ok((await dp.$$('#tiles button.tile')).length === 4, 'lehké číslo dne má 4 čísla');
+  await dp.click('#back');
+  await dp.click('#dLevel [data-v="hard"]');
+  await dp.reload();
+  await dp.waitForFunction(() => document.getElementById('dNum').textContent !== '');
+  ok(await dp.textContent('#dLevel .on') === 'Těžká', 'zvolená obtížnost se pamatuje');
   // slovo dne: odchod a návrat, čas běží dál
   await dp.click('#dWord');
   await dp.waitForSelector('#wtiles button.tile', { timeout: 15000 });
@@ -511,17 +525,17 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
 // ---------- Android aplikace (napodobený most window.Android) ----------
 {
   const actx = await browser.newContext({ ...devices['Pixel 7'], locale: 'cs-CZ' });
-  await actx.addInitScript(() => {
+  await actx.addInitScript((v) => {
     window.__calls = [];
     window.Android = {
-      version: () => '0.14',
+      version: () => v,
       updateInstall: (url) => {
         window.__calls.push(url);
         setTimeout(() => window.AndroidCb.onUpdate('progress', '50'), 50);
       },
       share: (text) => window.__calls.push(text),
     };
-  });
+  }, APP_V);
   // vydání na GitHubu s novější verzí
   await actx.route('https://api.github.com/**', (r) => r.fulfill({
     contentType: 'application/json',
@@ -537,7 +551,7 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   ok((await ap.evaluate(() => window.__calls))[0].endsWith('/v1.0/braindamage.apk'), 'stažení přes most aplikace, průběh v liště');
   ok(await ap.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0), 'v aplikaci se service worker neregistruje');
   ok(await ap.isHidden('#install') && await ap.isHidden('#iosHint'), 'v aplikaci se nenabízí instalace z prohlížeče');
-  ok(await ap.textContent('#ver') === 'Verze 0.14', 'verze v O aplikaci');
+  ok(await ap.textContent('#ver') === `Verze ${APP_V}`, 'verze v O aplikaci');
   ok(await ap.evaluate(() => window.onAndroidBack()) === false, 'zpět v menu aplikaci zavře');
   await ap.click('#numPlay');
   await ap.waitForSelector('#board button.tile');

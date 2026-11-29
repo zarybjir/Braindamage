@@ -1,9 +1,10 @@
 // ---------- zadání dne: série a sdílení (bez DOM, testuje se v Node) ----------
-// days = { 'RRRR-MM-DD': { num: pokus, 'word-cs': pokus, … } }
+// days = { 'RRRR-MM-DD': { num: pokus, 'word-cs': pokus, 'num-easy': pokus, 'word-cs-medium': pokus, … } }
+// (těžká obtížnost bez přípony – stejné klíče jako před zavedením obtížností)
 // pokus = { start: epoch ms, done, ok, t, len } – start se ukládá hned, zavření aplikace čas nezastaví
 import { fmtTime } from './util.js';
 
-export const slot = (game, lang) => (game === 'num' ? 'num' : `word-${lang}`);
+export const slot = (game, lang, dl = 'hard') => (game === 'num' ? 'num' : `word-${lang}`) + (dl === 'hard' ? '' : `-${dl}`);
 
 // posun data RRRR-MM-DD o n dní (kalendářně, bez časových pásem)
 export function addDays(date, n) {
@@ -37,12 +38,12 @@ export function bestStreak(days) {
 export const daysPlayed = (days) => Object.values(days).filter(played).length;
 
 // text ke sdílení – bez řešení a bez slova
-export function shareText(t, game, lang, date, a, st) {
+export function shareText(t, game, lang, date, a, st, dl = 'hard') {
   const [y, m, d] = date.split('-');
   const when = `${+d}. ${+m}. ${y}`;
   const res = game === 'num'
     ? (a.ok ? t('solvedIn', fmtTime(a.t)) : t('notSolved'))
     : (a.len ? t('shareWord', a.len, fmtTime(a.t)) : t('noWord'));
-  const title = game === 'num' ? t('dailyNum') : `${t('dailyWord')} (${lang.toUpperCase()})`;
+  const title = game === 'num' ? `${t('dailyNum')} (${t(dl)})` : `${t('dailyWord')} (${lang.toUpperCase()}, ${t(dl)})`;
   return `Braindamage · ${title} ${when} · ${res} · ${t('streak', st)}`;
 }

@@ -64,8 +64,9 @@ export function generate(c, r) {
 }
 
 // číslo dne: stejné pro všechny podle data v Praze
-export const dailySeed = (date) => hashStr(`num|${date}|${GEN_V}`);
-export function daily(date) {
-  const d = NUM_DAILY;
-  return generate(numConfig(d.level, d.size, d.ops), rng(dailySeed(date)));
+// Těžká obtížnost má původní tvar semínka, aby se dosavadní číslo dne nezměnilo.
+export const dailySeed = (date, dl = 'hard') => hashStr(dl === 'hard' ? `num|${date}|${GEN_V}` : `num|${dl}|${date}|${GEN_V}`);
+export function daily(date, dl = 'hard') {
+  const d = NUM_DAILY[dl];
+  return generate(numConfig(d.level, d.size, d.ops), rng(dailySeed(date, dl)));
 }

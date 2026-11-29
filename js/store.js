@@ -4,6 +4,7 @@ const DEF_SET = {
   lang: '', sound: true, vibrate: true, limit: true, name: '',
   numLevel: 'medium', numSize: 'medium', ops: '+-*/', // volby hry Čísla
   matchLevel: 'medium', // obtížnost zakládaného zápasu
+  dailyLevel: 'medium', // zvolená obtížnost zadání dne
 };
 
 function load(key, def) {
@@ -21,7 +22,7 @@ export const saveSet = (s) => save('bd-set', s);
 // postup: { stars: { [index úrovně]: 0–3 } }
 export const loadProgress = () => load('bd-progress', { stars: {} });
 export const saveProgress = (p) => save('bd-progress', p);
-// zadání dne: { days: { 'RRRR-MM-DD': { num | word-cs | word-en: pokus } } } (viz daily.js)
+// zadání dne: { days: { 'RRRR-MM-DD': { num | word-cs | num-easy | word-en-medium …: pokus } } } (viz daily.js)
 export const loadDaily = () => load('bd-daily', { days: {} });
 export const saveDaily = (d) => save('bd-daily', d);
 // statistiky: { num: {…}, word: {…}, rapid: { num, word } } (viz stats.js)

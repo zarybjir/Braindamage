@@ -33,8 +33,9 @@ Backspace vrátí krok, Esc zpět do menu.
 Ovládání Slov: klepnutí na písmeno ho přidá do slova, klepnutí na písmeno ve slově ho vrátí.
 Smazat, Zamíchat, Odeslat. Na počítači: psaní písmen, Enter odešle, Backspace vrátí písmeno.
 
-**Zadání dne** – každý den jedno číslo a jedno slovo, pro všechny stejné, jeden pokus. Série dnů
-v řadě a sdílení výsledku bez řešení.
+**Zadání dne** – každý den jedno číslo a jedno slovo ve třech obtížnostech (Lehká, Střední,
+Těžká), pro všechny stejné; na každé obtížnosti jeden pokus. Limit čísla dne je 15, 20 a 30 minut.
+Série dnů v řadě a sdílení výsledku bez řešení.
 
 **Rychlá hra** – za 3 minuty co nejvíc zadání Čísel nebo Slov, od lehkých po těžší.
 

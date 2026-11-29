@@ -64,8 +64,11 @@ export function letters(lv, lang, common, r) {
   return g;
 }
 
-export const dailySeed = (date, lang) => hashStr(`word|${lang}|${date}|${DICT_V}`);
-export const dailyLetters = (date, lang, common) => letters(WORD_LEVELS[WORD_DAILY], lang, common, rng(dailySeed(date, lang)));
+// Těžká obtížnost má původní tvar semínka, aby se dosavadní slovo dne nezměnilo.
+export const dailySeed = (date, lang, dl = 'hard') =>
+  hashStr(dl === 'hard' ? `word|${lang}|${date}|${DICT_V}` : `word|${lang}|${dl}|${date}|${DICT_V}`);
+export const dailyLetters = (date, lang, common, dl = 'hard') =>
+  letters(WORD_LEVELS[WORD_DAILY[dl]], lang, common, rng(dailySeed(date, lang, dl)));
 
 // nejdelší slova, která jdou z písmen složit (nejvýš max kusů)
 export function best(lettersArr, dict, max = 5) {

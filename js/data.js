@@ -1,6 +1,6 @@
 // ---------- verze ----------
 export const APP_NAME = 'Braindamage';
-export const APP_V = '0.14'; // = versionName v app/build.gradle.kts
+export const APP_V = '0.15'; // = versionName v app/build.gradle.kts
 export const WEB_URL = 'https://zarybjir.github.io/Braindamage/'; // webová verze (odkaz pro soupeře z aplikace)
 export const GEN_V = 4;  // změna generátoru nebo řešiče čísel → zvýšit (mění číslo dne)
 export const DICT_V = 2; // změna seznamů slov nebo generátoru písmen → zvýšit
@@ -25,8 +25,15 @@ export const NUM_SIZES = {
   large:  { small: [1, 12], big: [15, 20, 30, 40, 60, 80], bigN: 2, target: [100, 999] },
 };
 export const NUM_CANDIDATES = 8;
-export const NUM_DAILY = { level: 'expert', size: 'large', ops: '+-*/' };
-export const DAILY_MAX_MS = 10 * 60 * 1000;
+// Zadání dne má tři obtížnosti; každá je samostatné zadání s vlastním pokusem.
+// Těžká = původní zadání dne (stejné semínko, viz dailySeed v gen.js a words.js).
+export const DAILY_LEVELS = ['easy', 'medium', 'hard'];
+// Číslo dne: obtížnost a velikost čísel z tabulek výše, operace, limit v minutách (pak se pokus uzavře)
+export const NUM_DAILY = {
+  easy:   { level: 'easy', size: 'small', ops: '+-*/', min: 15 },
+  medium: { level: 'medium', size: 'medium', ops: '+-*/', min: 20 },
+  hard:   { level: 'expert', size: 'large', ops: '+-*/', min: 30 },
+};
 
 // ---------- Slova ----------
 export const ALPHABET = {
@@ -42,7 +49,8 @@ export const WORD_LEVELS = {
   medium: { n: 8,  goal: [6, 8], limit: 75, vowels: [35, 55] },
   hard:   { n: 10, goal: [7, 10], limit: 60, vowels: [35, 50] },
 };
-export const WORD_DAILY = 'hard';
+// Slovo dne: obtížnost z WORD_LEVELS (počet písmen, limit)
+export const WORD_DAILY = { easy: 'easy', medium: 'medium', hard: 'hard' };
 // volná hra Slova: hráč volí souhlásky a samohlásky, nejméně PICK_MIN od každého druhu
 export const PICK_MIN = 2;
 

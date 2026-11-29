@@ -1,7 +1,7 @@
 // ---------- service worker ----------
 // Při každé změně souborů aplikace zvyš CACHE_V. Nový soubor přidej do FILES.
 // Soubory se berou jen z cache dané verze – nová verze přijde celá najednou, nikdy napůl.
-const CACHE_V = 'bd-15';
+const CACHE_V = 'bd-16';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/app.js', './js/data.js', './js/game.js', './js/gen.js', './js/i18n.js', './js/pwa.js',
