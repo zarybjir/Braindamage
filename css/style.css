@@ -197,8 +197,19 @@ table.stat td:first-child, table.stat th:first-child { padding-left: 0; }
 .badge.on { opacity: 1; border-color: var(--accent); }
 .badge b { display: block; font-size: 15px; }
 .badge small { color: var(--muted); font-size: 12px; }
-#statsBody .card { margin-bottom: 12px; }
+#statsBody .card, #friendsBody .card { margin-bottom: 12px; }
+#friendsBody .choice { margin-bottom: 8px; }
+.bigcode.small { font-size: 30px; letter-spacing: .08em; text-align: center; margin: 4px 0; }
+.code.name { letter-spacing: normal; text-transform: none; font-size: 18px; font-weight: 600; }
+table.stat tr.me td { font-weight: 700; }
+.flist { list-style: none; margin: 0; padding: 0; }
+.flist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.flist li:first-child { border-top: 0; }
+.flist li span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.flist li small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; letter-spacing: .05em; }
+.flist .btn.sure { border-color: var(--bad); color: var(--bad); }
 .toast {
+  white-space: pre-line;
   position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translateX(-50%);
   background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 600;
   z-index: 10; max-width: 90vw; text-align: center; animation: pop .2s;

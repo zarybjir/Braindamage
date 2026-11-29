@@ -315,6 +315,103 @@ await page.screenshot({ path: path.join(outDir, 'timeout-dark.png') });
   await dctx.close();
 }
 
+// ---------- přátelé: přidání kódem, pozdrav, výsledek dne, upozornění, odebrání ----------
+// ntfy.sh je podvržená v paměti testu (nic se neposílá ven): POST uloží zprávu, GET vrátí zprávy témat.
+{
+  const box = [];
+  let clock = 1795900000;
+  const fakeNtfy = async (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    const cors = { 'access-control-allow-origin': '*' };
+    if (req.method() === 'POST') {
+      box.push({ id: `m${box.length}`, time: ++clock, event: 'message', topic: u.pathname.slice(1), message: req.postData() });
+      return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '{}' });
+    }
+    const topics = u.pathname.split('/')[1].split(',');
+    const body = box.filter((m) => topics.includes(m.topic)).map((m) => JSON.stringify(m)).join('\n');
+    return route.fulfill({ status: 200, headers: cors, contentType: 'application/x-ndjson', body });
+  };
+  const player = async (name) => {
+    const c = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });
+    await c.route('https://ntfy.sh/**', fakeNtfy);
+    const pg = await c.newPage();
+    pg.on('pageerror', (e) => errors.push(`přátelé ${name}: ${e}`));
+    await pg.goto(url);
+    await pg.click('#friendsBtn');
+    await pg.fill('#fName', name);
+    await pg.press('#fName', 'Tab');
+    return { c, pg };
+  };
+  const resync = async (pg) => { await pg.click('#friendsBack'); await pg.click('#friendsBtn'); await pg.waitForTimeout(400); };
+  const A = await player('Anna'), B = await player('Bob');
+  const codeA = await A.pg.textContent('#fCode');
+  ok(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/.test(codeA), `kód pro přátele (${codeA})`);
+  await B.pg.fill('#fAddCode', codeA.toLowerCase());
+  await B.pg.click('#fAdd');
+  await B.pg.waitForFunction(() => document.querySelectorAll('#fList li button').length === 1);
+  await B.pg.fill('#fAddCode', codeA);
+  await B.pg.click('#fAdd');
+  ok((await B.pg.textContent('#fMsg')) === 'Přítel už je v seznamu', 'stejného přítele nejde přidat dvakrát');
+  // Anna dostane pozdrav a přidá si Boba sama
+  await resync(A.pg);
+  ok((await A.pg.textContent('#fList')).includes('Bob'), 'pozdrav: druhá strana má přítele automaticky');
+  ok((await A.pg.textContent('#toast')).includes('Nový přítel: Bob'), 'oznámení o novém příteli');
+  await resync(B.pg);
+  ok((await B.pg.textContent('#fList')).includes('Anna'), 'přezdívka přítele dorazila');
+  // Bob zapne upozornění (s napodobeným mostem Android aplikace)
+  await B.pg.evaluate(() => { window.__fr = []; window.Android = { friends: (j) => window.__fr.push(j), notifyAsk: () => { window.__ask = 1; } }; });
+  await B.pg.click('#fNotify [data-v="true"]');
+  const cfg = await B.pg.evaluate(() => { const j = JSON.parse(window.__fr.at(-1)); delete window.Android; return { ...j, ask: window.__ask }; });
+  ok(cfg.notify && cfg.ask === 1 && Object.values(cfg.friends).includes('Anna') && cfg.tx.result === '{0} – {1}: {2}', 'most Android: přátelé, texty, žádost o svolení');
+  // Anna vyřeší lehké číslo dne
+  await A.pg.click('#friendsBack');
+  await A.pg.click('#dLevel [data-v="easy"]');
+  await A.pg.click('#dNum');
+  await A.pg.waitForSelector('#board button.tile', { timeout: 15000 });
+  const target = +(await A.pg.textContent('#target'));
+  const nums = await A.pg.$$eval('#tiles button.tile', (bs) => bs.map((b) => +b.textContent));
+  for (const st of solve(nums, target, '+-*/')) {
+    const vals = await A.pg.$$eval('#board button.tile', (bs) => bs.map((x) => [+x.textContent, x.classList.contains('sel')]));
+    const ia = vals.findIndex(([v]) => v === st.a);
+    const ib = vals.findIndex(([v], k) => v === st.b && k !== ia);
+    if (!vals[ia][1]) await A.pg.click(`#board button.tile >> nth=${ia}`);
+    await A.pg.click(`#ops [data-op="${st.op}"]`);
+    await A.pg.click(`#board button.tile >> nth=${ib}`);
+  }
+  await A.pg.waitForSelector('#result:not([hidden])');
+  await A.pg.waitForTimeout(800); // výsledek se odešle po skončení hry
+  await A.pg.click('#toMenu');
+  ok((await A.pg.textContent('#fSummary')) === 'Dnes zatím nikdo z přátel nehrál.', 'karta v menu: přátelé dnes nehráli');
+  // Bob dostane upozornění a výsledek v přehledu
+  await resync(B.pg);
+  const toastB = await B.pg.textContent('#toast');
+  ok(/^Anna – Číslo dne · Lehká: \d+:\d\d$/.test(toastB), `upozornění na výsledek přítele (${toastB})`);
+  await B.pg.click('#fLevel [data-v="easy"]');
+  const rowsB = await B.pg.$$eval('#fTable tr', (trs) => trs.map((tr) => [...tr.children].map((td) => td.textContent)));
+  ok(rowsB.length === 3 && rowsB[2][0] === 'Anna' && /^\d+:\d\d$/.test(rowsB[2][1]) && rowsB[1][1] === '–', `přehled výsledků (${JSON.stringify(rowsB)})`);
+  await B.pg.click('#friendsBack');
+  ok((await B.pg.textContent('#fSummary')) === 'Dnes hráli: Anna', 'karta v menu: kdo dnes hrál');
+  await B.pg.screenshot({ path: path.join(outDir, 'friends-menu.png') });
+  await B.pg.click('#friendsBtn');
+  await B.pg.click('#fLevel [data-v="easy"]');
+  await B.pg.screenshot({ path: path.join(outDir, 'friends.png'), fullPage: true });
+  // odebrání ve dvou krocích
+  await B.pg.click('#fList li button');
+  ok((await B.pg.textContent('#fList')).includes('Opravdu odebrat'), 'odebrání se potvrzuje');
+  await B.pg.click('#fList li button');
+  ok((await B.pg.textContent('#fList')).includes('Zatím žádní přátelé'), 'přítel odebrán');
+  ok(box.every((m) => !/"(nums|target|letters|w)"/.test(m.message)), 'do ntfy nejde zadání ani slovo');
+  // odkaz ?friend=KÓD
+  const C = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });
+  await C.route('https://ntfy.sh/**', fakeNtfy);
+  const cp = await C.newPage();
+  await cp.goto(`${url}?friend=${codeA.replace('-', '')}`);
+  await cp.waitForFunction(() => !document.getElementById('toast').hidden);
+  ok((await cp.textContent('#toast')).startsWith('Přítel přidán') && !cp.url().includes('friend='), 'odkaz s kódem přidá přítele');
+  await Promise.all([A.c.close(), B.c.close(), C.close()]);
+}
+
 // ---------- rychlá hra: vyřešit, přeskočit, konec po 3 minutách ----------
 {
   const rctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'cs-CZ', serviceWorkers: 'block' });

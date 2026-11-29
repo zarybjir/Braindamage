@@ -1,7 +1,10 @@
 package cz.braindamage.app
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.webkit.JavascriptInterface
@@ -41,5 +44,19 @@ class Bridge(private val act: Activity, private val web: WebView) {
             }
             try { act.startActivity(Intent.createChooser(i, null)) } catch (e: Exception) { }
         }
+    }
+
+    // Přátelé: nastavení kontroly výsledků na pozadí (JSON z ui-friends.js, viz FriendsWorker).
+    @JavascriptInterface
+    fun friends(json: String) {
+        FriendsWorker.configure(act.applicationContext, json)
+    }
+
+    // Po zapnutí upozornění: Android 13+ potřebuje svolení k upozorněním.
+    @JavascriptInterface
+    fun notifyAsk() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            act.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) main.post { act.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1) }
     }
 }

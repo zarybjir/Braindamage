@@ -39,6 +39,11 @@ Z písmen slova dne jde vždy složit běžné slovo nejvýš o 2 písmena krat�
 (u Lehké nejvýš o 1).
 Série dnů v řadě a sdílení výsledku bez řešení.
 
+**Přátelé** – přátelé se přidávají kódem (nebo odkazem) a vidí navzájem své výsledky zadání dne
+za dnešek a včerejšek. Výsledky jdou přes veřejnou službu ntfy.sh bez účtu; posílá se jen kód,
+přezdívka a výsledky, ne řešení ani slova. Volitelná upozornění: v Android aplikaci i na pozadí
+(asi každých 15 minut), v prohlížeči při otevřené aplikaci.
+
 **Rychlá hra** – za 3 minuty co nejvíc zadání Čísel nebo Slov, od lehkých po těžší.
 
 **Výzva** – po volné hře tlačítko Vyzvat pošle odkaz se zadáním a výsledkem; soupeř zahraje totéž

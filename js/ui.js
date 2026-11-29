@@ -99,11 +99,21 @@ export function initLang(onChange) {
 
 // ---------- sdílení textu ----------
 // Android aplikace přes systémovou nabídku, prohlížeč přes Web Share, jinak schránka + hlášení
-export async function share(text) {
+export async function share(text, el = $('resSub')) {
   try {
     if (globalThis.Android?.share) return globalThis.Android.share(text);
     if (navigator.share) return await navigator.share({ text });
     await navigator.clipboard.writeText(text);
-    flash('copied', $('resSub'));
+    flash('copied', el);
   } catch { /* sdílení zrušeno */ }
+}
+
+// ---------- krátké oznámení nahoře (odznak, výsledek přítele) ----------
+let toastT = 0;
+export function toast(text, ms = 4000) {
+  const el = $('toast');
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.hidden = true; }, ms);
 }

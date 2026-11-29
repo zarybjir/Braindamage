@@ -2,7 +2,7 @@
 
 Dvě hry na čas v jedné aplikaci, každá na vlastní kartě: **Čísla** (z daných čísel složit pomocí
 početních operací cílové číslo) a **Slova** (z daných písmen složit co nejdelší slovo). Obě mají
-volnou hru a jedno společné zadání dne s tabulkou nejlepších. Webová aplikace (PWA), kterou jde z prohlížeče nainstalovat na plochu
+volnou hru a jedno společné zadání dne s výsledky přátel. Webová aplikace (PWA), kterou jde z prohlížeče nainstalovat na plochu
 v iOS i Androidu a která funguje offline. Bez build kroku a bez npm. Pro Android je navíc
 **aplikace (APK)** stejným postupem jako hra Osadníci (repo Katan): tytéž soubory hry ve WebView,
 sestavení přes GitHub Actions, aktualizace z vydání na GitHubu (viz Android aplikace).
@@ -76,7 +76,7 @@ je pak vždy statisícový. `minDiv` a `minMax` z řešiče jsou připravené pr
 Tři obtížnosti (`NUM_DAILY`), vždy všechny čtyři operace – volby z menu se ho netýkají:
 Lehká = obtížnost Lehká, malá čísla (4 čísla), limit 15 min; Střední = Střední, střední čísla
 (5 čísel), 20 min; Těžká = Expert, velká čísla (6 čísel), 30 min – původní číslo dne. Výsledek:
-čas do vyřešení; po vypršení limitu se pokus uzavře jako nevyřešený. Pořadí v tabulce podle času.
+čas do vyřešení; po vypršení limitu se pokus uzavře jako nevyřešený.
 Společná pravidla viz Zadání dne.
 
 ## Slova – pravidla
@@ -165,11 +165,9 @@ Obtížnosti podle `WORD_DAILY` / `WORD_LEVELS`: Lehká 7 písmen a 90 s, Střed
 Těžká 10 písmen a 60 s. **Cíl je přísnější než ve volné hře** (`goal` ve `WORD_DAILY`, zadavatel):
 z písmen musí jít složit běžné slovo aspoň ze všech písmen − 2 (Lehká − 1), tedy Lehká 6–7,
 Střední 6–8, Těžká 8–10 písmen. Generátor losuje znovu (česká Těžká v průměru 23×, asi 0,1 s
-na počítači). Pořadí v tabulce: delší slovo, při shodě dřívější čas odeslání.
+na počítači).
 
-- **Tabulka slova dne se zobrazí až po odehrání** – obsahuje slova ostatních hráčů a prozradila
-  by řešení. Platí to na straně serveru, ne jen skrytím v rozhraní (viz Tabulka nejlepších).
-  Tabulka z předchozích dnů je přístupná vždy.
+- **Dnešní délky slov přátel se ukážou až po odehrání** vlastního slova dne (viz Přátelé).
 - Sdílený text výsledku obsahuje jen datum, délku slova a čas – ne slovo.
 
 ## Zadání dne (společné pro Čísla i Slova)
@@ -183,7 +181,7 @@ na počítači). Pořadí v tabulce: delší slovo, při shodě dřívější č
   o půlnoci pražského času.
 - **Jeden pokus denně na hru a obtížnost** (u slov i na jazyk). Rozehraný pokus se ukládá,
   zavření aplikace čas nezastaví. Do série se počítá dokončené zadání v kterékoli obtížnosti.
-- **Tabulka nejlepších** je jen pro zadání dne: zobrazuje dnešek a včerejšek, vlastní řádek je
+- **Výsledky přátel** (viz Přátelé) jsou jen pro zadání dne: dnešek a včerejšek, vlastní řádek
   zvýrazněný. Volná hra má jen místní statistiky v zařízení.
 - Výsledek jde sdílet (Web Share API, jinak kopie do schránky) jako krátký text bez prozrazení
   řešení.
@@ -219,7 +217,7 @@ na počítači). Pořadí v tabulce: delší slovo, při shodě dřívější č
   ms) – po zavření a návratu běží
   čas dál (`opts.elapsed` v `playNum`/`playWord`), rozehrané Čísla začínají znovu od zadání.
   Série = dny v řadě s aspoň jedním dokončeným zadáním dne. Sdílení: text bez řešení a bez slova.
-  Tabulka nejlepších zatím není (potřebuje server).
+  Výsledky přátel viz Přátelé.
 - **Nápověda** (volná hra a úrovně, ne zadání dne, zápas ani rychlá hra): Čísla – `analyze` z
   aktuálního stavu, předvybere číslo a operaci; Slova – odkrývá písmena nejdelšího běžného slova.
   V úrovních každá nápověda ubere hvězdu (splnění dá aspoň 1 ★).
@@ -274,7 +272,7 @@ na počítači). Pořadí v tabulce: delší slovo, při shodě dřívější č
   najednou. Čísla a časy formátuj stejně v obou jazycích.
 - **Volby Čísel** (obtížnost, velikost čísel, operace) jsou přímo na kartě Čísla v menu, viz
   „Volba zadání“. Generátor tvoří jen zadání řešitelná povolenými operacemi.
-- Zvuk, vibrace, časový limit volné hry Čísla (zapnuto/vypnuto), přezdívka pro tabulku.
+- Zvuk, vibrace, časový limit volné hry Čísla (zapnuto/vypnuto); přezdívka pro přátele je na obrazovce Přátelé.
 
 ## Jak pracovat (šetři kód i tokeny)
 
@@ -319,7 +317,8 @@ závislosti ani skripty do něj nepřidávej.
   kola: skládané slovo, odeslaná slova, nejlepší). Slovník dostává jako parametr (`Set`), sám nic
   nenačítá – stejně jako `Game` nezná DOM ani čas.
 - `js/dict.js` – načtení seznamu slov pro jazyk (fetch, rozdělení na řádky, `Set`), jednou za běh.
-- `js/store.js` – localStorage. `js/api.js` – volání serveru tabulky.
+- `js/store.js` – localStorage. `js/friends.js` – přátelé: kód, zprávy, zpracování (bez DOM);
+  `js/ui-friends.js` – karta, obrazovka a synchronizace přes ntfy.sh.
 - `js/ui.js` – společné části rozhraní (menu, stopky `showTime`, výsledek `showResult`, hlášení
   `flash` na aktivní obrazovce, později tabulka, nastavení, statistiky); výsledek je jeden prvek
   `#result` mimo obrazovky her;
@@ -336,7 +335,7 @@ závislosti ani skripty do něj nepřidávej.
   `tools/levels.js` – generátor úrovní.
 - `app/` – Android obal (Kotlin), `gradle/`, `gradlew`, `*.gradle.kts` – sestavení APK,
   `.github/workflows/build.yml` – sestavení na GitHubu.
-- `server/` – backend tabulky (viz Tabulka nejlepších). `tests/` – testy.
+- `tests/` – testy.
 
 Společné věci (stopky, výsledková obrazovka, tabulka, sdílení, ukládání pokusu dne, statistiky)
 berou hru jako parametr (`'num'` / `'word'`); nekopíruj je pro druhou hru.
@@ -353,7 +352,7 @@ berou hru jako parametr (`'num'` / `'word'`); nekopíruj je pro druhou hru.
 - **Service worker** (`sw.js`): při instalaci uloží do cache seznam všech souborů aplikace
   (s `cache: 'reload'`, aby obešel 10min mezipaměť GitHub Pages) a odpovídá **jen z cache
   své verze** – bez obnovy na pozadí, aby se nikdy nesmíchaly soubory dvou verzí. Co v cache
-  není, stáhne a uloží. Požadavky na jiný origin (server tabulky) necachuje.
+  není, stáhne a uloží. Požadavky na jiný origin (ntfy.sh, PeerJS) necachuje.
   Seznamy slov (`dict/*.txt`) se při instalaci nestahují – do cache se uloží až po prvním použití
   daného jazyka; do té doby karta Slova offline nabídne jen sdělení, že slovník není stažen.
   **Při každé změně souborů aplikace zvyš `CACHE_V` v `sw.js`** – jinak nainstalované aplikace
@@ -384,7 +383,8 @@ Převzato z Osadníků (repo Katan), bez hry po místní síti.
   service worker a nabídka instalace se v aplikaci vypínají (`pwa.js`), novou verzi hlídá
   `update.js`, sdílení kódu hry jde přes `Android.share` a odkaz vede na webovou verzi
   (`WEB_URL`), systémové tlačítko zpět volá `window.onAndroidBack()` (`app.js`).
-- Most `window.Android`: `version()`, `updateInstall(url)`, `share(text)`. Zpětné volání
+- Most `window.Android`: `version()`, `updateInstall(url)`, `share(text)`, `friends(json)`,
+  `notifyAsk()` (přátelé, viz Přátelé). Zpětné volání
   `AndroidCb.onUpdate(druh, data)` – `progress` (0–100), `ready`, `error` s kódem
   `url` / `download` / `install` (texty jsou v `i18n.js`, ne v Kotlinu).
 - **Aktualizace:** `update.js` po startu (jen v menu) zjistí poslední vydání
@@ -425,39 +425,46 @@ Převzato z Osadníků (repo Katan), bez hry po místní síti.
 - **Změna generátoru nebo řešiče mění číslo dne.** Po každé takové změně zvyš `GEN_V`; server
   přijímá jen výsledky s aktuální verzí. Nevydávej takovou změnu bez důvodu.
 
-## Tabulka nejlepších (server)
+## Přátelé (výsledky zadání dne přes ntfy.sh)
 
-Statická stránka sdílenou tabulku neudrží, je potřeba malý backend. Výchozí návrh: jedna
-serverless funkce s databází (Cloudflare Worker + D1) ve složce `server/`. **Volba hostingu je
-otevřená – před založením se zeptej.**
+Místo serveru s tabulkou nejlepších (zadavatel): výsledky zadání dne se sdílejí **jen mezi
+přáteli**. Zadání dne zůstává stejné pro všechny (počítá se z data), posílají se jen výsledky.
 
-Tabulka je určena hodnotami `date`, `game` (`num` / `word`), `level` (`easy` / `medium` / `hard`)
-a u slov `lang`. Každá obtížnost má vlastní tabulku; všechny požadavky níže nesou i `level`.
-
-- `POST /start {date, game, lang, player}` – server uloží čas začátku pokusu. Druhý start téhož
-  hráče v téže tabulce vrátí původní čas.
-- Čísla: `POST /finish {…, name, steps, genV}` – server sám vygeneruje zadání dne (importuje
-  `js/gen.js`), **přehraje kroky a ověří je**, čas spočítá ze svého času startu. Klientem
-  hlášený čas se nepoužívá.
-- Slova: `POST /word {…, name, word, dictV}` – volá se při každém uznaném slově, které je delší
-  než dosavadní nejlepší. Server vygeneruje písmena dne (`js/words.js`), ověří, že slovo jde
-  z písmen složit, **je v seznamu slov** a limit ještě neuplynul; čas bere ze svých hodin.
-  Server má stejné seznamy slov jako aplikace.
-- `GET /board?date=&game=&lang=&player=` – prvních 50 a pozice hráče. **Dnešní tabulku slov vrátí
-  jen hráči, jehož pokus už skončil** (ukončil ho, nebo od jeho startu uplynul limit); jinak
-  vrátí jen počet hráčů. Starší dny a tabulku čísel vrací vždy.
-- Bez účtů: `player` je náhodné id vytvořené při prvním spuštění a uložené v zařízení, `name`
-  přezdívka (2–16 znaků, ořezat, filtrovat znaky). Žádné osobní údaje.
-- **Offline:** číslo dne jde hrát i bez připojení (zadání vzniká v zařízení), ale výsledek se
-  do tabulky nezapočítá a hráč se to dozví před začátkem pokusu.
-- Adresa serveru je jedna konstanta v `js/api.js`. Žádné klíče ani tajné údaje v repu.
+- **Kód přítele:** 10 znaků bez zaměnitelných znaků (`friends.js`), zobrazený `XXXXX-XXXXX`,
+  vznikne při prvním spuštění (`bd-friends`). Přítel se přidá kódem, odkazem `?friend=KÓD`
+  nebo tlačítkem Sdílet kód; odebrání ve dvou krocích. Nejvýš 30 přátel.
+- **Doručení přes veřejnou službu ntfy.sh** (bez účtu, CORS povolené, zprávy drží 12 hodin,
+  limity 60 požadavků za 5 minut a 250 zpráv denně na IP). Každý hráč má téma
+  `braindamage-<kód>`; posílá do něj **souhrn** svých dokončených zadání dne za dnešek a včerejšek
+  (`snapshot`: `{v, k:'s', c, n, d: {datum: {slot: [ok, ms, délka]}}}`) – po každém dohraném
+  zadání dne, při změně přezdívky, po přidání přítele a jinak nejvýš jednou za 6 hodin, aby
+  v ntfy nevypršel. Do tématu přítele jde jen **pozdrav** `{k:'h', c, n, to}` při přidání;
+  druhá strana si pak odesílatele přidá sama (přátelství je oboustranné).
+- **Čtení:** jedním požadavkem moje téma a témata přátel (`feedUrl`, `since=12h`), při startu,
+  návratu do aplikace, po zadání dne a každé 2 minuty, když je aplikace vidět. `parseFeed`
+  zahodí neplatné zprávy, `apply` bere souhrn jen z vlastního tématu odesílatele a jen novější
+  než uložený; opakované čtení je bez účinku.
+- **Nic tajného:** posílá se kód, přezdívka a výsledky (čas, délka slova), **nikdy zadání,
+  řešení ani slovo** (hlídá `tests/browser.js`). Dnešní délky slov přátel se ukážou až po
+  odehrání vlastního slova dne v té obtížnosti a jazyce (`hideWord`), jinak by prozradily,
+  jak dlouhé slovo jde složit. Kdo zná cizí kód, může do tématu podvrhnout výsledek – pro hru
+  mezi přáteli přijatelné.
+- **Upozornění** (volitelné, `notify`): v aplikaci krátké oznámení nahoře; **Android aplikace
+  i na pozadí** – `FriendsWorker.kt` (WorkManager, zhruba každých 15 minut, jen se sítí, ne když
+  je hra otevřená) přečte témata a ukáže systémové upozornění. Hra mu přes most `Android.friends(json)`
+  předá přátele, už viděné dnešní výsledky a texty z `i18n.js`; `Android.notifyAsk()` si na
+  Androidu 13+ řekne o svolení. Webová verze upozorňuje jen při otevřené aplikaci (upozornění
+  na pozadí by potřebovala server pro Web Push).
+- Menu: karta Přátelé („Dnes hráli: …“), obrazovka `#friends` (`ui-friends.js`): přehled dnes /
+  včera podle obtížnosti, přezdívka, můj kód, přidání, seznam, upozornění.
 
 ## Ukládání (localStorage)
 
 Klíče `bd-set` (nastavení včetně jazyka), `bd-stats` (statistiky volné hry podle hry a obtížnosti:
 odehráno, vyřešeno, nejlepší a průměrný čas; u slov nejdelší slovo a průměrná délka, zvlášť podle
 jazyka), `bd-daily` (podle data, hry, jazyka a obtížnosti: stav pokusu, kroky nebo slova, čas, série dnů),
-`bd-player` (id a přezdívka), `bd-progress` (hvězdy úrovní postupu), `bd-badges` (odznaky). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
+`bd-friends` (můj kód, přátelé, jejich souhrny, poslední odeslaný souhrn, upozornění),
+`bd-progress` (hvězdy úrovní postupu), `bd-badges` (odznaky). Přístup vždy v `try/catch`; při změně formátu doplň chybějící pole
 výchozí hodnotou, uložená data nemaž.
 
 ## Spuštění a ověření
@@ -478,14 +485,17 @@ výchozí hodnotou, uložená data nemaž.
   - seznamy slov: seřazené, bez duplicit, jen povolené znaky a délky, žádné slovo z blocklistu,
   - `i18n`: oba jazyky mají stejnou sadu klíčů,
   - postup: 200 úrovní střídavě, platná řešení Čísel, slova Slov ve slovníku a L sedí, obtížnost
-    po etapách roste, hvězdy a odemykání.
+    po etapách roste, hvězdy a odemykání,
+  - přátelé: kódy, souhrn jen z dokončených pokusů, zahození neplatných a podvržených zpráv,
+    pozdrav přidá přítele, opakované čtení bez účinku, skrytí dnešních délek slov.
   Testy slov pracují se skutečnými seznamy v `dict/`.
 - Po změně rozhraní, manifestu nebo service workeru spusť `node tests/browser.js` (Playwright
   s Chromiem, zobrazení iPhonu, vlastní statický server): odehraje kolo (zadání přečte a vyřeší
   řešičem), zkusí nepovolený tah, přepne jazyk, nechá vypršet čas (`page.clock`), hlídá chyby
   v konzoli a uloží snímky do `tests/out/` (v gitu ignorováno), i v tmavém režimu. Na snímky se
   podívej. Dále: kolo Slov (krátké slovo, nejdelší slovo, výsledek), manifest, service worker,
-  hra offline (čísla, stažený i nestažený slovník) a nabídka nové verze.
+  hra offline (čísla, stažený i nestažený slovník), nabídka nové verze a přátelé (dva hráči
+  s podvrženou ntfy.sh v paměti testu: přidání kódem, pozdrav, výsledek, upozornění, most Android).
 - Po změně zápasu dvou hráčů spusť `PEER_BIN=… node tests/duel.js`: dva prohlížeče se propojí
   přes místní zprostředkovatel PeerJS, odehrají celý zápas (stejná zadání u obou, souhrny kol,
   konečné skóre 10 : 0) a ověří odchod soupeře. Zprostředkovatel není v repu: v dočasné složce
@@ -503,11 +513,11 @@ výchozí hodnotou, uložená data nemaž.
 6. Jazyk rozhraní (`i18n`) – zavést hned při stavbě rozhraní v kroku 2, zde jen doplnit angličtinu.
 7. Slova: `words.js`, herní obrazovka, volná hra. **Hotovo.**
 8. Seznamy slov a `tools/dict.js` (**hotovo**), slovo dne v zařízení.
-9. Server a tabulky nejlepších pro obě hry.
+9. Výsledky zadání dne mezi přáteli přes ntfy.sh (místo serveru s tabulkou). **Hotovo.**
 10. Hra dvou hráčů online (PeerJS, bez vlastního serveru). **Hotovo.**
 11. Postup 200 úrovní s hvězdami. **Hotovo.**
 12. Zadání dne, statistiky, odznaky, nápověda, rychlá hra, výzvy, úrovně s pravidly, zvuky. **Hotovo.**
-    Tabulka nejlepších čeká na volbu serveru.
+    Místo tabulky nejlepších přátelé (krok 9).
 
 ## Vydání verze
 

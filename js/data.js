@@ -1,6 +1,6 @@
 // ---------- verze ----------
 export const APP_NAME = 'Braindamage';
-export const APP_V = '0.16'; // = versionName v app/build.gradle.kts
+export const APP_V = '0.17'; // = versionName v app/build.gradle.kts
 export const WEB_URL = 'https://zarybjir.github.io/Braindamage/'; // webová verze (odkaz pro soupeře z aplikace)
 export const GEN_V = 4;  // změna generátoru nebo řešiče čísel → zvýšit (mění číslo dne)
 export const DICT_V = 3; // změna seznamů slov, generátoru písmen nebo cíle slova dne → zvýšit

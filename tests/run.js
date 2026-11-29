@@ -411,6 +411,66 @@ section('zadání dne');
   ok(st.includes('28. 11. 2026') && !st.includes('tajemný') && st.includes('shareWord(7,0:42)'), `sdílený text bez slova (${st})`);
 }
 
+// ---------- přátelé ----------
+section('přátelé');
+{
+  const F = await import('../js/friends.js');
+  let seq = 7;
+  const code = F.newCode((n) => Array.from({ length: n }, () => seq++ * 2654435761 >>> 0));
+  ok(F.validCode(code) && F.fmtCode(code).length === 11, `kód přítele ${F.fmtCode(code)}`);
+  eq(F.cleanCode('abcde-fghjk'), 'ABCDEFGHJK', 'kód z textu: velká písmena, bez pomlčky');
+  ok(!F.validCode(F.cleanCode('ABCDE-FGHIO')), 'kód se zaměnitelnými znaky je neplatný');
+  eq(F.cleanName('  Jana <script>  '), 'Jana script', 'přezdívka bez nepovolených znaků');
+  eq([F.parseSlot('num'), F.parseSlot('word-en-easy'), F.parseSlot('num-medium')],
+    [{ game: 'num', lang: '', dl: 'hard' }, { game: 'word', lang: 'en', dl: 'easy' }, { game: 'num', lang: '', dl: 'medium' }], 'klíč pokusu → hra, jazyk, obtížnost');
+
+  const ME = 'AAAAABBBBB', JANA = 'CCCCCDDDDD', PETR = 'EEEEEFFFFF';
+  const days = {
+    '2026-11-29': { 'num-easy': { done: true, ok: true, t: 83000 }, 'word-cs': { done: true, len: 7, t: 41000 }, num: { done: false, start: 1 } },
+    '2026-11-28': { 'num-medium': { done: true, ok: false, t: 1200000 } },
+    '2026-11-20': { num: { done: true, ok: true, t: 5000 } },
+  };
+  const snap = F.snapshot(days, ME, 'Já', '2026-11-29');
+  eq(snap.d, { '2026-11-29': { 'num-easy': [1, 83000, 0], 'word-cs': [0, 41000, 7] }, '2026-11-28': { 'num-medium': [0, 1200000, 0] } },
+    'souhrn: jen dokončené pokusy za dnešek a včerejšek');
+  ok(JSON.stringify(snap).length < 4096, 'souhrn se vejde do zprávy ntfy');
+
+  const line = (topic, m, time = 100) => JSON.stringify({ id: 'x' + time, time, event: 'message', topic, message: JSON.stringify(m) });
+  const jSnap = { v: 1, k: 's', c: JANA, n: 'Jana', d: { '2026-11-29': { 'num-easy': [1, 61000, 0] } } };
+  const feed = [
+    line(F.topic(JANA), jSnap, 100),
+    line(F.topic(ME), F.hello(PETR, 'Petr', ME), 101),
+    line(F.topic(ME), F.hello(JANA, 'Jana', 'GGGGGHHHHH'), 102), // pozdrav jinému hráči
+    line(F.topic(PETR), { ...jSnap, n: 'Falešná Jana' }, 103), // souhrn Jany v cizím tématu
+    line(F.topic(JANA), { ...jSnap, d: { x: 1 } }, 104), // neplatná data
+    '{"event":"keepalive"}', 'nesmysl',
+  ].join('\n');
+  const msgs = F.parseFeed(feed);
+  eq(msgs.length, 4, 'neplatné zprávy se zahodí');
+  let st = { code: ME, friends: [{ c: JANA, n: '' }], snaps: {} };
+  let r = F.apply(st, msgs, '2026-11-29');
+  eq(r.st.friends, [{ c: JANA, n: 'Jana' }, { c: PETR, n: 'Petr' }], 'pozdrav přidá přítele, souhrn doplní přezdívku');
+  eq(r.added, [{ c: PETR, n: 'Petr' }], 'nový přítel z pozdravu');
+  eq(r.fresh.map((x) => [x.c, x.slot]), [[JANA, 'num-easy']], 'nový dnešní výsledek přítele (jen z jeho tématu)');
+  r = F.apply(r.st, msgs, '2026-11-29');
+  ok(!r.fresh.length && !r.added.length, 'opakované čtení stejných zpráv nic nového nepřinese');
+  r = F.apply(r.st, F.parseFeed(line(F.topic(JANA), { ...jSnap, d: { '2026-11-28': {} } }, 50)), '2026-11-29');
+  eq(r.st.snaps[JANA].at, 100, 'starší souhrn nepřepíše novější');
+
+  eq(F.addFriend(r.st, ME).err, 'friendSelf', 'vlastní kód nejde přidat');
+  eq(F.addFriend(r.st, JANA).err, 'friendDup', 'přítel podruhé nejde přidat');
+  eq(F.addFriend(r.st, 'ABC').err, 'friendBad', 'neplatný kód');
+  st = F.removeFriend(r.st, JANA);
+  ok(!st.friends.some((f) => f.c === JANA) && !st.snaps[JANA], 'odebrání přítele smaže i jeho výsledky');
+  ok(F.feedUrl(r.st).includes(`${F.topic(ME)},${F.topic(JANA)},${F.topic(PETR)}`), 'jedním požadavkem moje téma a témata přátel');
+
+  const rw = F.rows(r.st, days, 'Já', '2026-11-29', 'easy', 'cs');
+  eq(rw.map((x) => [x.n, x.num, x.word]), [['Já', [1, 83000, 0], null], ['Jana', [1, 61000, 0], null], ['Petr', null, null]], 'přehled: já a přátelé');
+  eq(F.rows(r.st, days, 'Já', '2026-11-29', 'hard', 'en')[0].word, { a: [0, 41000, 7], lang: 'cs' }, 'slovo v jiném jazyce s označením jazyka');
+  ok(F.hideWord(days, '2026-11-29', '2026-11-29', 'easy', 'cs') && !F.hideWord(days, '2026-11-29', '2026-11-29', 'hard', 'cs')
+    && !F.hideWord(days, '2026-11-29', '2026-11-28', 'easy', 'cs'), 'dnešní délky slov přátel skryté do vlastního odehrání');
+}
+
 // ---------- statistiky a odznaky ----------
 section('statistiky');
 {

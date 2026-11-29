@@ -12,8 +12,8 @@ android {
         minSdk = 26
         targetSdk = 34
         // versionName musí odpovídat APP_V v js/data.js (hlídá tests/run.js)
-        versionCode = 16
-        versionName = "0.16"
+        versionCode = 17
+        versionName = "0.17"
     }
 
     // Podepisování release buildu: hodnoty z proměnných prostředí (GitHub Actions).
@@ -94,4 +94,6 @@ androidComponents {
 dependencies {
     implementation("androidx.webkit:webkit:1.11.0")
     implementation("androidx.core:core:1.12.0")
+    // kontrola výsledků přátel na pozadí (FriendsWorker)
+    implementation("androidx.work:work-runtime:2.9.1")
 }

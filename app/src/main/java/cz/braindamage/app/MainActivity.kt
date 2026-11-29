@@ -65,6 +65,17 @@ class MainActivity : Activity() {
     // WebView se při odchodu na pozadí nepozastavuje: rozehraný zápas dvou hráčů musí dál
     // přijímat zprávy soupeře. Stopky počítají z časových značek, takže čas sedí i tak.
 
+    // Kontrola přátel na pozadí neupozorňuje, když je hra otevřená (výsledky ukáže sama).
+    override fun onResume() {
+        super.onResume()
+        visible = true
+    }
+
+    override fun onPause() {
+        visible = false
+        super.onPause()
+    }
+
     override fun onDestroy() {
         webView.removeJavascriptInterface("Android")
         webView.destroy()
@@ -72,6 +83,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        @Volatile
+        var visible = false
         const val HOST = "appassets.androidplatform.net"
         const val START_URL = "https://$HOST/assets/web/index.html"
     }

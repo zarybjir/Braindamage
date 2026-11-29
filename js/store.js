@@ -26,5 +26,8 @@ export const saveProgress = (p) => save('bd-progress', p);
 export const loadDaily = () => load('bd-daily', { days: {} });
 export const saveDaily = (d) => save('bd-daily', d);
 // statistiky: { num: {…}, word: {…}, rapid: { num, word } } (viz stats.js)
+// přátelé (viz friends.js): můj kód, seznam přátel, jejich poslední souhrny, co jsem poslal, upozornění
+export const loadFriends = () => load('bd-friends', { code: '', friends: [], snaps: {}, sent: '', sentAt: 0, notify: false });
+export const saveFriends = (f) => save('bd-friends', f);
 export const loadStats = () => load('bd-stats', { num: {}, word: {}, rapid: { num: 0, word: 0 } });
 export const saveStats = (s) => save('bd-stats', s);

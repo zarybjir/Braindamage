@@ -41,6 +41,12 @@
     </div>
   </div>
   <div class="card">
+    <h2 data-t="friends"></h2>
+    <p class="desc" data-t="friendsDesc"></p>
+    <p class="desc" id="fSummary"></p>
+    <button class="btn wide" id="friendsBtn" data-t="friendsOpen"></button>
+  </div>
+  <div class="card">
     <h2 data-t="levels"></h2>
     <p class="desc" data-t="levelsDesc"></p>
     <p id="progStars" class="stars"></p>
@@ -185,6 +191,55 @@
     <span></span>
   </header>
   <div id="statsBody"></div>
+</section>
+
+<!-- ---------- přátelé ---------- -->
+<section id="friends" class="scr">
+  <header class="top">
+    <button class="icon" id="friendsBack" data-ta="back">‹</button>
+    <span data-t="friends"></span>
+    <span></span>
+  </header>
+  <div id="friendsBody">
+    <div class="card">
+      <div class="choice c3 two" id="fDay">
+        <button data-v="0" data-t="today"></button><button data-v="1" data-t="yesterday"></button>
+      </div>
+      <div class="choice c3 dlevel" id="fLevel">
+        <button data-v="easy" data-t="easy"></button><button data-v="medium" data-t="medium"></button>
+        <button data-v="hard" data-t="hard"></button>
+      </div>
+      <table class="stat" id="fTable"></table>
+      <p class="desc" id="fHidden" data-t="friendWordHidden" hidden></p>
+      <p class="desc" id="fStatus"></p>
+    </div>
+    <div class="card">
+      <p class="lab sel-lab" data-t="myName"></p>
+      <input id="fName" class="code name" maxlength="16" autocomplete="nickname" data-tp="namePh">
+      <p class="lab sel-lab" data-t="myCode"></p>
+      <p id="fCode" class="bigcode small"></p>
+      <button class="btn wide" id="fShare" data-t="friendShare"></button>
+      <p class="lab sel-lab" data-t="friendAdd"></p>
+      <div class="joinrow">
+        <input id="fAddCode" class="code" inputmode="text" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" maxlength="11" data-tp="friendCodePh">
+        <button class="btn" id="fAdd" data-t="add"></button>
+      </div>
+      <div id="fMsg" class="msg" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <p class="lab sel-lab" data-t="friendList"></p>
+      <ul id="fList" class="flist"></ul>
+    </div>
+    <div class="card">
+      <p class="lab sel-lab" data-t="friendNotify"></p>
+      <div class="choice c3 two" id="fNotify">
+        <button data-v="true" data-t="on"></button><button data-v="false" data-t="off"></button>
+      </div>
+      <p class="desc" id="fNotifyInfo"></p>
+      <p class="desc" data-t="friendPrivacy"></p>
+    </div>
+  </div>
 </section>
 
 <!-- ---------- úrovně postupu ---------- -->

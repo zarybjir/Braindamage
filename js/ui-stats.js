@@ -7,7 +7,7 @@ import { listen } from './events.js';
 import { t, lang } from './i18n.js';
 import { fmtTime, pragueDate } from './util.js';
 import { loadStats, saveStats, loadProgress, loadDaily, saveSet } from './store.js';
-import { $, set, show, flashText } from './ui.js';
+import { $, set, show, flashText, toast } from './ui.js';
 
 const BADGE_KEY = 'bd-badges';
 const loadBadges = () => { try { return JSON.parse(localStorage.getItem(BADGE_KEY)) || {}; } catch { return {}; } };
@@ -22,16 +22,7 @@ function onEnd(e) {
   if (!got.length) return;
   for (const id of got) have[id] = pragueDate();
   saveBadges(have);
-  toast(got.map((id) => t(`b_${id}`)).join(', '));
-}
-
-let toastT = 0;
-function toast(names) {
-  const el = $('toast');
-  el.textContent = `${t('badgeNew')}: ${names}`;
-  el.hidden = false;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => { el.hidden = true; }, 3500);
+  toast(`${t('badgeNew')}: ${got.map((id) => t(`b_${id}`)).join(', ')}`, 3500);
 }
 
 // ---------- obrazovka statistik ----------
