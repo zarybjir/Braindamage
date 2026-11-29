@@ -226,10 +226,23 @@ section('slova');
     eq(d1, d2, `${lang}: slovo dne je opakovatelné`);
   }
   // Když se tyto hodnoty změní, změnilo se slovo dne – zvyš DICT_V a hodnoty uprav.
-  eq(dailyLetters('2026-01-01', 'cs', DICT.cs.common).letters.join(''), 'rttrensiao', 'slovo dne cs 2026-01-01 (hlídá DICT_V)');
-  eq(dailyLetters('2026-01-01', 'en', DICT.en.common).letters.join(''), 'toarcrescu', 'slovo dne en 2026-01-01 (hlídá DICT_V)');
+  eq(dailyLetters('2026-01-01', 'cs', DICT.cs.common).letters.join(''), 'petnoepěčs', 'slovo dne cs 2026-01-01 (hlídá DICT_V)');
+  eq(dailyLetters('2026-01-01', 'en', DICT.en.common).letters.join(''), 'padnorcaio', 'slovo dne en 2026-01-01 (hlídá DICT_V)');
   eq(dailyLetters('2026-01-01', 'cs', DICT.cs.common, 'hard'), dailyLetters('2026-01-01', 'cs', DICT.cs.common), 'těžké slovo dne = původní slovo dne');
   eq(['easy', 'medium'].map((dl) => dailyLetters('2026-01-01', 'cs', DICT.cs.common, dl).letters.length), [7, 8], 'lehké slovo dne 7 písmen, střední 8');
+  // slovo dne: z písmen jde složit běžné slovo aspoň n − 2 písmen (u lehké n − 1)
+  for (const lang of ['cs', 'en']) {
+    const { common, all } = DICT[lang];
+    for (const [dl, need] of [['easy', 6], ['medium', 6], ['hard', 8]]) {
+      let bad = 0;
+      for (let k = 1; k <= 15; k++) {
+        const g = dailyLetters(`2026-03-${String(k).padStart(2, '0')}`, lang, common, dl);
+        const b = best(g.letters, all);
+        if (g.L < need || !g.goal.every((w) => w.length === g.L && canBuild(w, g.letters)) || b[0].length < g.L) bad++;
+      }
+      eq(bad, 0, `${lang} ${dl}: 15 slov dne má běžné slovo aspoň ${need} písmen`);
+    }
+  }
 
   const dict = new Set(['kočka', 'oko', 'kok']);
   const w = new WordGame({ letters: [...'kočkax'], limit: 60 }, 1000);

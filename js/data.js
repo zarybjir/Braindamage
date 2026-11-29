@@ -1,9 +1,9 @@
 // ---------- verze ----------
 export const APP_NAME = 'Braindamage';
-export const APP_V = '0.15'; // = versionName v app/build.gradle.kts
+export const APP_V = '0.16'; // = versionName v app/build.gradle.kts
 export const WEB_URL = 'https://zarybjir.github.io/Braindamage/'; // webová verze (odkaz pro soupeře z aplikace)
 export const GEN_V = 4;  // změna generátoru nebo řešiče čísel → zvýšit (mění číslo dne)
-export const DICT_V = 2; // změna seznamů slov nebo generátoru písmen → zvýšit
+export const DICT_V = 3; // změna seznamů slov, generátoru písmen nebo cíle slova dne → zvýšit
 
 // ---------- Čísla ----------
 export const OPS = ['+', '-', '*', '/'];
@@ -49,8 +49,14 @@ export const WORD_LEVELS = {
   medium: { n: 8,  goal: [6, 8], limit: 75, vowels: [35, 55] },
   hard:   { n: 10, goal: [7, 10], limit: 60, vowels: [35, 50] },
 };
-// Slovo dne: obtížnost z WORD_LEVELS (počet písmen, limit)
-export const WORD_DAILY = { easy: 'easy', medium: 'medium', hard: 'hard' };
+// Slovo dne: obtížnost z WORD_LEVELS (počet písmen, limit) a přísnější cíl – z písmen musí jít složit
+// běžné slovo délky goal: aspoň všechna písmena − 2, u lehké − 1. tries: kolikrát nejvýš losovat
+// (běžně stačí desítky, česká Těžká potřebuje nejvíc, medián 23).
+export const WORD_DAILY = {
+  easy:   { level: 'easy', goal: [6, 7], tries: 2000 },
+  medium: { level: 'medium', goal: [6, 8], tries: 2000 },
+  hard:   { level: 'hard', goal: [8, 10], tries: 2000 },
+};
 // volná hra Slova: hráč volí souhlásky a samohlásky, nejméně PICK_MIN od každého druhu
 export const PICK_MIN = 2;
 

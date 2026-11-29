@@ -35,6 +35,8 @@ Smazat, Zamíchat, Odeslat. Na počítači: psaní písmen, Enter odešle, Backs
 
 **Zadání dne** – každý den jedno číslo a jedno slovo ve třech obtížnostech (Lehká, Střední,
 Těžká), pro všechny stejné; na každé obtížnosti jeden pokus. Limit čísla dne je 15, 20 a 30 minut.
+Z písmen slova dne jde vždy složit běžné slovo nejvýš o 2 písmena kratší, než je písmen
+(u Lehké nejvýš o 1).
 Série dnů v řadě a sdílení výsledku bez řešení.
 
 **Rychlá hra** – za 3 minuty co nejvíc zadání Čísel nebo Slov, od lehkých po těžší.

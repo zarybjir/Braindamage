@@ -21,7 +21,7 @@ const setAttempt = (date, game, dl, a) => {
   save();
 };
 export const dailyDays = () => store.days; // pro statistiky a odznaky
-const limitMs = (game, dl) => (game === 'num' ? NUM_DAILY[dl].min * 60000 : WORD_LEVELS[WORD_DAILY[dl]].limit * 1000);
+const limitMs = (game, dl) => (game === 'num' ? NUM_DAILY[dl].min * 60000 : WORD_LEVELS[WORD_DAILY[dl].level].limit * 1000);
 const title = (game, dl) => `${t(game === 'num' ? 'dailyNum' : 'dailyWord')} · ${t(dl)}`;
 
 // ---------- karta v menu ----------

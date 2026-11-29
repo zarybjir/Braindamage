@@ -162,8 +162,10 @@ funguje offline, je okamžité a stejný seznam použije server při kontrole v�
 
 Jedno zadání denně **pro každý jazyk a obtížnost zvlášť** (různá písmena, oddělené tabulky).
 Obtížnosti podle `WORD_DAILY` / `WORD_LEVELS`: Lehká 7 písmen a 90 s, Střední 8 písmen a 75 s,
-Těžká 10 písmen a 60 s (původní slovo dne). Pořadí v tabulce: delší slovo, při shodě dřívější
-čas odeslání.
+Těžká 10 písmen a 60 s. **Cíl je přísnější než ve volné hře** (`goal` ve `WORD_DAILY`, zadavatel):
+z písmen musí jít složit běžné slovo aspoň ze všech písmen − 2 (Lehká − 1), tedy Lehká 6–7,
+Střední 6–8, Těžká 8–10 písmen. Generátor losuje znovu (česká Těžká v průměru 23×, asi 0,1 s
+na počítači). Pořadí v tabulce: delší slovo, při shodě dřívější čas odeslání.
 
 - **Tabulka slova dne se zobrazí až po odehrání** – obsahuje slova ostatních hráčů a prozradila
   by řešení. Platí to na straně serveru, ne jen skrytím v rozhraní (viz Tabulka nejlepších).
